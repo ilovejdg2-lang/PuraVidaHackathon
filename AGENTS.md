@@ -23,6 +23,22 @@ Architecture invariants (do not break):
   I/O in `packages/stellar` (or a future `packages/sdp-client`).
 - Contracts stay outside the pnpm graph; build with Stellar CLI.
 
+## Branching model (trunk-based)
+
+The repo follows **trunk-based development** with two long-lived branches:
+
+| Branch | Role | Merge type |
+| --- | --- | --- |
+| `main` | Release/stable — only receives integration PRs from `dev` | merge commit |
+| `dev` | Integration trunk — all feature PRs target this branch | rebase |
+
+Rules:
+
+- Feature branches branch from `dev` and open PRs against **`dev`** (rebase merge).
+- `dev` integrates work; `main` is updated from `dev` via a **merge commit** (never squash).
+- Worktrees live under `.agents/worktrees/*` (one per feature branch); `.agents/worktrees/` is gitignored in `main`.
+- The `/sweep-unstaged` command treats `main`/`dev` as base branches (PR-coverage exempt).
+
 ## Agent profiles and skills
 
 | Need | Location |
