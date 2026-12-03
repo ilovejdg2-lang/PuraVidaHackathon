@@ -9,6 +9,9 @@ const repoRoot = path.resolve(docsSiteDir, "..");
 /** Holocron dogfood — content + docs.json at monorepo root; pnpm install in docs-site/. */
 export default defineConfig({
   root: docsSiteDir,
+  // GitHub Pages project site serves under /<repo>/, local dev uses /. Set via
+  // HOLOCRON_BASE in the deploy workflow (e.g. /PuraVidaHackathon/).
+  base: process.env.HOLOCRON_BASE || "/",
   plugins: [
     holocron({
       configPath: path.join(repoRoot, "docs.json"),
