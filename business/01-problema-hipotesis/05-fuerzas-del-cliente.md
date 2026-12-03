@@ -1,19 +1,47 @@
 ---
 title: Fuerzas del cliente
-description: Entregable del espacio 01 — Problema e hipótesis — pendiente de completar (hackathon).
+description: Empuje / atracción / ansiedad / hábito hacia el cambio (Customer Forces).
 ---
 
-# Fuerzas del cliente
+# Fuerzas del cliente (Customer Forces)
 
-> **Estado:** pendiente. Plantilla del espacio **01 — Problema e hipótesis** para Humanitarian Platform.
+> Ash Maurya — Empuje / Atracción / Ansiedad / Inercia. Balance preliminar; validar en entrevistas.
 
-## Propósito
+```mermaid
+flowchart LR
+  Push[Empuje Push] --> Balance
+  Pull[Atracción Pull] --> Balance
+  Anxiety[Ansiedad Anxiety] --> Balance
+  Inertia[Inercia Inertia] --> Balance
+  Balance{Balance neto}
+```
 
-Completar este entregable con evidencia del equipo (entrevistas, cifras, decisiones). No sustituye el índice del espacio.
+## Empuje (Push) — lejos del status quo
 
-## Próximos pasos
+- Desastres con necesidades que cambian rápido entre zonas.
+- Donaciones inútiles y duplicación que consumen logística.
+- Presión de rendición de cuentas (“¿llegó?”).
 
-1. Redactar el contenido con datos reales del proyecto.
-2. Enlazar desde el índice del espacio cuando esté listo para revisión.
-3. Actualizar la tabla **Estado de avance** en [Business Brain](../index) (o `../../index` según profundidad).
+## Atracción (Pull) — hacia la nueva solución
 
+- Mapa de necesidades + estados (pendiente → entregada).
+- Aporte a necesidad concreta (ej. 200 filtros) + pago a proveedor aprobado.
+- Escrow por hitos (Trustless Work) + ledger Stellar + billetera Cavos simple.
+
+## Ansiedad (Anxiety) — miedos al cambiar
+
+- ¿Crypto / billetera frena a donantes y albergues?
+- ¿Quién verifica organizaciones y evidencia?
+- ¿Sustituimos autoridades? (la propuesta dice que **no** — hay que creíblemente comunicarlo).
+
+## Inercia (Inertia) — hábitos que retienen
+
+- WhatsApp, Excel, campañas genéricas en redes.
+- Cuentas generales de ONG ya conocidas.
+- Procesos institucionales lentos para declarar emergencia / autorizar fondos.
+
+## Balance preliminar
+
+**Empuje + Atracción** parecen fuertes en el relato de la propuesta; **Ansiedad (crypto/UX) + Inercia (mensajería)** pueden anular la adopción si no se diseña onboarding (SEP-10/24 / Cavos) y operación sin fricción.
+
+Pendiente: puntuar 1–5 por fuerza tras 5 entrevistas.
