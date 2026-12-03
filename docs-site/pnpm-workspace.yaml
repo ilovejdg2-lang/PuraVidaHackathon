@@ -1,4 +1,6 @@
+# Standalone docs-site install (--ignore-workspace from monorepo).
+# pnpm 11 requires explicit allowBuilds for packages with install scripts.
 allowBuilds:
-  '@opencode/cli': set this to true or false
-  esbuild: set this to true or false
-  workerd: set this to true or false
+  "@opencode/cli": true
+  esbuild: true
+  workerd: true
