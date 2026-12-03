@@ -1,7 +1,40 @@
+"use client";
+
+import {
+  AppBar,
+  Box,
+  Button,
+  Container,
+  Paper,
+  Toolbar,
+  Typography,
+} from "@mui/material";
+
 export default function Home() {
   return (
-    <main>
-      <div>Hello world!</div>
-    </main>
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+      <AppBar position="static" elevation={0} color="default">
+        <Toolbar>
+          <Typography variant="h6" color="text.primary">
+            Humanitarian Platform
+          </Typography>
+        </Toolbar>
+      </AppBar>
+      <Container maxWidth="md" sx={{ py: 4 }}>
+        <Paper variant="outlined" sx={{ p: 3 }}>
+          <Typography variant="h4" gutterBottom color="text.primary">
+            Inicio
+          </Typography>
+          <Typography color="text.secondary" sx={{ mb: 2 }}>
+            Coordinación de ayuda humanitaria y financiamiento transparente.
+            Fase 1: aportes on-chain y billetera embebida. Fase 2: desembolsos
+            (SDP) vía issues de equipo.
+          </Typography>
+          <Button variant="contained" color="primary">
+            Continuar
+          </Button>
+        </Paper>
+      </Container>
+    </Box>
   );
 }
