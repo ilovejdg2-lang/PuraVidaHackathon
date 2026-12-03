@@ -29,5 +29,5 @@ Prefer isolated cwd `.agents/worktrees/<branch-slug>/`. Commit+push reviewable d
 
 ## Verification
 
-- `docs.json` lists Business Brain groups (JTBD + Espacio 2 BMC).
+- `docs.json` lists four Espacios (01–04) under Modelo de Negocio, each with index + deliverables.
 - `index.md` and `README.md` point to the same BMC/JTBD paths as Holocron.
