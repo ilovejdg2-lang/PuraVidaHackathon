@@ -80,7 +80,7 @@ Documentación de negocio bajo `business/` (Holocron `docs.json`):
 
 - JTBD: `business/01-problema-hipotesis/03b-jtbd-desembolsos-stellar.md`
 - Lienzo BMC: `business/02-solucion-validacion/02-lienzo-bmc.md`
-- Pitch (draft): `business/03-ejecucion-aceleracion/10-pitch-deck.md`
+- Hub Holocron: `business/index.md` (tab **Negocio** en `docs.json`)
 
 ## OpenSpec / OPSX (equipo)
 
