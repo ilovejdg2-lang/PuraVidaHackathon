@@ -110,7 +110,12 @@
               "business/01-problema-hipotesis/03-perfil-expectativas-cliente",
               "business/01-problema-hipotesis/04-jtbd-desembolsos-stellar",
               "business/01-problema-hipotesis/05-fuerzas-del-cliente",
-              "business/01-problema-hipotesis/06-investigacion-mercado"
+              "business/01-problema-hipotesis/06-investigacion-mercado",
+              "business/01-problema-hipotesis/07-lluvia-supuestos",
+              "business/01-problema-hipotesis/entrevistas/index",
+              "business/01-problema-hipotesis/entrevistas/00-outreach-templates",
+              "business/01-problema-hipotesis/entrevistas/00-script-entrevista",
+              "business/01-problema-hipotesis/entrevistas/00-patrones"
             ]
           },
           {
@@ -160,7 +165,8 @@
               "business/04-aceleracion/02-hoja-de-ruta",
               "business/04-aceleracion/03-equipo-y-contratacion",
               "business/04-aceleracion/04-junta-asesora",
-              "business/04-aceleracion/05-pitch-deck"
+              "business/04-aceleracion/05-pitch-deck",
+              "business/04-aceleracion/06-pitch-script"
             ]
           }
         ]

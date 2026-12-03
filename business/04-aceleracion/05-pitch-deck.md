@@ -7,7 +7,7 @@ description: Entregable del espacio 04 — Aceleración — presentación a inve
 
 Presentación para jueces y partners, basada en la metodología de los **10 Mandamientos de los Grandes Pitch Decks**. No generar las 15 diapositivas MARP completas hasta resolver PD-1…PD-3.
 
-> Plantilla: [`../_templates/pitch-deck-marp.md`](../_templates/pitch-deck-marp.md).
+> Plantilla local (no publicada): `business/_templates/pitch-deck-marp.md`
 > **Narrativa base**: [`../Propuesta Inicial.docx`](../Propuesta%20Inicial.docx) — coordinación de ayuda + financiamiento transparente (Stellar / Trustless Work / Cavos).
 
 ## Prerrequisitos
