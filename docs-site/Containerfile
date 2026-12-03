@@ -1,6 +1,8 @@
 # Holocron docs dogfood — Podman rootless
-# Architecture: Node 24 + Vite plugin; mount monorepo at /work
-FROM docker.io/library/node:24-bookworm-slim
+# Base: node:24-alpine + bash (same recipe as .agents/containers/node.Containerfile)
+FROM docker.io/library/node:24-alpine
+
+RUN apk update && apk add --no-cache bash
 
 WORKDIR /work
 

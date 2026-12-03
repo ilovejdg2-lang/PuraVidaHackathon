@@ -6,7 +6,7 @@ import { holocron } from "@holocron.so/vite";
 const docsSiteDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(docsSiteDir, "..");
 
-/** Holocron dogfood — content + docs.json at monorepo root; npm install in docs-site/. */
+/** Holocron dogfood — content + docs.json at monorepo root; pnpm install in docs-site/. */
 export default defineConfig({
   root: docsSiteDir,
   plugins: [
