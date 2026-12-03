@@ -5,9 +5,11 @@ description: Probar contratos en Rust con Env::default — sin levantar Quicksta
 
 # Unit tests Soroban
 
+Parte del hub [Testing de contratos Soroban](./contract-testing). Índice oficial completo: [Contract Testing](https://developers.stellar.org/docs/build/guides/testing/index).
+
 Los unit tests comprueban **una pieza** del contrato a la vez. Van en el mismo crate Rust que el contrato. Rust ejecuta los tests en paralelo; cada test lleva su propio `Env` aislado.
 
-La guía oficial está en [Unit Tests — Stellar Developer Docs](https://developers.stellar.org/docs/build/guides/testing/unit-tests).
+Guía oficial de este tema: [Unit Tests — Stellar Developer Docs](https://developers.stellar.org/docs/build/guides/testing/unit-tests).
 
 ## Patrón habitual (cuatro pasos)
 
@@ -45,4 +47,4 @@ make contracts-test
 
 Eso ejecuta `cargo test --workspace` dentro del contenedor Rust de Podman.
 
-No necesitas Quickstart para estos tests. Cuando quieras red + deploy en local, seguí [Red local (Quickstart)](./local-network).
+No necesitas Quickstart para estos tests. Para mocking, auth, events e integración con red, volvé al [hub de testing](./contract-testing). Cuando quieras red + deploy en local, seguí [Red local (Quickstart)](./local-network).

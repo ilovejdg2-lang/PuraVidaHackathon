@@ -42,7 +42,8 @@ make docs-bootstrap
 
 - [Checklist post-clone](../stellar/clone-checklist) — lo que conviene validar cuando entra alguien nuevo (equivalencias si vienes de otro tutorial o bootcamp).
 - [Red local (Quickstart)](../stellar/local-network) — URLs, passphrase y por qué el nombre lleva «February 2017».
-- [Unit tests Soroban](../stellar/unit-tests) — probar contratos con `Env::default()`; no necesitas Horizon para eso.
+- [Testing de contratos Soroban](../stellar/contract-testing) — hub (unit, auth, events, integración) + [índice oficial Stellar](https://developers.stellar.org/docs/build/guides/testing/index).
+- [Unit tests Soroban](../stellar/unit-tests) — profundidad del patrón `Env::default()` y `make contracts-test`.
 
 ## Playbooks
 
