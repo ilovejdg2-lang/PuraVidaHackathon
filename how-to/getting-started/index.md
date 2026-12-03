@@ -40,7 +40,7 @@ make docs-bootstrap
 
 ## Stellar y contratos
 
-- [Checklist post-clone](../stellar/clone-checklist) — lo que conviene validar cuando entra alguien nuevo (incluye equivalencias con el bootcamp Oppia, si vienes de ahí).
+- [Checklist post-clone](../stellar/clone-checklist) — lo que conviene validar cuando entra alguien nuevo (equivalencias si vienes de otro tutorial o bootcamp).
 - [Red local (Quickstart)](../stellar/local-network) — URLs, passphrase y por qué el nombre lleva «February 2017».
 - [Unit tests Soroban](../stellar/unit-tests) — probar contratos con `Env::default()`; no necesitas Horizon para eso.
 
