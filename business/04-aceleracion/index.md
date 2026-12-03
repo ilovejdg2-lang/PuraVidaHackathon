@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: 04 — Aceleración
 description: Go-to-market, hoja de ruta, equipo, asesores y pitch.
 ---

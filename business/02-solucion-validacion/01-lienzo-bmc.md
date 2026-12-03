@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Lienzo BMC — Humanitarian Platform
 description: Business Model Canvas (borrador) alineado al JTBD de desembolsos/donaciones Stellar.
 status: draft

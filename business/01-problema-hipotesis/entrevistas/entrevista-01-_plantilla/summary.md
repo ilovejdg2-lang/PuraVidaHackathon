@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Summary V/I/AI — entrevista 01 (plantilla)
 status: draft
 ---

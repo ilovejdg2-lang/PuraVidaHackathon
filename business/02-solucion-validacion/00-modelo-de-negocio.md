@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Modelo de negocio (índice BMC)
 description: Índice de módulos del Business Model Canvas — Humanitarian Platform.
 ---

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Conceptos clave — arquitectura
 description: Dónde vive cada capa del monorepo y cómo se conectan web, API y contratos.
 ---

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Checklist post-clone (equipo)
 description: Qué debe funcionar tras clonar el monorepo — útil para onboarding y demos locales.
 ---

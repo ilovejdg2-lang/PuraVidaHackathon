@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Hoja de ruta
 description: Roadmap — scaffolding.
 status: draft

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Guion de video pitch
 description: Teleprompter 3 min — scaffolding post pitch-deck.
 status: draft

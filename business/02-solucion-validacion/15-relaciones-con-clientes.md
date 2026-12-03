@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Relaciones con los clientes
 description: Entregable del espacio 02 — Solución y validación — pendiente de completar (hackathon).
 ---

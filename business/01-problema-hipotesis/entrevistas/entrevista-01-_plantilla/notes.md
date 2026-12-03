@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Notes — entrevista 01 (plantilla)
 status: draft
 ---

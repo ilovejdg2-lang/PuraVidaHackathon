@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Pitch deck
 description: Presentación a inversores (MARP) — scaffolding /pitch-deck Fase 18.
 status: draft

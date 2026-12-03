@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Resumen de la API
 description: Borde HTTP Nest para health checks y orquestación SDP (fase 2).
 status: draft

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Business Brain — Humanitarian Platform
 description: Hub de modelo de negocio — cuatro espacios navegables (problema → solución → ejecución → aceleración).
 ---

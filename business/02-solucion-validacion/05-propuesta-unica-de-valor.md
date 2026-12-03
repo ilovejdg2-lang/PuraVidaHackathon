@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Propuesta única de valor
 description: Entregable del espacio 02 — Solución y validación — borrador desde Propuesta Inicial.docx.
 ---

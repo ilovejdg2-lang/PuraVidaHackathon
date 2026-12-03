@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Patrones cross-entrevistas
 description: Actualizar en milestones 2 / 5 / 10 / 15–20.
 status: draft

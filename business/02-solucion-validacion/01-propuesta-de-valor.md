@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Propuesta de valor
 description: Value Proposition borrador desde Propuesta Inicial.docx.
 status: draft

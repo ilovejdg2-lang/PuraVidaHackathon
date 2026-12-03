@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Autenticación
 description: Cómo autenticar llamadas al borde Nest sin exponer credenciales SDP en el cliente.
 status: draft

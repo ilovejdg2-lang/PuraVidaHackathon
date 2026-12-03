@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Playbooks — inicio
 description: Dónde viven los playbooks en el repo y cómo se distinguen de runbooks y SOPs.
 status: draft

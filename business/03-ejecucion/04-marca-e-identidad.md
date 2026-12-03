@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Marca e identidad
 description: Entregable del espacio 03 — Ejecución — pendiente de completar (hackathon).
 ---

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Perfil del cliente
 description: Customer Profile — segmentos + enlace al JTBD de desembolsos Stellar.
 status: draft

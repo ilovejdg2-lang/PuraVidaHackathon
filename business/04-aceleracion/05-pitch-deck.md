@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Pitch deck
 description: Entregable del espacio 04 — Aceleración — presentación a inversores/jueces (MARP), borrador desde /pitch-deck Fase 18.
 ---

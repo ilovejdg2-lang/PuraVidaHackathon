@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Testing de contratos Soroban
 description: Hub de pruebas para DonationManager y raise on-chain — paraguas de las técnicas de testing Soroban (unit, mocking, auth, events, integration, fork, fuzzing, differential, mutation, coverage, ledger snapshot).
 ---

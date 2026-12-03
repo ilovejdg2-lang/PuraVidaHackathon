@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Business Brain (Zettelkasten)
 description: Vault de notas atómicas — distinto de los Espacios 1–3 en business/.
 ---

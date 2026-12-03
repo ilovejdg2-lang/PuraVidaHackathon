@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Humanitarian Platform — Docs hub
 description: Portal de documentación del hackathon — cómo arrancar, desarrollo, API y modelo de negocio.
 ---

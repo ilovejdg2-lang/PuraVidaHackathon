@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Inbox
 description: Captura rápida — procesar hacia zettels o Espacios.
 ---

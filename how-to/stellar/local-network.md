@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Stellar local (Quickstart)
 description: Red standalone en localhost con Podman rootless y la Stellar CLI.
 ---

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Hoja de ruta
 description: Entregable del espacio 04 — Aceleración — pendiente de completar (hackathon).
 ---

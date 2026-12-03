@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Investigación de mercado
 description: Market Research — anclado a la propuesta; TAM/SAM/SOM y URLs pendientes.
 ---

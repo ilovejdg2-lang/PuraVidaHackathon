@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Modelo de negocio
 description: Zettels BMC, pricing, SDP economics.
 ---

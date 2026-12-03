@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Modelo financiero
 description: Financial model — scaffolding.
 status: draft
