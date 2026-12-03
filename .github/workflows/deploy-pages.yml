@@ -51,10 +51,24 @@ jobs:
           HOLOCRON_BASE: /${{ github.event.repository.name }}/
         run: pnpm build
 
+      - name: Assemble static site (GitHub Pages)
+        run: |
+          REPO="${{ github.event.repository.name }}"
+          rm -rf _static
+          mkdir -p _static
+          cp -r docs-site/dist/client/assets _static/
+          cp -r "docs-site/dist/client/$REPO/." _static/
+          # remove the nested/base-duplicated copy left by the prerender
+          rm -rf "_static/$REPO"
+          # homepage landing (site root) → redirect to the docs hub
+          cat > _static/index.html <<EOF
+          <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/$REPO/business"><title>Humanitarian Platform — Docs</title></head><body><p><a href="/$REPO/business">Ir a la documentación</a></p></body></html>
+          EOF
+
       - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs-site/dist
+          path: _static
 
   deploy:
     needs: build
