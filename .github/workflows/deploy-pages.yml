@@ -35,7 +35,18 @@ jobs:
 
       - name: Install docs-site dependencies
         working-directory: docs-site
-        run: pnpm install --ignore-workspace --frozen-lockfile
+        # Approve only the deps with build scripts (pnpm 11 blocks them by default).
+        #   - esbuild, workerd  -> direct deps of vite (doc-site's vite plugin)
+        #   - @opencode/cli      -> transitive via @holocron.so/cli@0.23.0
+        #                          (dependency of @holocron.so/vite; the Holocron CLI
+        #                           embeds the OpenCode CLI)
+        # A global dangerouslyAllowAllBuilds would run every dep's build script; we
+        # prefer an explicit allowlist.
+        run: |
+          pnpm install --ignore-workspace --frozen-lockfile \
+            --config.only-built-dependencies[]=esbuild \
+            --config.only-built-dependencies[]=workerd \
+            --config.only-built-dependencies[]=@opencode/cli
 
       - name: Build Holocron site
         working-directory: docs-site
