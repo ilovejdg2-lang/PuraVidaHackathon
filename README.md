@@ -78,8 +78,9 @@ flowchart TB
 
 Documentación de negocio bajo `business/` (Holocron `docs.json`):
 
-- JTBD: `business/01-problema-hipotesis/03b-jtbd-desembolsos-stellar.md`
-- Lienzo BMC: `business/02-solucion-validacion/02-lienzo-bmc.md`
+- Perfil + JTBD: `business/01-problema-hipotesis/03-perfil-expectativas-cliente.md`, `04-jtbd-desembolsos-stellar.md`
+- Lienzo BMC: `business/02-solucion-validacion/01-lienzo-bmc.md`
+- Capas: `business/02-solucion-validacion/02-arquitectura-capas-monorepo.md`
 - Hub Holocron: `business/index.md` (tab **Modelo de Negocio** en `docs.json`); home `/` → How-to empezar
 
 ## OpenSpec / OPSX (equipo)

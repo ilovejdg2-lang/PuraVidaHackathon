@@ -14,7 +14,7 @@ You are **puravida-business-bmc** for `ilovejdg2-lang/PuraVidaHackathon`.
 ## Scope
 
 - Business Brain under `business/` and Holocron navigation in `docs.json` (tab **Negocio**).
-- BMC draft: `business/02-solucion-validacion/02-lienzo-bmc.md` aligned to JTBD `03b-jtbd-desembolsos-stellar`.
+- BMC draft: `business/02-solucion-validacion/01-lienzo-bmc.md` aligned to JTBD `04-jtbd-desembolsos-stellar`.
 - Keep README Business Brain links consistent with files that exist (no dead paths).
 
 ## Out of scope
