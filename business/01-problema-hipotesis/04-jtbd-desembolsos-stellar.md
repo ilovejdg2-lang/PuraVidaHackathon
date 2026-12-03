@@ -10,11 +10,9 @@ source: business/Propuesta Inicial.docx
 
 # Trabajos por Hacer (JTBD) — desembolsos / donaciones Stellar
 
-> Definidos desde lo que los actores **hacen hoy** para lograr un resultado — no desde la UI futura.
-> Input: propuesta de **Red latinoamericana de respuesta y financiamiento transparente ante emergencias**.
-> Stack de referencia (solución, no el job): Stellar (ledger), Trustless Work (escrow por hitos), Cavos (billetera).
+Estos jobs describen lo que la gente **intenta lograr hoy**, no pantallas futuras. Parten de la propuesta de **red latinoamericana de respuesta y financiamiento transparente ante emergencias**. Stellar, Trustless Work y Cavos son medios posibles; el foco es el trabajo, no el stack.
 
-Queremos entender **qué tan difícil es hoy coordinar una necesidad humanitaria y mover dinero/suministros hasta la entrega verificada** — desde el reporte de “falta agua en albergue X” hasta “el proveedor cobró y hay evidencia”.
+La pregunta guía: **qué tan difícil es coordinar una necesidad y llevar dinero o suministros hasta una entrega verificada** — desde «falta agua en albergue X» hasta «el proveedor cobró y tenemos evidencia».
 
 ---
 
@@ -160,6 +158,6 @@ Contexto del trabajo: **desde reportar/priorizar una necesidad hasta que el dine
 
 ---
 
-## Implicación para producto (no es el job)
+## Qué implica para el producto
 
-Reducir complejidad en **herramientas** y **conocimientos** del tramo desembolso (API en `apps/api` vía cliente SDP; UI Next propia sin exponer SDK/SDP al browser) mantiene el JTBD centrado en “asignar y verificar ayuda”, no en “aprender crypto”.
+Si bajamos la fricción en **herramientas** y **conocimientos** en el tramo del desembolso — por ejemplo proxy SDP en `apps/api` y una UI que no exponga secretos al navegador — el producto sigue centrado en asignar y verificar ayuda, no en enseñar crypto desde cero.

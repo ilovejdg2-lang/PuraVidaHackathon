@@ -1,15 +1,15 @@
 ---
-title: Perfil del fundador
-description: Founder Profile — scaffolding. Completar con /problem-validation Fase 1.
-status: draft
-skill: problem-validation
-phase: 1
+title: Perfil del equipo / fundador
+description: Entregable del espacio 01 — Problema e hipótesis — pendiente de completar (hackathon).
 ---
 
-# Perfil del fundador (Founder Profile)
+# Perfil del equipo / fundador
 
-> **Scaffolding.** No rellenar hasta completar PF-1…PF-4 en el diálogo guiado.
-> Plantilla: [`../_templates/founder-profile.md`](../_templates/founder-profile.md).
+> **Estado:** pendiente. Plantilla del espacio **01 — Problema e hipótesis** para Humanitarian Platform.
+
+## Propósito
+
+Completar este entregable con evidencia del equipo (entrevistas, cifras, decisiones). No sustituye el índice del espacio.
 
 ## Pendiente
 
@@ -21,3 +21,9 @@ phase: 1
 ## Borrador
 
 _Espacio reservado para el contenido aprobado._
+
+## Próximos pasos
+
+1. Redactar el contenido con datos reales del proyecto.
+2. Enlazar desde el índice del espacio cuando esté listo para revisión.
+3. Actualizar la tabla **Estado de avance** en [Business Brain](../index) (o `../../index` según profundidad).

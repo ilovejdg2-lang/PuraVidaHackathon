@@ -9,6 +9,8 @@ source: business/Propuesta Inicial.docx
 
 # Perfil del cliente (Customer Profile)
 
+Resumen de **quién participa** en la plataforma y qué les duele en la primera validación del hackathon. El detalle del trabajo principal está en el JTBD enlazado abajo.
+
 ## Tipo de negocio
 
 **B2B2C / multi-sided**: operadores humanitarios + donantes + comunidades.
@@ -34,7 +36,7 @@ source: business/Propuesta Inicial.docx
 
 Detalle completo (encargos + **dimensiones de complejidad** contextualizadas a desembolsos / donaciones Stellar):
 
-→ [`03b-jtbd-desembolsos-stellar`](./03b-jtbd-desembolsos-stellar)
+→ [`04-jtbd-desembolsos-stellar`](./04-jtbd-desembolsos-stellar)
 
 One-liner del job principal:
 

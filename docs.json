@@ -1,126 +1,181 @@
 {
   "$schema": "https://holocron.so/docs.json",
-  "name": "Humanitarian Platform — Business Brain",
-  "description": "Documentación de negocio y producto para PuraVida / Stellar Hackathon 2026 (Humanitarian Platform).",
+  "name": "Humanitarian Platform",
+  "description": "Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens grayscale SSOT.",
   "colors": {
-    "primary": "#0B4F6C"
+    "primary": "#424242",
+    "light": "#9e9e9e",
+    "dark": "#212121"
   },
   "appearance": {
     "default": "system"
+  },
+  "layout": {
+    "maxWidth": 10000
   },
   "navbar": {
     "links": [
       {
         "type": "github",
         "href": "https://github.com/ilovejdg2-lang/PuraVidaHackathon"
-      },
-      {
-        "label": "Stellar Raven",
-        "href": "https://raven.stellar.org/docs"
       }
     ]
   },
   "navigation": {
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Inicio",
+          "icon": "house",
+          "href": "/"
+        }
+      ]
+    },
     "tabs": [
       {
-        "tab": "Negocio",
+        "tab": "How-to",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Empezar",
+            "expanded": true,
+            "pages": ["how-to/getting-started/index"]
+          },
+          {
+            "group": "Stellar / Soroban",
+            "expanded": true,
+            "pages": [
+              "how-to/stellar/clone-checklist",
+              "how-to/stellar/local-network",
+              "how-to/stellar/contract-testing",
+              "how-to/stellar/unit-tests"
+            ]
+          },
+          {
+            "group": "Playbooks",
+            "pages": ["playbooks/index"]
+          }
+        ]
+      },
+      {
+        "tab": "Desarrollo",
+        "icon": "server",
+        "groups": [
+          {
+            "group": "Arquitectura",
+            "expanded": true,
+            "pages": [
+              "engineering/architecture/key-concepts",
+              "docs/adr/0001-clean-architecture-layers-cavos-minimal"
+            ]
+          },
+          {
+            "group": "Infraestructura",
+            "pages": ["engineering/infrastructure/cloudflare"]
+          },
+          {
+            "group": "Tokens",
+            "pages": ["tokens/README"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "icon": "code",
+        "openapi": "openapi/openapi.json",
+        "base": "api-docs",
+        "groups": [
+          {
+            "group": "Primeros pasos",
+            "expanded": true,
+            "pages": ["api/overview", "api/authentication", "..."]
+          }
+        ]
+      },
+      {
+        "tab": "Modelo de Negocio",
         "icon": "briefcase",
         "groups": [
           {
-            "group": "Inicio",
-            "pages": ["business/index", "business/estado"]
+            "group": "Business Brain",
+            "pages": ["business/index"]
           },
           {
-            "group": "Espacio 1 — Problema-Hipótesis",
+            "group": "01 — Problema e hipótesis",
             "expanded": true,
             "pages": [
               "business/01-problema-hipotesis/index",
               "business/01-problema-hipotesis/01-perfil-fundador",
-              "business/01-problema-hipotesis/02a-lluvia-supuestos",
               "business/01-problema-hipotesis/02-entrevista-problema",
               "business/01-problema-hipotesis/03-perfil-expectativas-cliente",
-              "business/01-problema-hipotesis/04-fuerzas-del-cliente",
-              "business/01-problema-hipotesis/05-investigacion-mercado",
-              "business/01-problema-hipotesis/entrevistas/index",
-              "business/01-problema-hipotesis/entrevistas/00-outreach-templates",
-              "business/01-problema-hipotesis/entrevistas/00-script-entrevista",
-              "business/01-problema-hipotesis/entrevistas/00-patrones"
+              "business/01-problema-hipotesis/04-jtbd-desembolsos-stellar",
+              "business/01-problema-hipotesis/05-fuerzas-del-cliente",
+              "business/01-problema-hipotesis/06-investigacion-mercado"
             ]
           },
           {
-            "group": "Espacio 2 — Solución-Validación",
+            "group": "02 — Solución y validación",
+            "expanded": true,
             "pages": [
               "business/02-solucion-validacion/index",
-              "business/02-solucion-validacion/01-propuesta-de-valor",
-              "business/02-solucion-validacion/02-lienzo-bmc",
-              "business/02-solucion-validacion/03-mvp"
+              "business/02-solucion-validacion/00-modelo-de-negocio",
+              "business/02-solucion-validacion/01-lienzo-bmc",
+              "business/02-solucion-validacion/02-problematica",
+              "business/02-solucion-validacion/03-solucion-ideal",
+              "business/02-solucion-validacion/04-segmentos-de-mercado",
+              "business/02-solucion-validacion/05-propuesta-unica-de-valor",
+              "business/02-solucion-validacion/06-ventaja-injusta",
+              "business/02-solucion-validacion/07-canales",
+              "business/02-solucion-validacion/08-okr",
+              "business/02-solucion-validacion/09-fuentes-de-ingresos",
+              "business/02-solucion-validacion/10-recursos-clave",
+              "business/02-solucion-validacion/11-actividades-clave",
+              "business/02-solucion-validacion/12-cadena-de-valor",
+              "business/02-solucion-validacion/13-estructura-de-costos",
+              "business/02-solucion-validacion/14-metricas-de-impacto",
+              "business/02-solucion-validacion/15-relaciones-con-clientes",
+              "business/02-solucion-validacion/16-entrevista-solucion",
+              "business/02-solucion-validacion/17-experimento-mvp",
+              "business/02-solucion-validacion/18-arquitectura-capas-monorepo"
             ]
           },
           {
-            "group": "Espacio 3 — Ejecución-Aceleración",
+            "group": "03 — Ejecución",
+            "expanded": true,
             "pages": [
-              "business/03-ejecucion-aceleracion/index",
-              "business/03-ejecucion-aceleracion/01-modelo-de-ingresos",
-              "business/03-ejecucion-aceleracion/02-economia-unitaria",
-              "business/03-ejecucion-aceleracion/03-modelo-financiero",
-              "business/03-ejecucion-aceleracion/07-hoja-de-ruta",
-              "business/03-ejecucion-aceleracion/10-pitch-deck",
-              "business/03-ejecucion-aceleracion/11-pitch-script"
+              "business/03-ejecucion/index",
+              "business/03-ejecucion/01-modelo-de-ingresos",
+              "business/03-ejecucion/02-economia-unitaria",
+              "business/03-ejecucion/03-modelo-financiero",
+              "business/03-ejecucion/04-marca-e-identidad",
+              "business/03-ejecucion/05-fundacion-legal"
             ]
-          }
-        ]
-      },
-      {
-        "tab": "Brain (Zettelkasten)",
-        "icon": "brain",
-        "groups": [
+          },
           {
-            "group": "Vault",
+            "group": "04 — Aceleración",
+            "expanded": true,
             "pages": [
-              "business/brain/index",
-              "business/brain/00-inbox/index",
-              "business/brain/modelo-negocio/index",
-              "business/brain/identidad-marca/index"
+              "business/04-aceleracion/index",
+              "business/04-aceleracion/01-salida-al-mercado",
+              "business/04-aceleracion/02-hoja-de-ruta",
+              "business/04-aceleracion/03-equipo-y-contratacion",
+              "business/04-aceleracion/04-junta-asesora",
+              "business/04-aceleracion/05-pitch-deck"
             ]
-          }
-        ]
-      },
-      {
-        "tab": "Ingeniería",
-        "icon": "code",
-        "groups": [
-          {
-            "group": "Agentes",
-            "pages": ["index"]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Raven MCP",
-          "href": "https://raven.stellar.org/mcp",
-          "icon": "radio"
-        },
-        {
-          "anchor": "SDP Docs",
-          "href": "https://developers.stellar.org/docs/platforms/stellar-disbursement-platform",
-          "icon": "book-open"
-        }
-      ]
-    }
+    ]
   },
   "footer": {
     "socials": {
       "github": "https://github.com/ilovejdg2-lang/PuraVidaHackathon"
     }
   },
-  "knownPaths": ["/apps/*", "/packages/*", "/contracts/*"],
-  "assistant": {
-    "enabled": true
-  },
-  "layout": {
-    "mode": "compact"
-  }
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/how-to/getting-started"
+    }
+  ]
 }
