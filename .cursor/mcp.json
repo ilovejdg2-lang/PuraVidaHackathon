@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "stellar-raven": {
+      "url": "https://raven.stellar.org/mcp"
+    },
+    "stellar-docs": {
+      "url": "https://developers.stellar.org/mcp"
+    }
+  }
+}
