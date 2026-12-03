@@ -7,8 +7,9 @@
 @import "./tokens/generated/holocron-tokens.css";
 
 :root {
-  /* Full-width layout — https://holocron.so/docs/customize/layout#full-width-layout */
-  --grid-max-width: 100vw;
+  /* Wide layout with Holocron shell gutter (30px/side via 100vw - 60px).
+   * docs.json layout.maxWidth raises the cap; slot-page tokens come from buildGridTokenStyle(). */
+  --grid-max-width: min(calc(100vw - 60px), 100%);
 
   /* Pele Mermaid follows Holocron/shadcn tokens (same SSOT) */
   --pele-bg: var(--background);
@@ -32,12 +33,6 @@
   --pele-series-6: var(--info);
   --pele-series-7: var(--warning);
   --pele-series-8: var(--success);
-}
-
-/* Holocron injects --grid-max-width on `.slot-page` via buildGridTokenStyle()
- * (default cap min(100vw - 60px, layout.maxWidth)). :root alone loses to inline. */
-.slot-page {
-  --grid-max-width: 100vw !important;
 }
 
 .mermaid-diagram {
