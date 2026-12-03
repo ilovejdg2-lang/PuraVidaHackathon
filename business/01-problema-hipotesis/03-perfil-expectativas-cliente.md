@@ -9,6 +9,8 @@ source: business/Propuesta Inicial.docx
 
 # Perfil del cliente (Customer Profile)
 
+Resumen de **quién participa** en la plataforma y qué les duele en la primera validación del hackathon. El detalle del trabajo principal está en el JTBD enlazado abajo.
+
 ## Tipo de negocio
 
 **B2B2C / multi-sided**: operadores humanitarios + donantes + comunidades.
