@@ -1,44 +1,96 @@
 # Humanitarian Platform
 
-Monorepo inicial para separar el frontend, el backend, los paquetes compartidos y los contratos Soroban. Esta etapa solo deja el proyecto compilando. No incluye lógica de negocio, pantallas completas ni el contrato `DonationManager`.
+Monorepo de la **Humanitarian Platform** (PuraVida / Stellar Hackathon 2026): presentación, API, paquetes compartidos e infraestructura on-chain, más contratos Soroban.
+
+Esta entrega deja **tokens grayscale SSOT** (`tokens/tokens.json` → Holocron + MUI + Pele), layout Holocron full-width, Diátaxis (Negocio / How-to / API / Ingeniería) y el primer OpenSpec para `/opsx-apply`.
 
 ## Requisitos previos
 
 - Node.js `24.9.0` (ver `.nvmrc`)
 - pnpm `11.1.2`
-- Rust stable, con el target `wasm32v1-none` (`rust-toolchain.toml` lo declara)
-- Stellar CLI `30.0.1` para compilar el contrato a WASM. `soroban-sdk` 29 lo exige durante el build del contrato
-- Cargo, incluido con Rust
+- Rust stable + target `wasm32v1-none`
+- Stellar CLI `30.0.1` (`stellar contract build`)
+- OpenSpec CLI `≥ 1.10` (`openspec`) para propose/apply en este repo
 
-El target de WebAssembly se instala con:
-
-```bash
-rustup target add wasm32v1-none
-```
-
-Stellar CLI en Windows, macOS o Linux: [instalación oficial](https://developers.stellar.org/docs/tools/cli/install-cli). La versión usada por este repositorio es la `30.0.1`.
-
-## Estructura
+## Estructura (nombres de producto)
 
 ```text
-apps/web                  Next.js (App Router)
-apps/api                  NestJS
-packages/shared           Tipos compartidos entre web y API
-packages/stellar          Integración con @stellar/stellar-sdk
-packages/config           TypeScript y ESLint compartidos
-contracts/donation-manager  Crate Soroban (plantilla oficial, sin lógica de donaciones)
+apps/web                     Presentación — Humanitarian Web
+apps/api                     Adaptador HTTP / Application API
+packages/shared              Tipos compartidos (dominio liviano)
+packages/stellar             Infraestructura Stellar (SDK) — no importar desde use-cases
+packages/config              Tooling TS/ESLint
+contracts/donation-manager   Contrato on-chain (Rust / Soroban)
+business/                    Business Brain + BMC + JTBD (Holocron)
+tokens/                      Design tokens SSOT (grayscale) → Holocron/MUI
+docs-site/                   Holocron Vite (Podman / pnpm docs:dev)
+openspec/                    Spec store local (OPSX: propose → apply)
 ```
 
-El `Cargo.toml` de la raíz es el workspace de Rust que genera `stellar contract init`. Las aplicaciones Node no dependen de ese workspace.
+## Clean Architecture — capas
 
-## Arquitectura
+Los nombres en diagramas usan **roles humanitarios / Clean Architecture**, no el stack en el id del nodo.
 
-Las aplicaciones no comparten código de presentación ni de infraestructura.
+```mermaid
+flowchart TB
+  subgraph presentation [Presentation]
+    HumanitarianWeb[apps/web_HumanitarianWeb]
+  end
+  subgraph application [Application]
+    HumanitarianApi[apps/api_HumanitarianApi]
+  end
+  subgraph domain [Domain_shared]
+    SharedTypes[packages/shared]
+  end
+  subgraph infra_ts [Infrastructure_TypeScript]
+    StellarInfra[packages/stellar]
+    SdpClientFuture[packages/sdp-client_fase2]
+  end
+  subgraph infra_rust [Infrastructure_on_chain_Rust]
+    DonationContract[contracts/donation-manager]
+  end
+  HumanitarianWeb --> SharedTypes
+  HumanitarianApi --> SharedTypes
+  HumanitarianWeb -->|"fase1: firmas / G-address"| StellarInfra
+  HumanitarianApi -.->|"fase2: secrets / proxy"| SdpClientFuture
+  StellarInfra -->|"invokeHostFunction"| DonationContract
+```
 
-- `apps/web` y `apps/api` pueden depender de `@humanitarian-platform/shared`.
-- Ninguna aplicación depende de `@humanitarian-platform/stellar`.
-- Los casos de uso del backend no deben importar el SDK de Stellar. Esa integración queda aislada en `packages/stellar` para una capa de infraestructura posterior.
-- `contracts/donation-manager` no forma parte del grafo de pnpm.
+| Capa | Path | Qué ocurre |
+| --- | --- | --- |
+| Presentation | `apps/web` | Humanitarian Web (tema MUI en grises). Billetera embebida (Cavos) firma en el cliente. |
+| Application | `apps/api` | Adaptadores HTTP Nest. **Fase 1:** opcional. **Fase 2:** guarda secretos SDP y proxea desembolsos. |
+| Domain (shared) | `packages/shared` | Tipos/contratos livianos entre web y API. |
+| Infrastructure TS | `packages/stellar` | Horizon/RPC, armado de txs, `contract.Client`. Use-cases Nest **no** importan el SDK directo. |
+| Infrastructure on-chain | `contracts/*` | Rust `#![no_std]`, target `wasm32v1-none`, build con `stellar contract build`. |
+
+### Middleware / API (responsabilidades)
+
+- **Hoy (fase 1):** el camino crítico del raise on-chain **no** exige Nest.
+- **Fase 2 (issues de equipo):** Nest actúa como *middleware de borde* — auth de servicio, API keys, rate-limit, y proxy a SDP. La API key de *Financial Controller* del SDP **nunca** va al browser; ver issue de equipo (no documentar secretos aquí).
+
+### TypeScript vs Rust
+
+- **TypeScript:** orquestación off-chain, UI, clientes HTTP, SDK Stellar.
+- **Rust (Soroban):** reglas on-chain del raise / transparency (crate actual aún plantilla `hello`).
+
+## Business Brain
+
+Documentación de negocio bajo `business/` (Holocron `docs.json`):
+
+- JTBD: `business/01-problema-hipotesis/03b-jtbd-desembolsos-stellar.md`
+- Lienzo BMC: `business/02-solucion-validacion/02-lienzo-bmc.md`
+- Pitch (draft): `business/03-ejecucion-aceleracion/10-pitch-deck.md`
+
+## OpenSpec / OPSX (equipo)
+
+Este repo es un **root OpenSpec local** (`openspec/`). Comandos Cursor: `.cursor/commands/opsx-*.md`. Skills: `.agents/skills/openspec-*`.
+
+```bash
+openspec list
+openspec status --change "<change-id>"
+# Tras revisar artifacts: /opsx-apply (Cursor) o /opsx:apply (Claude)
+```
 
 ## Instalación
 
@@ -47,38 +99,15 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-`pnpm build` compila los paquetes TypeScript, Next.js y NestJS. No compila el contrato WASM.
-
 ## Scripts
 
 | Comando | Uso |
 | --- | --- |
-| `pnpm dev` | Compila los paquetes y levanta web (`3000`) y API (`3001`) |
-| `pnpm dev:web` | Solo el frontend |
-| `pnpm dev:api` | Solo el backend |
-| `pnpm build` | Compilación de apps y paquetes |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | Comprobación de tipos |
-| `pnpm contracts:check` | `cargo check` del workspace, incluidos los tests |
-| `pnpm contracts:build` | Compila el WASM con Stellar CLI |
+| `pnpm dev` | Paquetes + web (`3000`) + API (`3001`) |
+| `pnpm dev:web` | Solo Humanitarian Web |
+| `pnpm build` | Apps + paquetes TS |
+| `pnpm contracts:build` | WASM vía Stellar CLI |
 
 ## Contratos
 
-`contracts/donation-manager` salió de `stellar contract init --name donation-manager`. Conserva el ejemplo `hello` de la plantilla oficial para que el crate compile. El contrato `DonationManager` y cualquier flujo de donación o despliegue quedan pendientes.
-
-```bash
-cargo check --workspace --all-targets
-cargo test --workspace
-stellar contract build
-```
-
-`soroban-sdk` 29 rechaza `cargo build --target wasm32v1-none`. El SDK exige que Stellar CLI `30.0.1` haga el build, porque después optimiza la especificación del contrato. `cargo check` sin target WASM sí valida la crate y sus tests.
-
-## Versiones de referencia
-
-- Node.js 24.9.0 y pnpm 11.1.2
-- Next.js 16.5.0, React 19.3.1 y TypeScript 5.9.3 en web y paquetes
-- NestJS 12.6.3 y TypeScript 6.0.3 en la API
-- ESLint 10.16.0 y typescript-eslint 8.74.0
-- `@stellar/stellar-sdk` 17.5.0
-- `soroban-sdk` 29.0.1, Rust stable (`1.100.0` en la verificación local) y Stellar CLI 30.0.1
+`contracts/donation-manager` es plantilla oficial (`hello`). `DonationManager` real = issue de equipo.
