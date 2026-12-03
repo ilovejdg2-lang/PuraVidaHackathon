@@ -35,7 +35,7 @@ jobs:
 
       - name: Install docs-site dependencies
         working-directory: docs-site
-        run: pnpm install --ignore-workspace --frozen-lockfile
+        run: pnpm install --ignore-workspace --frozen-lockfile --config.dangerouslyAllowAllBuilds=true
 
       - name: Build Holocron site
         working-directory: docs-site
