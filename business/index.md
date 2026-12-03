@@ -116,4 +116,4 @@ Go-to-market, hoja de ruta de producto, equipo, asesores, pitch.
 4. `/customer-interview-system` — ejecutar outreach + entrevistas bajo [`01-problema-hipotesis/entrevistas/`](./01-problema-hipotesis/entrevistas/).
 5. `/pitch-deck` — Fase 18 (Ask + tracción + moat).
 
-Plantillas locales: [`_templates/`](./_templates/).
+Plantillas locales: `business/_templates/` (internas, no publicadas).
