@@ -1,0 +1,20 @@
+# Holocron docs dogfood — Podman rootless
+# Base: node:24-alpine + bash (same recipe as .agents/containers/node.Containerfile)
+FROM docker.io/library/node:24-alpine
+
+RUN apk update && apk add --no-cache bash
+
+WORKDIR /work
+
+RUN corepack enable && corepack prepare pnpm@11.1.2 --activate
+
+# Install only the docs-site toolchain first (cache layer)
+COPY docs-site/package.json docs-site/package.json
+WORKDIR /work/docs-site
+RUN pnpm install
+
+WORKDIR /work
+EXPOSE 5173
+
+# Repo is bind-mounted at runtime; start Vite with holocron against repo root
+CMD ["pnpm", "--dir", "docs-site", "exec", "vite", "--config", "docs-site/vite.config.ts", "--host", "0.0.0.0", "--port", "5173"]

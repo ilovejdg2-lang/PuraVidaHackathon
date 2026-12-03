@@ -1,0 +1,1 @@
+../../../.agents/hooks/stderr/detect.py

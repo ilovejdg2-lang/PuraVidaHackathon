@@ -1,0 +1,253 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Humanitarian Platform API",
+    "version": "0.1.0",
+    "description": "Contrato HTTP de apps/api: health, comprobación Nest y stubs de orquestación SDP (fase 2). Sustituir por spec generada desde Nest cuando esté disponible."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Nest local (apps/api)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Liveness y readiness del servicio Nest."
+    },
+    {
+      "name": "System",
+      "description": "Comprobaciones mínimas del scaffold Nest."
+    },
+    {
+      "name": "SDP",
+      "description": "Orquestación de desembolsos vía Stellar Disbursement Platform (fase 2 — placeholders)."
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "operationId": "getHealth",
+        "summary": "Liveness",
+        "description": "Devuelve estado básico del proceso API.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Servicio operativo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": ["System"],
+        "operationId": "getRoot",
+        "summary": "Raíz Nest (hello)",
+        "description": "Respuesta de ejemplo del scaffold actual (`AppController`).",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Texto plano de bienvenida",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "Hello World!"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sdp/disbursements": {
+      "post": {
+        "tags": ["SDP"],
+        "operationId": "createSdpDisbursement",
+        "summary": "Iniciar desembolso (stub)",
+        "description": "Placeholder para solicitar un desembolso vía proxy SDP. Implementación pendiente en Nest.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDisbursementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Solicitud aceptada para procesamiento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisbursementAccepted"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente o inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sdp/disbursements/{disbursementId}": {
+      "get": {
+        "tags": ["SDP"],
+        "operationId": "getSdpDisbursement",
+        "summary": "Estado de desembolso (stub)",
+        "description": "Consulta el estado de un desembolso iniciado. Placeholder hasta integrar SDP.",
+        "parameters": [
+          {
+            "name": "disbursementId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Identificador devuelto por POST /v1/sdp/disbursements"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado actual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisbursementStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Desembolso no encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Token de servicio Nest. No uses credenciales SDP en el cliente."
+      }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok"],
+            "example": "ok"
+          }
+        }
+      },
+      "CreateDisbursementRequest": {
+        "type": "object",
+        "required": ["amount", "asset", "destinationAccount"],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Cantidad en unidades del activo (string decimal)",
+            "example": "100.00"
+          },
+          "asset": {
+            "type": "string",
+            "description": "Código de activo Stellar",
+            "example": "USDC"
+          },
+          "destinationAccount": {
+            "type": "string",
+            "description": "Cuenta Stellar de destino (G…)",
+            "example": "GCFZTBDG56W4Y2Q4JRQNXVXTDIOYMVVOZPXM7LQIWSKCK4BBX7CGZ5O"
+          },
+          "memo": {
+            "type": "string",
+            "maxLength": 28
+          }
+        }
+      },
+      "DisbursementAccepted": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending"],
+            "example": "pending"
+          }
+        }
+      },
+      "DisbursementStatus": {
+        "type": "object",
+        "required": ["id", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "submitted", "completed", "failed"],
+            "example": "pending"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}
