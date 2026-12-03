@@ -8,6 +8,9 @@
   "appearance": {
     "default": "system"
   },
+  "layout": {
+    "maxWidth": 10000
+  },
   "navbar": {
     "links": [
       {
