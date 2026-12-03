@@ -1,0 +1,1 @@
+../../.agents/hooks/deny-stderr-devnull.sh
