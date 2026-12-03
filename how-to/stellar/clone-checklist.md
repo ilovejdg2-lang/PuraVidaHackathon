@@ -7,18 +7,20 @@ description: Qué debe funcionar tras clonar el monorepo — útil para onboardi
 
 Usa esta lista después de un **clone fresco** (worktree incluido) para confirmar que tu máquina puede desarrollar y hacer demo en local. Marca lo que ya verificaste.
 
-Como referencia de otro bootcamp (no es este repo): el equipo contrastó con [Oppia día 1](https://github.com/Oppia-Software-Labs/rwa-launchpad-bootcamp/blob/main/dia-1/README.md) y [día 3 DEMO](https://github.com/Oppia-Software-Labs/rwa-launchpad-bootcamp/blob/main/dia-3/DEMO.md). Aquí **no** hay carpetas `dia-1/` ni scripts `*-tool.sh`; el equivalente es `make` + Podman.
+Este monorepo no sigue el layout de carpetas «día 1 / día 3» ni scripts sueltos tipo `*-tool.sh` que ves en muchos bootcamps: aquí el punto de entrada es **`make` + Podman**.
 
-## Oppia → este monorepo (equivalencias)
+## Tutoriales ajenos vs este repo (equivalencias)
 
-| En el bootcamp Oppia | Aquí |
+Si vienes de otro curso o de un repo de ejemplo con otra estructura, esta tabla te orienta sin asumir rutas idénticas:
+
+| Patrón habitual en otros materiales | Aquí |
 | --- | --- |
-| Rust + WASM + CLI en el host | Preferido: **`make doctor`** (herramientas en Podman). CLI en host opcional. |
-| `cargo test` en día 1 | **`make contracts-test`** |
+| Rust + WASM + CLI instalados en el host | Preferido: **`make doctor`** (herramientas en Podman). CLI en host opcional. |
+| `cargo test` en la carpeta del contrato | **`make contracts-test`** |
 | `stellar contract build` | **`make contracts-build`** o `make infra-onchain` |
 | Alice en testnet + Friendbot SDF | **Local primero:** `make stellar-up`, red `local`, Friendbot en :8000. Testnet cuando hagáis demo pública. |
 | `stellar.toml` SEP-1 | Fuera de la fase 1 actual; no bloquea el checklist local. |
-| Deploy y scripts día 3 | Producto: `apps/web` + `packages/stellar`. Para validar clone: Horizon/RPC vivos + tests verdes. |
+| Deploy y scripts de demo del último día | Producto: `apps/web` + `packages/stellar`. Para validar clone: Horizon/RPC vivos + tests verdes. |
 
 ## Checklist — entorno local
 
@@ -40,7 +42,7 @@ Desde la raíz del repo.
 
 ### C. Contratos
 
-- [ ] `make contracts-test` verde ([unit-tests](./unit-tests))
+- [ ] `make contracts-test` verde — guía oficial: [Unit tests (Stellar)](https://developers.stellar.org/docs/build/guides/testing/unit-tests); notas del equipo: [unit-tests](./unit-tests)
 - [ ] `make contracts-build` produce WASM
 
 ### D. Red Stellar en localhost
@@ -69,13 +71,15 @@ make stellar-up && make stellar-status
 make bootstrap
 ```
 
-## Qué no copiar del bootcamp Oppia
+## Qué no copiar a ciegas
 
-- Rutas `dia-1/` y scripts del día 3 — no existen aquí.
-- Obligar toolchain **solo** en el host — el flujo del equipo es Podman.
-- Usar **solo** Friendbot testnet para validar un clone — probad Quickstart local primero.
+Cada bootcamp organiza carpetas y scripts distinto. Estas son trampas que el equipo ya vio al mezclar materiales externos con este repo:
+
+- **Rutas fijas del curso** (`dia-1/`, `dia-3/`, scripts de un solo día) — aquí no existen; busca el `Makefile` y `how-to/stellar/`.
+- **Toolchain solo en el host** — si Podman y `make doctor` funcionan, no hace falta duplicar Rust/Stellar CLI en tu usuario salvo que lo quieras explícitamente.
+- **Validar el clone solo con Friendbot en testnet** — primero Quickstart local (`make stellar-up`); testnet es para demos compartidas, no para saber si tu clone compila.
 
 ## Más lectura
 
-- [Red local](./local-network) · [Unit tests](./unit-tests)
-- Oppia: [día 1](https://github.com/Oppia-Software-Labs/rwa-launchpad-bootcamp/blob/main/dia-1/README.md) · [día 3 DEMO](https://github.com/Oppia-Software-Labs/rwa-launchpad-bootcamp/blob/main/dia-3/DEMO.md)
+- [Red local](./local-network)
+- [Unit tests — Stellar Developer Docs](https://developers.stellar.org/docs/build/guides/testing/unit-tests) (oficial) · [Unit tests en este repo](./unit-tests) (comandos `make` y convenciones del equipo)
