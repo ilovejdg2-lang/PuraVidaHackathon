@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+build/
+out/
+.next/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Tests
+coverage/
+
+# Next.js
+.vercel
+next-env.d.ts
+
+# Rust / Soroban
+target/
+**/*.rs.bk
+.soroban/
+.stellar/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
