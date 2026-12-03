@@ -1,9 +1,11 @@
 ---
-title: Espacio 1 — Problema-Hipótesis
-description: Validación del problema antes de diseñar la solución (Running Lean + SRD).
+title: 01 — Problema e hipótesis
+description: Validación del problema, perfil del cliente, JTBD, fuerzas e investigación.
 ---
 
-# Espacio 1: Problema-Hipótesis (Problem-Hypothesis)
+# 01 — Problema e hipótesis
+
+Validación del problema, perfil del equipo y del cliente, fuerzas del mercado, investigación competitiva.
 
 ```mermaid
 flowchart TD
@@ -17,4 +19,13 @@ flowchart TD
   G1 -->|No| F2a
 ```
 
-Páginas hijas: perfil fundador → supuestos → entrevista → cliente → fuerzas → mercado.
+| # | Entregable | Descripción |
+| --- | --- | --- |
+| 01 | [Perfil del equipo / fundador](./01-perfil-fundador) | Quién construye Humanitarian Platform y por qué |
+| 02 | [Entrevista del problema](./02-entrevista-problema) | Guión cualitativo + cuantitativo para roles del JTBD |
+| 03 | [Perfil de expectativas del cliente](./03-perfil-expectativas-cliente) | Segmentos, pains/gains, enlace al trabajo principal |
+| 04 | [JTBD — desembolsos y donaciones Stellar](./04-jtbd-desembolsos-stellar) | Encargos por rol + complejidad contextualizada |
+| 05 | [Fuerzas del cliente](./05-fuerzas-del-cliente) | Empuje / atracción / ansiedad / hábito hacia el cambio |
+| 06 | [Investigación de mercado](./06-investigacion-mercado) | TAM/SAM/SOM, competidores, lecciones del sector |
+
+← [Business Brain](../index)

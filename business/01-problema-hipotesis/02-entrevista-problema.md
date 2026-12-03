@@ -1,18 +1,15 @@
 ---
 title: Entrevista del problema
-description: Problem Interview guide — orientada a Top 3 supuestos de la propuesta inicial.
-status: draft
-skill: problem-validation
-phase: 2b
-source: business/Propuesta Inicial.docx
+description: Entregable del espacio 01 — Problema e hipótesis — pendiente de completar (hackathon).
 ---
 
-# Entrevista del problema (Problem Interview)
+# Entrevista del problema
 
-> Guía estructurada del proyecto (QUÉ preguntar). La ejecución conversacional (CÓMO) vive en [`entrevistas/`](./entrevistas/) vía `/customer-interview-system`.
-> Plantilla: [`../_templates/entrevista-problema.md`](../_templates/entrevista-problema.md).
+> **Estado:** pendiente. Plantilla del espacio **01 — Problema e hipótesis** para Humanitarian Platform.
 
-## Hipótesis a validar/invalidar (desde `02a`)
+Guía estructurada del proyecto (QUÉ preguntar). La ejecución conversacional (CÓMO) vive en [`entrevistas/`](./entrevistas/) vía `/customer-interview-system`.
+
+## Hipótesis a validar/invalidar
 
 1. Operadores mantienen inventario/solicitudes **en vivo** durante la emergencia.
 2. Donantes actúan más con aporte **ligado a necesidad + evidencia**.
@@ -43,3 +40,13 @@ source: business/Propuesta Inicial.docx
 - Confianza en que la donación “llegó” (1–5).
 - Disposición a usar mapa + necesidad etiquetada (1–5).
 - Disposición a fondos en escrow por hitos (1–5).
+
+## Propósito
+
+Completar este entregable con evidencia del equipo (entrevistas, cifras, decisiones). No sustituye el índice del espacio.
+
+## Próximos pasos
+
+1. Redactar el contenido con datos reales del proyecto.
+2. Enlazar desde el índice del espacio cuando esté listo para revisión.
+3. Actualizar la tabla **Estado de avance** en [Business Brain](../index) (o `../../index` según profundidad).

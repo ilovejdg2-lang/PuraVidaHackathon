@@ -1,0 +1,46 @@
+/* Holocron custom CSS — tokens SSOT + full-width + Pele Mermaid bridge.
+ * Generated color vars: tokens/generated/holocron-tokens.css (pnpm tokens:build)
+ */
+@reference "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import "./tokens/generated/holocron-tokens.css";
+
+:root {
+  /* Wide layout with Holocron shell gutter (30px/side via 100vw - 60px).
+   * docs.json layout.maxWidth raises the cap; slot-page tokens come from buildGridTokenStyle(). */
+  --grid-max-width: min(calc(100vw - 60px), 100%);
+
+  /* Pele Mermaid follows Holocron/shadcn tokens (same SSOT) */
+  --pele-bg: var(--background);
+  --pele-fg: var(--foreground);
+  --pele-fg-on-light: var(--foreground);
+  --pele-fg-on-dark: var(--primary-foreground);
+  --pele-muted: var(--muted-foreground);
+  --pele-line: var(--foreground);
+  --pele-surface: var(--card);
+  --pele-surface-alt: var(--muted);
+  --pele-border: var(--border);
+  --pele-accent: var(--primary);
+  --pele-critical: var(--red);
+  --pele-error: var(--red);
+  --pele-radius: var(--radius-sm);
+  --pele-series-1: var(--primary);
+  --pele-series-2: var(--secondary);
+  --pele-series-3: var(--muted-foreground);
+  --pele-series-4: var(--border);
+  --pele-series-5: var(--gray-placeholder, #9e9e9e);
+  --pele-series-6: var(--info);
+  --pele-series-7: var(--warning);
+  --pele-series-8: var(--success);
+}
+
+.mermaid-diagram {
+  --pele-line: var(--primary);
+  --pele-radius: var(--radius-sm);
+  --pele-bg: var(--background);
+  --pele-fg: var(--foreground);
+  --pele-surface: var(--card);
+  --pele-border: var(--border);
+  --pele-accent: var(--primary);
+}

@@ -1,0 +1,2 @@
+/* Holocron vite root is docs-site/; custom CSS lives at monorepo root. */
+@import "../style.css";
