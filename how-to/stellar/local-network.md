@@ -66,7 +66,7 @@ Diferencias con artículos antiguos (Docker, `soroban/rpc`, `wasm32-unknown-unkn
 
 ### Unit tests (documentación Stellar)
 
-Los tests viven en Rust junto al contrato: `Env::default()`, registro, client, asserts. El `Env` no es un mock — es el mismo entorno Soroban que producción, con otro backend de storage. Detalle: [unit-tests](./unit-tests).
+Los tests viven en Rust junto al contrato: `Env::default()`, registro, client, asserts. El `Env` no es un mock — es el mismo entorno Soroban que producción, con otro backend de storage. Detalle: [hub de testing](./contract-testing) y [unit-tests](./unit-tests).
 
 ### Skillcamp y CLI legacy
 
@@ -82,7 +82,7 @@ Algunos cursos aún muestran `soroban-cli` 20.x. En este monorepo el binario es 
 ## Enlaces
 
 1. [Setup Standalone/Local Stellar (dev.to)](https://dev.to/riojos/setup-your-own-standalonelocal-stellar-blockchain-to-test-different-smart-contracts-dapps-3dhh)
-2. [Unit Tests — Stellar Developer Docs](https://developers.stellar.org/docs/build/guides/testing/unit-tests)
+2. [Contract Testing — Stellar Developer Docs](https://developers.stellar.org/docs/build/guides/testing/index)
 3. [Skillcamp — development environment](https://www.skillcamp.dev/courses/build-on-stellar/stellar-setting-up-the-development-environment)
 
 Upstream: [stellar/quickstart](https://github.com/stellar/quickstart) · [Network modes](https://developers.stellar.org/docs/tools/quickstart/network-modes).

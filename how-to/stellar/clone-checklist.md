@@ -42,7 +42,7 @@ Desde la raíz del repo.
 
 ### C. Contratos
 
-- [ ] `make contracts-test` verde — guía oficial: [Unit tests (Stellar)](https://developers.stellar.org/docs/build/guides/testing/unit-tests); notas del equipo: [unit-tests](./unit-tests)
+- [ ] `make contracts-test` verde — hub: [contract-testing](./contract-testing) · oficial: [Contract Testing (Stellar)](https://developers.stellar.org/docs/build/guides/testing/index) · detalle unit: [unit-tests](./unit-tests)
 - [ ] `make contracts-build` produce WASM
 
 ### D. Red Stellar en localhost
@@ -82,4 +82,4 @@ Cada bootcamp organiza carpetas y scripts distinto. Estas son trampas que el equ
 ## Más lectura
 
 - [Red local](./local-network)
-- [Unit tests — Stellar Developer Docs](https://developers.stellar.org/docs/build/guides/testing/unit-tests) (oficial) · [Unit tests en este repo](./unit-tests) (comandos `make` y convenciones del equipo)
+- [Contract Testing — Stellar](https://developers.stellar.org/docs/build/guides/testing/index) (índice oficial) · [Hub en este repo](./contract-testing) · [Unit tests](./unit-tests) (profundidad `Env` + `make contracts-test`)
