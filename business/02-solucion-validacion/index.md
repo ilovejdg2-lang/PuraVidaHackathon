@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: 02 — Solución y validación
 description: BMC, entrevista de solución, experimento MVP y capas del monorepo.
 ---

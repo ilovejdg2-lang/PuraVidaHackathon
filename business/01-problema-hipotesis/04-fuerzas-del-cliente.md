@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Fuerzas del cliente
 description: Customer Forces borrador desde Propuesta Inicial.
 status: draft

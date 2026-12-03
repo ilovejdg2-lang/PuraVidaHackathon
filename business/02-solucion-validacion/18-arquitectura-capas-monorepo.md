@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Arquitectura de capas — monorepo
 description: Por qué apps/web, apps/api y contracts/ son carpetas distintas (UI, middleware TS, Rust/Soroban).
 status: draft

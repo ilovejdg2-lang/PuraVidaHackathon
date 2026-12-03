@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Estado del Business Brain
 description: Checklist de avance Espacios 1–3, entrevistas y vault.
 ---

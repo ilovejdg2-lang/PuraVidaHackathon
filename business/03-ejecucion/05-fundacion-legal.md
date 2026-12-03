@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Fundación legal
 description: Entregable del espacio 03 — Ejecución — pendiente de completar (hackathon).
 ---

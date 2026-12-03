@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Templates de outreach
 description: Outreach personalizado — Red de respuesta y financiamiento transparente ante emergencias.
 status: draft

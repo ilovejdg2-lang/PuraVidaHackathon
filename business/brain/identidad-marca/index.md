@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Identidad de marca
 description: Naming, voz, narrativa Humanitaria / Stellar.
 ---

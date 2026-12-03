@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Guion de video pitch
 description: Entregable del espacio 04 — Aceleración — teleprompter 3 min (post pitch-deck).
 ---

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Experimento MVP
 description: Entregable del espacio 02 — Solución y validación — MVP borrador desde Propuesta Inicial + stack Stellar.
 ---

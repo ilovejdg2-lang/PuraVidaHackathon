@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: MVP
 description: MVP borrador desde Propuesta Inicial + stack Stellar.
 status: draft

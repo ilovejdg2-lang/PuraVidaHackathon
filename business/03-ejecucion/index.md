@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: 03 — Ejecución
 description: Revenue, economía unitaria, modelo financiero, marca y fundación legal.
 ---

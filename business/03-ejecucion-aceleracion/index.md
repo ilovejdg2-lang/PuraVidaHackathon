@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Espacio 3 — Ejecución y aceleración
 description: Ingresos, unit economics, pitch deck — scaffolding.
 status: draft

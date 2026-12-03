@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: 01 — Problema e hipótesis
 description: Validación del problema, perfil del cliente, JTBD, fuerzas e investigación.
 ---

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Economía unitaria
 description: Unit economics — scaffolding.
 status: draft

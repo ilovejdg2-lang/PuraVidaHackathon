@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Ventaja injusta
 description: Entregable del espacio 02 — Solución y validación — pendiente de completar (hackathon).
 ---

@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Deploy en Cloudflare
 description: Por qué usamos Cloudflare en el hackathon, qué pieza del monorepo va a cada producto, y cómo pasar de local a edge sin inventar magia.
 ---

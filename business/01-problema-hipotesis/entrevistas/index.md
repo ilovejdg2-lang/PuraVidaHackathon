@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Programa de entrevistas
 description: Customer Interview System — outreach, script, notes V/I/AI.
 ---

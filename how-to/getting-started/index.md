@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Empezar — How-to
 description: Tutorial corto para levantar el monorepo en local — apps, red Stellar y tests de contratos.
 ---

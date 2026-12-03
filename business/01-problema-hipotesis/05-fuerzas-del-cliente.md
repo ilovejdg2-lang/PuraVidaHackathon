@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Fuerzas del cliente
 description: Empuje / atracción / ansiedad / hábito hacia el cambio (Customer Forces).
 ---

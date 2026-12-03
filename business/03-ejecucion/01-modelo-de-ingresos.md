@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Modelo de ingresos
 description: Entregable del espacio 03 — Ejecución — pendiente de completar (hackathon).
 ---

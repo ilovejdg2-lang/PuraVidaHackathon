@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Lluvia de supuestos
 description: Assumption Brainstorm — poblada desde Propuesta Inicial.docx (Humanitarian Platform).
 ---

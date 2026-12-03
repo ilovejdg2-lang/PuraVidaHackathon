@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Modelo de ingresos
 description: Revenue model — scaffolding.
 status: draft

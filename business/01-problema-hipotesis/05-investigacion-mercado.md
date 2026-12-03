@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Investigación de mercado
 description: Market Research — borrador anclado a la propuesta; URLs y TAM pendientes.
 status: draft

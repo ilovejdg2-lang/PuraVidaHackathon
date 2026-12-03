@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: JTBD — Desembolsos y donaciones (Stellar)
 description: Trabajos por Hacer y dimensiones de complejidad contextualizadas a coordinación de ayuda + pagos on-chain.
 status: draft

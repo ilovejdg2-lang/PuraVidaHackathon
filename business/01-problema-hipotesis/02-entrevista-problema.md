@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Entrevista del problema
 description: Entregable del espacio 01 — Problema e hipótesis — pendiente de completar (hackathon).
 ---

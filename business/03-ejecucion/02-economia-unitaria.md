@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Economía unitaria
 description: Entregable del espacio 03 — Ejecución — pendiente de completar (hackathon).
 ---

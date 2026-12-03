@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Unit tests Soroban
 description: "Probar contratos en Rust con Env::default — sin levantar Quickstart."
 ---

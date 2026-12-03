@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Cloudflare — plan gratuito (deprecado)
 description: Esta página se movió a la guía de deploy en Cloudflare.
 ---

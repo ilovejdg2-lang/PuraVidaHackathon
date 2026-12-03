@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Métricas de impacto
 description: Entregable del espacio 02 — Solución y validación — pendiente de completar (hackathon).
 ---

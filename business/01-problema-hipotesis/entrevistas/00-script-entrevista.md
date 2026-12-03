@@ -1,4 +1,5 @@
 ---
+rendering: static
 title: Script de entrevista (5 core Alvarez)
 description: Script conversacional personalizado — complementar 02-entrevista-problema.md.
 status: draft
