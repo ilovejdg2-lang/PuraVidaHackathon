@@ -8,13 +8,16 @@
     "pnpm": ">=11.1.2"
   },
   "scripts": {
-    "dev": "pnpm --filter \"./packages/*\" build && pnpm --parallel --filter @humanitarian-platform/web --filter @humanitarian-platform/api dev",
-    "dev:web": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/web dev",
-    "dev:api": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/api dev",
-    "build": "pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" build",
-    "lint": "pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" lint",
-    "typecheck": "pnpm --filter \"./packages/*\" build && pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" typecheck",
+    "dev": "turbo run build --filter=\"./packages/*\" && turbo run dev --filter=@humanitarian-platform/web --filter=@humanitarian-platform/api --parallel",
+    "dev:web": "turbo run build --filter=@humanitarian-platform/shared && turbo run dev --filter=@humanitarian-platform/web",
+    "dev:api": "turbo run build --filter=@humanitarian-platform/shared && turbo run dev --filter=@humanitarian-platform/api",
+    "build": "turbo run build --filter=\"./apps/*\" --filter=\"./packages/*\"",
+    "lint": "turbo run lint --filter=\"./apps/*\" --filter=\"./packages/*\"",
+    "typecheck": "turbo run build --filter=\"./packages/*\" && turbo run typecheck --filter=\"./apps/*\" --filter=\"./packages/*\"",
     "contracts:check": "cargo check --workspace --all-targets",
     "contracts:build": "stellar contract build"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
   }
 }

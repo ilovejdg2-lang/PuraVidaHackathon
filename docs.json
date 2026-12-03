@@ -1,0 +1,126 @@
+{
+  "$schema": "https://holocron.so/docs.json",
+  "name": "Humanitarian Platform — Business Brain",
+  "description": "Documentación de negocio y producto para PuraVida / Stellar Hackathon 2026 (Humanitarian Platform).",
+  "colors": {
+    "primary": "#0B4F6C"
+  },
+  "appearance": {
+    "default": "system"
+  },
+  "navbar": {
+    "links": [
+      {
+        "type": "github",
+        "href": "https://github.com/ilovejdg2-lang/PuraVidaHackathon"
+      },
+      {
+        "label": "Stellar Raven",
+        "href": "https://raven.stellar.org/docs"
+      }
+    ]
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Negocio",
+        "icon": "briefcase",
+        "groups": [
+          {
+            "group": "Inicio",
+            "pages": ["business/index", "business/estado"]
+          },
+          {
+            "group": "Espacio 1 — Problema-Hipótesis",
+            "expanded": true,
+            "pages": [
+              "business/01-problema-hipotesis/index",
+              "business/01-problema-hipotesis/01-perfil-fundador",
+              "business/01-problema-hipotesis/02a-lluvia-supuestos",
+              "business/01-problema-hipotesis/02-entrevista-problema",
+              "business/01-problema-hipotesis/03-perfil-expectativas-cliente",
+              "business/01-problema-hipotesis/04-fuerzas-del-cliente",
+              "business/01-problema-hipotesis/05-investigacion-mercado",
+              "business/01-problema-hipotesis/entrevistas/index",
+              "business/01-problema-hipotesis/entrevistas/00-outreach-templates",
+              "business/01-problema-hipotesis/entrevistas/00-script-entrevista",
+              "business/01-problema-hipotesis/entrevistas/00-patrones"
+            ]
+          },
+          {
+            "group": "Espacio 2 — Solución-Validación",
+            "pages": [
+              "business/02-solucion-validacion/index",
+              "business/02-solucion-validacion/01-propuesta-de-valor",
+              "business/02-solucion-validacion/02-lienzo-bmc",
+              "business/02-solucion-validacion/03-mvp"
+            ]
+          },
+          {
+            "group": "Espacio 3 — Ejecución-Aceleración",
+            "pages": [
+              "business/03-ejecucion-aceleracion/index",
+              "business/03-ejecucion-aceleracion/01-modelo-de-ingresos",
+              "business/03-ejecucion-aceleracion/02-economia-unitaria",
+              "business/03-ejecucion-aceleracion/03-modelo-financiero",
+              "business/03-ejecucion-aceleracion/07-hoja-de-ruta",
+              "business/03-ejecucion-aceleracion/10-pitch-deck",
+              "business/03-ejecucion-aceleracion/11-pitch-script"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Brain (Zettelkasten)",
+        "icon": "brain",
+        "groups": [
+          {
+            "group": "Vault",
+            "pages": [
+              "business/brain/index",
+              "business/brain/00-inbox/index",
+              "business/brain/modelo-negocio/index",
+              "business/brain/identidad-marca/index"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Ingeniería",
+        "icon": "code",
+        "groups": [
+          {
+            "group": "Agentes",
+            "pages": ["index"]
+          }
+        ]
+      }
+    ],
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Raven MCP",
+          "href": "https://raven.stellar.org/mcp",
+          "icon": "radio"
+        },
+        {
+          "anchor": "SDP Docs",
+          "href": "https://developers.stellar.org/docs/platforms/stellar-disbursement-platform",
+          "icon": "book-open"
+        }
+      ]
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/ilovejdg2-lang/PuraVidaHackathon"
+    }
+  },
+  "knownPaths": ["/apps/*", "/packages/*", "/contracts/*"],
+  "assistant": {
+    "enabled": true
+  },
+  "layout": {
+    "mode": "compact"
+  }
+}
