@@ -36,7 +36,7 @@ Resumen de **quién participa** en la plataforma y qué les duele en la primera 
 
 Detalle completo (encargos + **dimensiones de complejidad** contextualizadas a desembolsos / donaciones Stellar):
 
-→ [`03b-jtbd-desembolsos-stellar`](./03b-jtbd-desembolsos-stellar)
+→ [`04-jtbd-desembolsos-stellar`](./04-jtbd-desembolsos-stellar)
 
 One-liner del job principal:
 
