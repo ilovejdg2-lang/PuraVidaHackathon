@@ -9,7 +9,7 @@ focus: architecture
 
 # Arquitectura de capas — monorepo
 
-> Explicación de producto/ingeniería para el equipo: **dónde vive la UI, el middleware TypeScript y el backend on-chain**. No sustituye el ADR técnico (`docs/adr/0001-…`).
+Para alinear con negocio e ingeniería: **dónde está la UI, el middleware TypeScript y el código on-chain**, y por qué están en carpetas distintas. La decisión formal está en el [ADR 0001](../../docs/adr/0001-clean-architecture-layers-cavos-minimal.md).
 
 ## Mapa rápido
 

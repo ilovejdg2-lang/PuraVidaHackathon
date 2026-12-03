@@ -1,15 +1,17 @@
 ---
-title: OpenAPI — placement
-description: Dónde vive la referencia OpenAPI en Holocron (Diátaxis Reference).
+title: OpenAPI — dónde vive
+description: Cómo enlaza la especificación HTTP con la pestaña API Reference de Holocron.
 status: draft
 ---
 
-# OpenAPI — placement
+# OpenAPI — dónde vive
+
+Holocron muestra la pestaña **API Reference** a partir de un archivo OpenAPI en el repo. Esta página solo orienta; el detalle de cada endpoint lo genera Holocron desde el JSON.
 
 | Qué | Dónde |
 | --- | --- |
-| Spec canónica (futura) | `apps/api` (o `openapi/openapi.yaml` generado desde Nest) |
-| Holocron consume | `openapi/openapi.json` vía `docs.json` → tab **API Reference** (`"openapi": "openapi/openapi.json"`) |
-| Cuadrante Diátaxis | **Reference** (look-up), no How-to |
+| Spec canónica (cuando exista) | `apps/api` o `openapi/openapi.yaml` generado desde Nest |
+| Lo que lee Holocron | `openapi/openapi.json`, declarado en `docs.json` → `"openapi": "openapi/openapi.json"` |
+| Tipo de documento | **Referencia** (consulta rápida), no tutorial paso a paso |
 
-Esta página orienta. El playground/listado de endpoints lo genera Holocron desde el stub OpenAPI en la pestaña **API**.
+Cuando la API Nest esté lista, el flujo del equipo será generar o publicar el JSON y verificar que la pestaña **API** en local (`make docs-bootstrap`) muestra los paths esperados.

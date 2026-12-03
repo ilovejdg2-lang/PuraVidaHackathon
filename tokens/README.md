@@ -1,16 +1,18 @@
-# Design tokens SSOT
+# Tokens de diseño
 
-`tokens/tokens.json` is the **single source of truth** for color/shape across:
+`tokens/tokens.json` es el archivo maestro de color y forma para:
 
-| Consumer | Artifact |
+| Quién lo consume | Qué genera |
 | --- | --- |
-| Holocron (theme + Pele Mermaid) | `tokens/generated/holocron-tokens.css` → imported by root `style.css` |
+| Holocron (tema + diagramas Pele) | `tokens/generated/holocron-tokens.css` → importado desde `style.css` |
 | Material UI (`apps/web`) | `tokens/generated/mui-palette.json` → `grayscaleTheme.ts` |
 
-Base palette = **grayscale** until brand tokens are decided.
+La paleta base está en **escala de grises** hasta que el equipo defina marca.
+
+Regenerar después de cambiar el JSON:
 
 ```bash
 pnpm tokens:build
 ```
 
-Do not hand-edit files under `tokens/generated/`.
+No edites a mano lo que hay bajo `tokens/generated/` — se sobrescribe en el build.

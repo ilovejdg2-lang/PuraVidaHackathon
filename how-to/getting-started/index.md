@@ -1,15 +1,53 @@
 ---
 title: Empezar — How-to
-description: Tutorial corto — qué hacer primero en el producto (no lectura del Business Brain).
+description: Tutorial corto para levantar el monorepo en local — apps, red Stellar y tests de contratos.
 ---
 
 # Empezar
 
-Patrón product-guide (**quickstart primero**), adaptado a Humanitarian Platform:
+Si acabas de clonar el repo, esta es la ruta más corta para ver algo funcionando en tu máquina. El equipo prefiere **Podman en modo rootless**: Rust, Stellar CLI y Quickstart corren en contenedores, así que no hace falta pelear con el toolchain en el host.
 
-1. Prerrequisitos del monorepo (`README` raíz: Node, pnpm, Stellar CLI).
-2. `pnpm tokens:build` — genera CSS Holocron + palette MUI desde `tokens/tokens.json`.
-3. `pnpm docs:dev` o Podman Holocron — ver Business Brain en localhost.
-4. Raise on-chain (fase 1) vía OpenSpec `2026-03-26-raise-on-chain-cavos-minimal` — `/opsx-apply` cuando el equipo esté listo.
+## Qué vas a tener al terminar
 
-Playbooks operativos: [playbooks/](../../playbooks/index) — autorar con `/playbook-authoring`, no desde `/document-this`.
+- **Web** en `http://127.0.0.1:3000` y **API** en `http://127.0.0.1:3001` (después de `make bootstrap` o `make dev`).
+- **Horizon y RPC** de una red Stellar local en `http://127.0.0.1:8000`.
+- **Tests unitarios** de los contratos Soroban en verde.
+- Si te interesa la documentación: Holocron en `http://127.0.0.1:5173` con `make docs-bootstrap`.
+
+## Paso a paso
+
+Comprueba que tu entorno está listo:
+
+```bash
+make doctor
+```
+
+Ese comando prepara la imagen `localhost/puravida-node:24-alpine` y valida Podman rootless.
+
+Levanta apps, contratos y la red local de una vez:
+
+```bash
+make bootstrap
+```
+
+Instala dependencias, compila capas, ejecuta `contracts-test` y arranca Quickstart Stellar.
+
+Solo para leer docs en local:
+
+```bash
+make docs-bootstrap
+```
+
+## Stellar y contratos
+
+- [Checklist post-clone](../stellar/clone-checklist) — lo que conviene validar cuando entra alguien nuevo (incluye equivalencias con el bootcamp Oppia, si vienes de ahí).
+- [Red local (Quickstart)](../stellar/local-network) — URLs, passphrase y por qué el nombre lleva «February 2017».
+- [Unit tests Soroban](../stellar/unit-tests) — probar contratos con `Env::default()`; no necesitas Horizon para eso.
+
+## Playbooks
+
+Los procedimientos para decidir bajo incertidumbre (no solo listas de comandos) están en [playbooks/](../../playbooks/index). Si el equipo escribe uno nuevo, va ahí y se enlaza desde esa página índice.
+
+## Raise on-chain (cuando toque)
+
+La fase 1 del producto — raise on-chain con Cavos en el cliente — está en el change OpenSpec `2026-03-26-raise-on-chain-cavos-minimal`. Podéis implementarlo cuando el diseño esté cerrado; no es prerequisito del bootstrap de arriba.

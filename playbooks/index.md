@@ -1,27 +1,29 @@
 ---
-title: Playbooks — home (placement)
-description: Dónde viven los playbooks según /document-this. No es un playbook autorado.
+title: Playbooks — inicio
+description: Dónde viven los playbooks en el repo y cómo se distinguen de runbooks y SOPs.
 status: draft
 ---
 
-# Playbooks — home
+# Playbooks
 
-Esta página es un **mapa de ubicación** para dogfood Holocron. No sustituye `/playbook-authoring`.
+Esta página no es un playbook en sí: es el **mapa** de dónde guardamos cada tipo de procedimiento y qué esperar de cada uno.
 
-## Routing (`/document-this`)
+## ¿Qué va en cada carpeta?
 
-| Pregunta | Tipo | Home |
+| Pregunta | Tipo de doc | Dónde |
 | --- | --- | --- |
-| ¿Requiere contexto de ingeniería? **Sí**. ¿Elegir camino bajo incertidumbre? **Sí** | **Playbook** | Este repo: `playbooks/` |
-| Secuencia concreta con comandos | **Runbook** | Este repo: `runbooks/` (junto al sistema) |
-| Proceso de negocio recurrente sin código | **SOP** | Business Brain / handbook: `business/_procedimientos/` |
+| ¿Hay incertidumbre de ingeniería y hay que **elegir camino** antes de actuar? | **Playbook** | `playbooks/` (este árbol) |
+| ¿Ya sabemos el camino y solo falta la **secuencia de comandos**? | **Runbook** | `runbooks/` (junto al sistema que operas) |
+| ¿Proceso de negocio recurrente **sin** tocar código? | **SOP** | `business/_procedimientos/` o el handbook del equipo |
 
-## Diátaxis
+Los playbooks en Holocron aparecen en la pestaña **How-to**: ayudan a decidir; los runbooks ejecutan.
 
-- **Playbooks** → cuadrante **How-to** (con sabor Explanation en el árbol de decisión).
-- **OpenAPI** → cuadrante **Reference** (pestaña Holocron `openapi`).
-- **BMC / JTBD / capas** → Business Brain (Explanation + Reference de negocio), no playbooks.
+## Qué no es un playbook
 
-## Siguiente paso
+- **OpenAPI** → pestaña **API Reference** (`openapi/openapi.json`).
+- **BMC, JTBD, capas del monorepo** → **Modelo de Negocio** en `business/`.
+- **Arquitectura, tokens, infra** → **Desarrollo** en `engineering/` y `tokens/`.
 
-Invocar `/playbook-authoring` para el primer playbook real (p. ej. raise on-chain vs desembolso SDP). No redactar el playbook desde `/document-this`.
+## Siguiente paso para el equipo
+
+Cuando haga falta el primer playbook real (por ejemplo: raise on-chain vs desembolso vía SDP), redactadlo en `playbooks/` con la plantilla que use el repo y enlazadlo desde aquí. Esta página solo orienta; el contenido operativo va en archivos hijos.

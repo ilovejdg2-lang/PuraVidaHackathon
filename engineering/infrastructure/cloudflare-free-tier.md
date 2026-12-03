@@ -1,56 +1,56 @@
 ---
 title: Cloudflare — plan gratuito (hackathon)
-description: Referencia de cuotas Free para DNS, CDN, Workers, R2 y Durable Objects — verificar en docs oficiales antes de producción.
+description: Cuotas Free de referencia para DNS, CDN, Workers, R2 y Durable Objects — validar en docs oficiales antes de producción.
 ---
 
 # Cloudflare — servicios en plan gratuito
 
-**Diátaxis:** explanation + reference ligera para elegir infra del hackathon (edge, assets, workers) sin asumir costos ocultos.
+Nota para **elegir infra del hackathon** (edge, assets, workers) sin asumir costos ocultos. Es explicación + tabla de referencia, no un contrato de servicio.
 
-> **Aviso:** las cifras de abajo provienen de una nota de investigación del equipo (overview de producto, dic 2026). **Verifica siempre** en la documentación oficial de Cloudflare antes de diseño de producción o compromisos en el BMC.
+> Las cifras de abajo vienen de una investigación interna (diciembre 2026). **Confirmad siempre** en la documentación oficial de Cloudflare antes de comprometeros en el BMC o en producción.
 
-Documentación oficial: [Cloudflare Plans](https://www.cloudflare.com/plans/) · [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) · [R2 pricing](https://developers.cloudflare.com/r2/pricing/) · [Durable Objects limits](https://developers.cloudflare.com/durable-objects/platform/limits/).
+Enlaces oficiales: [Planes](https://www.cloudflare.com/plans/) · [Límites Workers](https://developers.cloudflare.com/workers/platform/limits/) · [Precios R2](https://developers.cloudflare.com/r2/pricing/) · [Límites Durable Objects](https://developers.cloudflare.com/durable-objects/platform/limits/).
 
 ## Website (plan Free)
 
-| Capacidad | Notas hackathon |
+| Capacidad | Para el hackathon |
 | --- | --- |
-| DNS autoritativo | Dominio en Cloudflare sin tarjeta en plan Free (según política vigente del producto) |
+| DNS autoritativo | Dominio en Cloudflare sin tarjeta en Free (según política vigente) |
 | CDN / proxy | Cache en el edge para estáticos y rutas cacheables |
 | SSL/TLS | Certificados gestionados en el proxy |
-| DDoS / WAF básicos | Protección de borde incluida en Free (reglas avanzadas en planes pagos) |
+| DDoS / WAF básicos | Protección de borde en Free (reglas avanzadas en planes de pago) |
 
-**Uso típico en Humanitarian Platform:** `apps/web` detrás de Cloudflare como reverse proxy; API en subdominio con reglas de cache distintas.
+Uso típico: `apps/web` detrás de Cloudflare; API en subdominio con reglas de caché distintas.
 
 ## Workers
 
-| Límite (nota investigación) | Comentario |
+| Límite (nota interna) | Comentario |
 | --- | --- |
-| Hasta **100 000 solicitudes/día** | Ideal para BFF ligero, webhooks o transformación en el edge en demo |
+| Hasta **100 000 solicitudes/día** | BFF ligero, webhooks o transformación en el edge para demo |
 
-Comparar con [límites actuales de Workers](https://developers.cloudflare.com/workers/platform/limits/) (pueden cambiar por cuenta o plan).
+Comparad con los [límites actuales](https://developers.cloudflare.com/workers/platform/limits/) — pueden variar por cuenta.
 
-## R2 (object storage)
+## R2
 
-| Límite (nota investigación) | Comentario |
+| Límite (nota interna) | Comentario |
 | --- | --- |
-| **10 GB** almacenamiento/mes (tier gratuito) | Artefactos, exports, backups de demo |
-| **Sin egress fee** en modelo R2 | Atractivo vs buckets con salida cara; igual verificar pricing vigente |
+| **10 GB** almacenamiento/mes en tier gratuito | Artefactos, exports, backups de demo |
+| Modelo sin egress fee típico de R2 | Igual revisar pricing vigente |
 
 ## Durable Objects
 
-| Límite (nota investigación) | Comentario |
+| Límite (nota interna) | Comentario |
 | --- | --- |
-| **100 000 solicitudes/día** | Estado coordinado en el edge (colas ligeras, presencia) |
-| **13 000 GB-s/día** | Duración × memoria; relevante si usas DO para sesión o locks cortos |
+| **100 000 solicitudes/día** | Estado coordinado en el edge (colas ligeras, presencia) |
+| **13 000 GB-s/día** | Duración × memoria si usáis DO para sesión o locks cortos |
 
-## Cuándo no alcanza Free
+## Cuándo Free no alcanza
 
-- Tráfico o invocaciones por encima de los límites diarios → upgrade o arquitectura híbrida (API en `apps/api`, solo estáticos en Workers).
-- WAF / reglas enterprise, log retention largo, o compliance que exija otro proveedor.
-- **Producción post-hackathon:** repetir checklist de cuotas y TOS; esta página no es contrato de servicio.
+- Tráfico o invocaciones por encima de los límites diarios → upgrade o híbrido (API en `apps/api`, estáticos en Workers).
+- WAF enterprise, retención larga de logs o compliance que exija otro proveedor.
+- **Después del hackathon:** repetir checklist de cuotas y TOS.
 
-## Enlaces en el monorepo
+## En el monorepo
 
-- Arquitectura de capas: [key concepts](../architecture/key-concepts)
-- Empezar local: [How-to — getting started](../../how-to/getting-started/index)
+- [Conceptos de arquitectura](../architecture/key-concepts)
+- [Empezar en local](../../how-to/getting-started/index)
