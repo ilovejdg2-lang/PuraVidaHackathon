@@ -44,3 +44,14 @@
   --pele-border: var(--border);
   --pele-accent: var(--primary);
 }
+
+/* Reemplazar el logo (imagen AI generada, no disponible en hosting estático) por texto de marca. */
+.slot-logo img {
+  display: none;
+}
+.slot-logo::after {
+  content: "Humanitarian Platform";
+  font-weight: 600;
+  line-height: 1;
+  color: inherit;
+}
