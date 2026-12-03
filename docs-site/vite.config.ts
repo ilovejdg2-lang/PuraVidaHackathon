@@ -6,13 +6,23 @@ import { holocron } from "@holocron.so/vite";
 const docsSiteDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(docsSiteDir, "..");
 
-/** Holocron dogfood — docs.json + business/ at monorepo root. */
+/** Holocron dogfood — content + docs.json at monorepo root; npm install in docs-site/. */
 export default defineConfig({
-  root: repoRoot,
-  plugins: [holocron()],
+  root: docsSiteDir,
+  plugins: [
+    holocron({
+      configPath: path.join(repoRoot, "docs.json"),
+      pagesDir: repoRoot,
+      // Bundle React for RSC/SSR; import-map externals break safe-mdx render.
+      externalizeShared: false,
+    }),
+  ],
   server: {
     host: "0.0.0.0",
     port: 5173,
     strictPort: true,
+    fs: {
+      allow: [repoRoot, docsSiteDir],
+    },
   },
 });
