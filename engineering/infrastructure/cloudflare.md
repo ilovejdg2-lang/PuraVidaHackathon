@@ -48,7 +48,7 @@ flowchart LR
 - **Web:** Next 16 en `apps/web` — desarrollo con `make bootstrap` / `pnpm dev:web`.
 - **API:** Nest en `apps/api` — misma historia, ver [Conceptos clave](../architecture/key-concepts).
 
-Más contexto de arquitectura: [Arquitectura en capas](../../business/02-solucion-validacion/02-arquitectura-capas-monorepo).
+Más contexto de arquitectura: [Arquitectura en capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo).
 
 ## Local vs edge — estado honesto
 
