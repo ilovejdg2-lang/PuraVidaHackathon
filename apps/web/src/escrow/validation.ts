@@ -27,8 +27,10 @@ export function amount(value: unknown): number {
   if (typeof value !== "string" || !/^(?:0|[1-9]\d*)(?:\.\d{1,7})?$/.test(value)) {
     throw new Error("El monto debe ser un decimal positivo con máximo 7 decimales.");
   }
+  const [whole, fraction = ""] = value.split(".");
+  const stroops = BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0"));
   const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0 || !Number.isSafeInteger(parsed * 10_000_000)) {
+  if (stroops <= 0n || stroops > BigInt(Number.MAX_SAFE_INTEGER) || !Number.isFinite(parsed)) {
     throw new Error("El monto está fuera del rango seguro para USDC.");
   }
   return parsed;

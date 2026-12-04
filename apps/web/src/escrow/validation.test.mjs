@@ -29,6 +29,7 @@ test("Given multiple donors, when preparing deposits, then each wallet is the si
 });
 
 test("Given unsafe or imprecise amounts, when validating, then no transaction is built", () => {
+  assert.equal(amount("0.0000003"), 0.0000003);
   for (const value of ["0", "-1", "1.00000001", "NaN", "1e3", "01", "9007199254740992"]) {
     assert.throws(() => amount(value));
   }

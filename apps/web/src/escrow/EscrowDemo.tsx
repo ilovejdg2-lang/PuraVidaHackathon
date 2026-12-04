@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useCavos } from "@cavos/kit/react";
 import { Alert, Box, Button, Container, Paper, Stack, TextField, Typography } from "@mui/material";
-import { USDC_ISSUER } from "./validation";
+import { fundPayload, USDC_ISSUER } from "./validation";
 
 type Build = { unsignedXdr: string; txHash: string; contractId?: string };
 type Submitted = { txHash: string; ledger: number; contractId?: string; code?: string };
@@ -80,9 +80,10 @@ export function EscrowDemo() {
     event.preventDefault();
     void execute(async () => {
       const signer = await readyWallet();
+      const payload = fundPayload({ contractId, signer: signer.address, amount: donation });
       // Cavos's sponsored account needs the USDC trustline before it can hold test tokens.
       await signer.addTrustline({ code: "USDC", issuer: USDC_ISSUER });
-      const build = await post<Build>("fund", { contractId, signer: signer.address, amount: donation });
+      const build = await post<Build>("fund", { ...payload, amount: donation });
       const receipt = await signAndSubmit(build);
       setMessage(`Aporte confirmado y bloqueado en el escrow. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
     });
