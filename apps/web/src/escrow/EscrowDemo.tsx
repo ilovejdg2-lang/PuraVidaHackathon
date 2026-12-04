@@ -1,9 +1,41 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import { Alert, Box, Button, Container, Paper, Stack, TextField, Typography } from "@mui/material";
+import { SiteHeader } from "../components/SiteHeader";
+import { useSessionProfile } from "../auth/useSessionProfile";
+import { updateCampaignEscrow } from "../campaigns/api";
 import { fundPayload, USDC_ISSUER } from "./validation";
+
+async function recordConfirmedContribution(
+  token: string,
+  campaignId: string,
+  amount: string,
+  txHash: string,
+) {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/campaigns/${campaignId}/contributions`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        amount,
+        status: "confirmed",
+        txHash,
+        operationIndex: 0,
+        demo: false,
+      }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error("No se pudo registrar el aporte confirmado en la campaña");
+  }
+}
 
 type Build = { unsignedXdr: string; txHash: string; contractId?: string };
 type Submitted = { txHash: string; ledger: number; contractId?: string; code?: string };
@@ -20,17 +52,23 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export function EscrowDemo() {
+  const params = useSearchParams();
+  const { token } = useSessionProfile();
   const { wallet, openModal, isAuthenticated, logout } = useCavos();
-  const [campaignId, setCampaignId] = useState("");
-  const [title, setTitle] = useState("");
+  const [campaignId, setCampaignId] = useState(
+    () => params.get("campaignId") ?? "",
+  );
+  const [title, setTitle] = useState(() => params.get("title") ?? "");
   const [description, setDescription] = useState("");
-  const [goal, setGoal] = useState("");
+  const [goal, setGoal] = useState(() => params.get("goal") ?? "");
   const [admin, setAdmin] = useState("");
   const [approver, setApprover] = useState("");
   const [releaseSigner, setReleaseSigner] = useState("");
   const [disputeResolver, setDisputeResolver] = useState("");
   const [platform, setPlatform] = useState("");
-  const [contractId, setContractId] = useState("");
+  const [contractId, setContractId] = useState(
+    () => params.get("contractId") ?? "",
+  );
   const [donation, setDonation] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -72,6 +110,19 @@ export function EscrowDemo() {
       const id = receipt.contractId || build.contractId;
       if (!id) throw new Error(`Transacción ${receipt.txHash} confirmada, pero falta recuperar el contractId.`);
       setContractId(id);
+      if (token && campaignId) {
+        try {
+          await updateCampaignEscrow(token, campaignId, {
+            escrowStatus: "ready",
+            escrowContractId: id,
+          });
+          setMessage(`Escrow creado y vinculado a la campaña: ${id}. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
+          return;
+        } catch {
+          setMessage(`Escrow creado: ${id}. Transacción ${receipt.txHash}. No se pudo marcar la campaña automáticamente; usá “Marcar escrow listo” en Mis campañas.`);
+          return;
+        }
+      }
       setMessage(`Escrow creado: ${id}. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
     });
   }
@@ -85,6 +136,25 @@ export function EscrowDemo() {
       await signer.addTrustline({ code: "USDC", issuer: USDC_ISSUER });
       const build = await post<Build>("fund", { ...payload, amount: donation });
       const receipt = await signAndSubmit(build);
+      if (token && campaignId) {
+        try {
+          await recordConfirmedContribution(
+            token,
+            campaignId,
+            donation,
+            receipt.txHash,
+          );
+          setMessage(
+            `Aporte confirmado, bloqueado en el escrow y sumado al progreso de la campaña. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`,
+          );
+          return;
+        } catch {
+          setMessage(
+            `Aporte confirmado en Stellar (${receipt.txHash}), pero no se pudo actualizar el progreso de la campaña.`,
+          );
+          return;
+        }
+      }
       setMessage(`Aporte confirmado y bloqueado en el escrow. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
     });
   }
@@ -94,10 +164,12 @@ export function EscrowDemo() {
   );
 
   return (
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+    <SiteHeader />
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Stack spacing={3}>
         <Typography variant="h4">Custodia de fondos · Stellar Testnet</Typography>
-        <Alert severity="warning">Piloto técnico: solo USDC de prueba. Todavía no hay autenticación de organizaciones ni base de datos de campañas.</Alert>
+        <Alert severity="warning">Piloto técnico: solo USDC de prueba. Las campañas viven en el módulo de gestión; este flujo prepara o fondea el escrow asociado.</Alert>
         <Paper variant="outlined" sx={{ p: 3 }}>
           <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
             <Typography>{isAuthenticated ? `Billetera: ${wallet?.address ?? "conectando"}` : "Conecta la billetera de la organización o donante"}</Typography>
@@ -134,5 +206,6 @@ export function EscrowDemo() {
         <Box><Typography variant="caption">No se habilitan solicitudes de liberación ni desembolsos en esta fase.</Typography></Box>
       </Stack>
     </Container>
+    </Box>
   );
 }
