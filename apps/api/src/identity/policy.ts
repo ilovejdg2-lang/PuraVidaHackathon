@@ -4,10 +4,16 @@ import type {
   ResourceScope,
 } from '@humanitarian-platform/shared';
 export const capabilities: Record<OrganizationKind, Action[]> = {
-  authority: ['validateEmergency', 'reportNeed', 'assignSupplier', 'approve'],
-  ngo: ['reportNeed', 'assignSupplier', 'receive', 'approve'],
-  shelter: ['reportNeed', 'receive'],
-  association: ['reportNeed'],
+  authority: [
+    'validateEmergency',
+    'reportNeed',
+    'assignSupplier',
+    'approve',
+    'manageCampaign',
+  ],
+  ngo: ['reportNeed', 'assignSupplier', 'receive', 'approve', 'manageCampaign'],
+  shelter: ['reportNeed', 'receive', 'manageCampaign'],
+  association: ['reportNeed', 'manageCampaign'],
   supplier: ['deliver'],
 };
 export function permits(
@@ -29,6 +35,8 @@ export function permits(
       return org === scope.supplierOrg;
     case 'receive':
       return org === scope.receivingOrg;
+    case 'manageCampaign':
+      return org === scope.responsibleOrg;
     case 'approve':
       return (
         org === scope.responsibleOrg &&

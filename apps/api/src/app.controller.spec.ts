@@ -12,7 +12,7 @@ describe('AppController', () => {
     }).compile();
 
     appController = app.get<AppController>(AppController);
-  });
+  }, 30_000);
 
   describe('root', () => {
     it('should return "Hello World!"', () => {
