@@ -30,8 +30,8 @@ export default function Home() {
             Fase 1: aportes on-chain y billetera embebida. Fase 2: desembolsos
             (SDP) vía issues de equipo.
           </Typography>
-          <Button variant="contained" color="primary">
-            Continuar
+          <Button variant="contained" color="primary" href="/cuenta">
+            Mi cuenta
           </Button>
         </Paper>
       </Container>
