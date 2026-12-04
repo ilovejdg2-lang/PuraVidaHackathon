@@ -2,14 +2,17 @@
   "name": "@humanitarian-platform/web",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test:escrow": "node --experimental-strip-types --test src/escrow/validation.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@cavos/kit": "0.7.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@humanitarian-platform/shared": "workspace:*",
