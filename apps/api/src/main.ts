@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import '@humanitarian-platform/shared';
 import { AppModule } from './app.module.js';
