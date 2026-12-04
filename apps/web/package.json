@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "test:escrow": "node --experimental-strip-types --test src/escrow/validation.test.mjs",
@@ -17,6 +17,7 @@
     "@emotion/styled": "^11.14.1",
     "@humanitarian-platform/shared": "workspace:*",
     "@mui/material": "^9.6.0",
+    "@supabase/supabase-js": "2.120.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

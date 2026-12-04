@@ -31,9 +31,14 @@ export default function Home() {
             Fase 1: aportes on-chain y billetera embebida. Fase 2: desembolsos
             (SDP) vía issues de equipo.
           </Typography>
-          <Button component={Link} href="/escrow" variant="contained" color="primary">
-            Piloto de escrow (Testnet)
-          </Button>
+          <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+            <Button component={Link} href="/escrow" variant="contained" color="primary">
+              Piloto de escrow (Testnet)
+            </Button>
+            <Button component={Link} href="/cuenta" variant="outlined" color="primary">
+              Mi cuenta
+            </Button>
+          </Box>
         </Paper>
       </Container>
     </Box>
