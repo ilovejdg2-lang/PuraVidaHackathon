@@ -12,7 +12,8 @@ export type Action =
   | "assignSupplier"
   | "deliver"
   | "receive"
-  | "approve";
+  | "approve"
+  | "manageCampaign";
 export interface Membership {
   organizationId: string;
   kind: OrganizationKind;
@@ -43,3 +44,8 @@ export interface WalletChallenge {
   message: string;
   expiresAt: string;
 }
+
+export * from "./money.js";
+export * from "./campaigns.js";
+export * from "./explorer.js";
+export * from "./transparency.js";
