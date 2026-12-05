@@ -8,6 +8,6 @@ export const cavosBrowserConfig: CavosConfig = {
   chains: ["stellar"],
   defaultChain: "stellar",
   network: "testnet",
-  socialRecovery: true,
+  socialRecovery: false,
   deviceApproval: "enclave",
 };
