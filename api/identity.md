@@ -21,6 +21,11 @@ Crear cinco usuarios distintos en el proyecto de prueba y obtener sus UUID de au
 3. Usar GET /v1/organizations y GET /v1/suppliers para obtener las instituciones ficticias. La relación representante–institución se consulta mediante GET /v1/me con el bearer del propio usuario.
 
 ## Operaciones administrativas
+
+### Alta de organización de prueba (MVP Testnet)
+
+Aplicar `supabase/migrations/202612050007_demo_organization_onboarding.sql` antes de habilitar el botón en la web. Un usuario con sesión de Google y perfil activo puede llamar a `POST /v1/me/demo-organization` con `{ "name": "Mi ONG" }` desde `/cuenta`. La API crea en una transacción una ONG marcada `is_demo=true`, nombre `[Demo Testnet] …`, estado `verified` (solo para que funcionen las políticas actuales de campañas en Testnet), y una membresía `operator` para **ese mismo usuario**. No concede `platform_admin`, no requiere Cavos y devuelve la misma organización si se repite la solicitud. Si se suspende la organización o se revoca la membresía, no las reactiva. El estado `verified` de estas ONG no certifica su identidad real; no usar este onboarding abierto para aceptar fondos Mainnet.
+
 POST /v1/admin/changes requiere el token de un administrador activo. El cuerpo incluye reason y change. Se devuelve id de la entidad afectada. Ejemplo para designar la billetera de un representante activo, ya verificada desde /cuenta:
 
 ```json
