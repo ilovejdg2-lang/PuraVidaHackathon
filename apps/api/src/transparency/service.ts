@@ -396,6 +396,8 @@ export class TransparencyService {
       );
       const campaign = locked.rows[0];
       if (!campaign) throw new NotFoundException('Campaña no encontrada');
+      if (campaign.escrow_contract_id)
+        throw new BadRequestException('Las solicitudes de escrow se registran mediante custodia');
       await this.requireManager(db, user, campaign.organization_id);
       const totals = await this.totals(db, campaignId);
       const metrics = buildTransparencyMetrics({
@@ -450,6 +452,8 @@ export class TransparencyService {
         [campaignId],
       );
       if (!campaign.rows[0]) throw new NotFoundException('Campaña no encontrada');
+      if (campaign.rows[0].escrow_contract_id)
+        throw new BadRequestException('La revisión de escrow se realiza mediante custodia');
       await this.requireManager(db, user, campaign.rows[0].organization_id);
       const locked = await db.query(
         `select * from resq.campaign_disbursements
@@ -501,6 +505,8 @@ export class TransparencyService {
         [campaignId],
       );
       if (!campaign.rows[0]) throw new NotFoundException('Campaña no encontrada');
+      if (campaign.rows[0].escrow_contract_id)
+        throw new BadRequestException('El pago de escrow requiere confirmación on-chain mediante custodia');
       await this.requireManager(db, user, campaign.rows[0].organization_id);
       const locked = await db.query(
         `select * from resq.campaign_disbursements
