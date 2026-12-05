@@ -74,28 +74,55 @@ export function EscrowDemo() {
     event.preventDefault();
     void execute(async () => {
       const signer = await readyWallet();
-      const build = await post<Build>("deploy", {
-        campaignId, title, description, amount: goal, signer: signer.address,
-        admin, approver, releaseSigner, disputeResolver, platform,
-      });
-      const receipt = await signAndSubmit(build);
-      const id = receipt.contractId || build.contractId;
-      if (!id) throw new Error(`Transacción ${receipt.txHash} confirmada, pero falta recuperar el contractId.`);
-      setContractId(id);
       if (token && campaignId) {
         try {
           await updateCampaignEscrow(token, campaignId, {
-            escrowStatus: "ready",
-            escrowContractId: id,
+            escrowStatus: "preparing",
           });
-          setMessage(`Escrow creado y vinculado a la campaña: ${id}. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
-          return;
         } catch {
-          setMessage(`Escrow creado: ${id}. Transacción ${receipt.txHash}. No se pudo marcar la campaña automáticamente; usá “Marcar escrow listo” en Mis campañas.`);
-          return;
+          /* continuar: el deploy on-chain no depende de este paso */
         }
       }
-      setMessage(`Escrow creado: ${id}. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
+      try {
+        const build = await post<Build>("deploy", {
+          campaignId, title, description, amount: goal, signer: signer.address,
+          admin, approver, releaseSigner, disputeResolver, platform,
+        });
+        const receipt = await signAndSubmit(build);
+        const id = receipt.contractId || build.contractId;
+        if (!id) throw new Error(`Transacción ${receipt.txHash} confirmada, pero falta recuperar el contractId. Consultá el explorador con el hash antes de reintentar el deploy.`);
+        setContractId(id);
+        if (token && campaignId) {
+          try {
+            await updateCampaignEscrow(token, campaignId, {
+              escrowStatus: "ready",
+              escrowContractId: id,
+              authorizeDonationTarget: true,
+            });
+            setMessage(`Escrow creado, vinculado y autorizado para donaciones: ${id}. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
+            return;
+          } catch (linkError) {
+            setMessage(
+              `Escrow creado: ${id}. Transacción ${receipt.txHash}. ` +
+                (linkError instanceof Error ? linkError.message : "No se pudo marcar la campaña.") +
+                " No reintentés el deploy: usá “Marcar escrow listo” / autorizá destino en Mis campañas.",
+            );
+            return;
+          }
+        }
+        setMessage(`Escrow creado: ${id}. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
+      } catch (cause) {
+        if (token && campaignId) {
+          try {
+            await updateCampaignEscrow(token, campaignId, {
+              escrowStatus: "failed",
+            });
+          } catch {
+            /* conservar el error original */
+          }
+        }
+        throw cause;
+      }
     });
   }
 

@@ -15,11 +15,13 @@ import type {
   ResourceScope,
   WalletChallenge,
 } from '@humanitarian-platform/shared';
+import { isLatamCountryCode } from '@humanitarian-platform/shared';
 import {
   isClassicAddress,
   testnetAccountState,
   verifyCavosMessage,
 } from '@humanitarian-platform/stellar';
+import type { GeoMailPrefs } from '@humanitarian-platform/shared';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { IdentityDatabase } from './database.js';
@@ -31,12 +33,33 @@ async function activeProfile(db: PoolClient, id: string) {
     [id],
   );
   const { rows } = await db.query(
-    'select active, platform_admin from resq.profiles where id=$1 for share',
+    `select active, platform_admin, phone, address_city, country_code
+     from resq.profiles where id=$1 for share`,
     [id],
   );
   if (!rows[0]?.active) throw new ForbiddenException('Perfil suspendido');
   return rows[0];
 }
+
+export type ProfileContactPatch = {
+  phone: string;
+  addressCity: string;
+  countryCode: string;
+};
+
+export type GeoPrefsPatch = {
+  notifyEnabled: boolean;
+  notifyEmail?: string | null;
+  notifyCountries: string[];
+  notifySubdivisions: string[];
+};
+
+const emptyGeoPrefs = (): GeoMailPrefs => ({
+  notifyEnabled: false,
+  notifyEmail: null,
+  notifyCountries: [],
+  notifySubdivisions: [],
+});
 
 export type AdminChange =
   | { op: 'create'; name: string; kind: OrganizationKind; categories: string[] }
@@ -59,6 +82,7 @@ export class IdentityService {
   async me(user: string): Promise<ActorProfile> {
     return this.database.transaction(async (db) => {
       const profile = await activeProfile(db, user);
+      const geoPrefs = await this.readGeoPrefs(db, user);
       const { rows } = await db.query(
         `select o.id as "organizationId",o.kind,m.role from resq.memberships m
         join resq.organizations o on o.id=m.organization_id where m.user_id=$1 and m.active and o.status='verified' order by o.name,o.id`,
@@ -72,6 +96,10 @@ export class IdentityService {
         id: user,
         platformAdmin: profile.platform_admin,
         canDonate: true,
+        phone: profile.phone ?? null,
+        addressCity: profile.address_city ?? null,
+        countryCode: profile.country_code ?? null,
+        geoPrefs,
         wallets: wallets.rows,
         memberships: rows.map(
           (row) =>
@@ -86,6 +114,102 @@ export class IdentityService {
       };
     });
   }
+
+  async updateProfileContact(
+    user: string,
+    input: ProfileContactPatch,
+  ): Promise<ActorProfile> {
+    if (!isLatamCountryCode(input.countryCode)) {
+      throw new BadRequestException('País fuera del catálogo LatAm');
+    }
+    await this.database.transaction(async (db) => {
+      await activeProfile(db, user);
+      await db.query(
+        `update resq.profiles
+         set phone=$2, address_city=$3, country_code=$4
+         where id=$1`,
+        [user, input.phone.trim(), input.addressCity.trim(), input.countryCode],
+      );
+      await db.query(
+        `insert into resq.audit(actor, action, subject, reason, detail)
+         values ($1,'profile.contact',$1,'Actualización de contacto',$2::jsonb)`,
+        [
+          user,
+          JSON.stringify({
+            countryCode: input.countryCode,
+            hasPhone: true,
+          }),
+        ],
+      );
+    });
+    return this.me(user);
+  }
+
+  async updateGeoPrefs(user: string, input: GeoPrefsPatch): Promise<ActorProfile> {
+    const email = input.notifyEmail?.trim() || null;
+    const countries = [...new Set(input.notifyCountries.map((code) => code.toUpperCase()))];
+    const subdivisions = [...new Set(input.notifySubdivisions)];
+    await this.database.transaction(async (db) => {
+      await activeProfile(db, user);
+      await db.query('SAVEPOINT geo_prefs_write');
+      try {
+        const updated = await db.query(
+          `update resq.profiles
+           set notify_enabled=$2, notify_email=$3,
+               notify_countries=$4::text[], notify_subdivisions=$5::text[]
+           where id=$1`,
+          [user, input.notifyEnabled, email, countries, subdivisions],
+        );
+        if (!updated.rowCount) throw new NotFoundException();
+        await db.query('RELEASE SAVEPOINT geo_prefs_write');
+      } catch (error) {
+        await db.query('ROLLBACK TO SAVEPOINT geo_prefs_write');
+        const code =
+          typeof error === 'object' && error && 'code' in error
+            ? String((error as { code: unknown }).code)
+            : '';
+        if (code === '42703' || code === '42P01') {
+          throw new BadRequestException(
+            'Falta aplicar la migración de avisos por zona',
+          );
+        }
+        throw error;
+      }
+    });
+    return this.me(user);
+  }
+
+  private async readGeoPrefs(
+    db: PoolClient,
+    user: string,
+  ): Promise<GeoMailPrefs> {
+    await db.query('SAVEPOINT geo_prefs_read');
+    try {
+      const { rows } = await db.query(
+        `select notify_enabled, notify_email, notify_countries, notify_subdivisions
+         from resq.profiles where id=$1`,
+        [user],
+      );
+      await db.query('RELEASE SAVEPOINT geo_prefs_read');
+      const row = rows[0];
+      if (!row) return emptyGeoPrefs();
+      return {
+        notifyEnabled: row.notify_enabled === true,
+        notifyEmail: (row.notify_email as string | null) ?? null,
+        notifyCountries: (row.notify_countries as string[] | null) ?? [],
+        notifySubdivisions: (row.notify_subdivisions as string[] | null) ?? [],
+      };
+    } catch (error) {
+      await db.query('ROLLBACK TO SAVEPOINT geo_prefs_read');
+      const code =
+        typeof error === 'object' && error && 'code' in error
+          ? String((error as { code: unknown }).code)
+          : '';
+      if (code === '42703' || code === '42P01') return emptyGeoPrefs();
+      throw error;
+    }
+  }
+
   directory(suppliers: boolean) {
     return this.database.transaction(
       async (db) =>
@@ -302,5 +426,50 @@ export class IdentityService {
       ...wallet,
       accountState: await testnetAccountState(wallet.address),
     };
+  }
+
+  /**
+   * Operator designates their own verified Testnet wallet as org receiver.
+   * Does not elevate roles; membership + verified org required.
+   */
+  async designateOwnWallet(user: string, organizationId: string, walletId: string) {
+    return this.database.transaction(async (db) => {
+      await activeProfile(db, user);
+      const match = await db.query(
+        `select 1
+           from resq.memberships m
+           join resq.organizations o on o.id = m.organization_id
+           join resq.profiles p on p.id = m.user_id
+           join resq.wallets w on w.user_id = p.id and w.id = $3
+          where m.organization_id = $1
+            and m.user_id = $2
+            and m.active
+            and m.role = 'operator'
+            and p.active
+            and o.status = 'verified'
+            and w.network = 'testnet'`,
+        [organizationId, user, walletId],
+      );
+      if (!match.rowCount) {
+        throw new ConflictException(
+          'Necesitás ser operador activo de la organización con esa billetera verificada en Testnet.',
+        );
+      }
+      await db.query(
+        `insert into resq.designations(organization_id,user_id,wallet_id)
+         values ($1,$2,$3)
+         on conflict (organization_id) do update
+           set user_id = excluded.user_id,
+               wallet_id = excluded.wallet_id,
+               active = true`,
+        [organizationId, user, walletId],
+      );
+      await db.query(
+        `insert into resq.audit(actor,action,subject,reason,detail)
+         values ($1,'designate',$2,'Designación de billetera receptora',$3::jsonb)`,
+        [user, organizationId, JSON.stringify({ walletId })],
+      );
+      return { organizationId, walletId };
+    });
   }
 }

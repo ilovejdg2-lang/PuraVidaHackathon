@@ -110,6 +110,7 @@ export class CampaignsController {
       id,
       data.escrowStatus,
       data.escrowContractId,
+      data.authorizeDonationTarget === true,
     );
   }
 }

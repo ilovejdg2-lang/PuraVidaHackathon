@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
   Alert,
   Box,
@@ -12,7 +12,11 @@ import {
   Typography,
 } from "@mui/material";
 import Link from "next/link";
-import type { CampaignDetail } from "@humanitarian-platform/shared";
+import { useSearchParams } from "next/navigation";
+import {
+  escrowOperatorNextStep,
+  type CampaignDetail,
+} from "@humanitarian-platform/shared";
 import { SiteHeader } from "../../../src/components/SiteHeader";
 import { useSessionProfile } from "../../../src/auth/useSessionProfile";
 import {
@@ -29,9 +33,11 @@ type LoadState =
   | { status: "error"; token: string; message: string }
   | { status: "ok"; token: string; items: CampaignDetail[] };
 
-export default function OrgCampaignsPage() {
+function OrgCampaignsPage() {
   const { supabase, session, ready, profile, token, notice } =
     useSessionProfile();
+  const search = useSearchParams();
+  const createdId = search.get("created");
   const [state, setState] = useState<LoadState>({ status: "idle" });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
@@ -128,6 +134,22 @@ export default function OrgCampaignsPage() {
               Crear campaña
             </Button>
           </Box>
+
+          {createdId && (
+            <Alert severity="success">
+              Campaña creada. Está en borrador: publicá el estado y prepará el
+              escrow antes de recibir donaciones. Luego aparecerá en el mapa si
+              tiene coordenadas.
+              <Button
+                component={Link}
+                href={`/escrow?campaignId=${createdId}`}
+                size="small"
+                sx={{ ml: 1 }}
+              >
+                Preparar escrow
+              </Button>
+            </Alert>
+          )}
 
           {!supabase && (
             <Alert severity="warning">Falta configurar Supabase.</Alert>
@@ -281,8 +303,17 @@ export default function OrgCampaignsPage() {
                       size="small"
                       component={Link}
                       href={`/escrow?campaignId=${campaign.id}&title=${encodeURIComponent(campaign.name)}&goal=${encodeURIComponent(campaign.goalAmount)}`}
+                      onClick={() => {
+                        if (campaign.escrowStatus === "failed") {
+                          void updateCampaignEscrow(token, campaign.id, {
+                            escrowStatus: "preparing",
+                          }).catch(() => undefined);
+                        }
+                      }}
                     >
-                      Preparar escrow
+                      {campaign.escrowStatus === "failed"
+                        ? "Reintentar escrow"
+                        : "Preparar escrow"}
                     </Button>
                   )}
                   {token &&
@@ -296,6 +327,7 @@ export default function OrgCampaignsPage() {
                           void updateCampaignEscrow(token, campaign.id, {
                             escrowStatus: "ready",
                             escrowContractId: campaign.escrowContractId,
+                            authorizeDonationTarget: true,
                           })
                             .then(reload)
                             .catch((cause) =>
@@ -308,15 +340,66 @@ export default function OrgCampaignsPage() {
                             .finally(() => setBusyId(null));
                         }}
                       >
-                        Marcar escrow listo
+                        Marcar listo y autorizar donaciones
+                      </Button>
+                    )}
+                  {token &&
+                    campaign.escrowStatus === "ready" &&
+                    !campaign.acceptsDonations && (
+                      <Button
+                        size="small"
+                        disabled={busyId === campaign.id}
+                        onClick={() => {
+                          setBusyId(campaign.id);
+                          void updateCampaignEscrow(token, campaign.id, {
+                            escrowStatus: "ready",
+                            escrowContractId: campaign.escrowContractId,
+                            authorizeDonationTarget: true,
+                          })
+                            .then(reload)
+                            .catch((cause) =>
+                              setActionError(
+                                cause instanceof Error
+                                  ? cause.message
+                                  : "No se pudo autorizar el destino",
+                              ),
+                            )
+                            .finally(() => setBusyId(null));
+                        }}
+                      >
+                        Autorizar destino de donación
                       </Button>
                     )}
                 </Stack>
+                {escrowOperatorNextStep(campaign.escrowStatus) && (
+                  <Typography variant="body2" color="text.secondary">
+                    {escrowOperatorNextStep(campaign.escrowStatus)}
+                  </Typography>
+                )}
+                {campaign.donationBlockReason &&
+                  campaign.escrowStatus === "ready" &&
+                  !campaign.acceptsDonations && (
+                    <Alert severity="warning">
+                      {campaign.donationBlockReason}
+                    </Alert>
+                  )}
               </Stack>
             </Paper>
           ))}
         </Stack>
       </Container>
     </Box>
+  );
+}
+
+export default function OrgCampaignsPageSuspense() {
+  return (
+    <Suspense
+      fallback={
+        <main style={{ padding: 32 }}>Cargando campañas de organización…</main>
+      }
+    >
+      <OrgCampaignsPage />
+    </Suspense>
   );
 }

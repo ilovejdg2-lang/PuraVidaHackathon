@@ -25,11 +25,26 @@ Publicación: `draft → active|cancelled`, `active → paused|closed|cancelled`
 
 Cumplir la meta no libera fondos. Cerrar o cancelar no borra aportes ni modifica el escrow.
 
-Donaciones solo si `status=active` y `escrow_status=ready`.
+Donaciones económicas solo si `status=active` y `escrow_status=ready`.
+
+Al pasar a `active`, Nest puede encolar avisos sandbox en `mail_outbox` según preferencias geo (sin SMTP). Ver [materiales](./materials).
+
+## Necesidades y puntos materiales
+
+El detalle de campaña también expone necesidades duales y puntos de entrega/compra:
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/v1/campaigns/:id/needs` | Económicas + materiales (cobertura) |
+| GET | `/v1/campaigns/:id/material-points` | Dropoff / purchase (`demo` en Liberia) |
+
+Documentación del módulo completo: [api/materials](./materials). How-to: [materiales](../how-to/materials/index).
 
 ## UI
 - `/campanas` listado público
-- `/campanas/[id]` detalle
+- `/campanas/[id]` detalle (necesidades + dónde comprar / entregar)
+- `/campanas/[id]/aportar` aporte material multi-ítem
 - `/organizacion/campanas` panel
 - `/organizacion/campanas/nueva` alta
 - `/organizacion/campanas/[id]/editar` edición
+- `/organizacion/campanas/[id]/materiales` recepción y distribución
