@@ -70,6 +70,93 @@ export class CustodyService {
     };
   }
 
+  async evidences(user: string, campaignId: string) {
+    return this.database.transaction(async (db) => {
+      const campaign = await this.campaign(db, campaignId);
+      const org = await db.query(`select 1 from resq.memberships m join resq.organizations o on o.id=m.organization_id
+        join resq.profiles p on p.id=m.user_id where m.user_id=$1 and m.organization_id=$2
+        and m.active and m.role='operator' and o.status='verified' and p.active`, [user, campaign.organization_id]);
+      if (!org.rows[0]) {
+        const chain = await this.state(campaign, await this.beneficiary(db, campaign.organization_id));
+        const linked = await db.query(`select 1 from resq.wallets w join resq.profiles p on p.id=w.user_id
+          where w.user_id=$1 and w.network='testnet' and w.address=any($2::text[]) and p.active`,
+          [user, chain.roles.approvers]);
+        if (!linked.rows[0]) throw new ForbiddenException('No tenés permiso para revisar evidencias');
+      }
+      const result = await db.query(`select id,title,description,file_kind as "fileKind",mime_type as "mimeType",
+        public_url as "publicUrl",content_hash as "contentHash",storage_path as "storagePath",review_status as "reviewStatus",
+        disbursement_id as "disbursementId",created_at as "createdAt"
+        from resq.campaign_evidences where campaign_id=$1 order by created_at desc`, [campaignId]);
+      return Promise.all(result.rows.map(async (row) => {
+        if (!row.storagePath) return row;
+        return { ...row, publicUrl: await this.evidenceLink(row.storagePath as string) };
+      }));
+    });
+  }
+
+  private storage() {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) throw new ServiceUnavailableException('Falta configurar almacenamiento privado de evidencias');
+    return { url: `${url.replace(/\/$/, '')}/storage/v1/object/custody-evidence`, key };
+  }
+
+  private async evidenceLink(path: string) {
+    const { url, key } = this.storage();
+    const response = await fetch(`${url}/sign/${path}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${key}`, apikey: key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 600 }), signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new ServiceUnavailableException('No se pudo abrir la evidencia');
+    const data = await response.json() as { signedURL?: string };
+    if (!data.signedURL) throw new ServiceUnavailableException('Enlace de evidencia inválido');
+    if (!data.signedURL.startsWith('/object/sign/custody-evidence/'))
+      throw new ServiceUnavailableException('Enlace de evidencia inválido');
+    return `${url.replace('/object/custody-evidence', '')}${data.signedURL}`;
+  }
+
+  async uploadEvidence(user: string, campaignId: string, title: string, description: string,
+    mimeType: 'image/jpeg' | 'image/png' | 'application/pdf', bytes: Buffer) {
+    const jpeg = bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]));
+    const png = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const pdf = bytes.subarray(0, 5).toString('ascii') === '%PDF-';
+    if (!bytes.length || bytes.length > 5 * 1024 * 1024 ||
+      !({ 'image/jpeg': jpeg, 'image/png': png, 'application/pdf': pdf })[mimeType])
+      throw new BadRequestException('El archivo no corresponde a un JPEG, PNG o PDF válido');
+    await this.database.transaction(async (db) => {
+      const campaign = await this.campaign(db, campaignId);
+      await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
+        { responsibleOrg: campaign.organization_id });
+    });
+    const { url, key } = this.storage();
+    const path = `${campaignId}/${randomUUID()}`;
+    const uploaded = await fetch(`${url}/${path}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${key}`, apikey: key, 'Content-Type': mimeType, 'x-upsert': 'false' },
+      body: new Uint8Array(bytes), signal: AbortSignal.timeout(30000),
+    });
+    if (!uploaded.ok) throw new ServiceUnavailableException('No se pudo guardar el archivo privado');
+    try {
+      return await this.database.transaction(async (db) => {
+        const campaign = await this.campaign(db, campaignId, true);
+        await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
+          { responsibleOrg: campaign.organization_id });
+        const id = randomUUID();
+        await db.query(`insert into resq.campaign_evidences
+          (id,campaign_id,organization_id,title,description,file_kind,mime_type,storage_path,visibility,review_status,created_by)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,'private','submitted',$9)`,
+          [id, campaignId, campaign.organization_id, title, description,
+            mimeType === 'application/pdf' ? 'document' : 'image', mimeType, path, user]);
+        return { id };
+      });
+    } catch (error) {
+      // A failed database write must not leave an untracked private upload.
+      const removed = await fetch(`${url}/${path}`, { method: 'DELETE',
+        headers: { Authorization: `Bearer ${key}`, apikey: key }, signal: AbortSignal.timeout(10000) });
+      if (!removed.ok) throw new ServiceUnavailableException('No se pudo registrar la evidencia; limpieza pendiente');
+      throw error;
+    }
+  }
+
   async request(user: string, campaignId: string, justification: string, evidenceIds: string[]) {
     // Lock the campaign so concurrent requests cannot create two pending releases.
     return this.database.transaction(async (db) => {
@@ -102,6 +189,58 @@ export class CustodyService {
     });
   }
 
+  async prepareApproval(user: string, campaignId: string, id: string, approver: string) {
+    return this.database.transaction(async (db) => {
+      const campaign = await this.campaign(db, campaignId, true);
+      await this.activeWallet(db, user, approver);
+      const { rows } = await db.query(`select * from resq.campaign_disbursements
+        where campaign_id=$1 and id=$2 for update`, [campaignId, id]);
+      const release = rows[0];
+      if (!release) throw new NotFoundException('Solicitud no encontrada');
+      if (release.status !== 'requested' && release.status !== 'in_review') throw new ConflictException('Solicitud no revisable');
+      if (release.requested_by === user) throw new ForbiddenException('El solicitante no puede aprobar');
+      const chain = await this.state(campaign, await this.beneficiary(db, campaign.organization_id));
+      if (!chain.roles.approvers.includes(approver) || approver === chain.roles.receiver ||
+        chain.released || chain.dispute.isDisputed || chain.milestones[0].approvals.approvedBy.includes(approver))
+        throw new ForbiddenException('Billetera o estado no habilitado para aprobar');
+      const existing = await db.query('select * from resq.custody_approval_intents where disbursement_id=$1', [id]);
+      if (existing.rows[0]) {
+        if (existing.rows[0].approver_address !== approver || existing.rows[0].tx_hash)
+          throw new ConflictException('Aprobación ya enviada o preparada para otra billetera');
+        // A cancelled wallet prompt can safely use the original XDR; never simulate a second approval.
+        return { unsignedXdr: existing.rows[0].unsigned_xdr as string,
+          txHash: existing.rows[0].prepared_hash as string };
+      }
+      const built = await this.tw.buildApproval(campaign.escrow_contract_id!, approver);
+      await db.query(`insert into resq.custody_approval_intents
+        (disbursement_id,campaign_id,approver_address,unsigned_xdr,prepared_hash) values ($1,$2,$3,$4,$5)`,
+        [id, campaignId, approver, built.unsignedXdr, built.txHash]);
+      return { unsignedXdr: built.unsignedXdr, txHash: built.txHash };
+    });
+  }
+
+  async submitApproval(user: string, campaignId: string, id: string, signedXdr: string) {
+    return this.database.transaction(async (db) => {
+      await this.campaign(db, campaignId, true);
+      const { rows } = await db.query(`select i.*,d.status,d.requested_by from resq.custody_approval_intents i
+        join resq.campaign_disbursements d on d.id=i.disbursement_id
+        where i.disbursement_id=$1 and i.campaign_id=$2 for update of i,d`, [id, campaignId]);
+      const intent = rows[0];
+      if (!intent) throw new NotFoundException('Aprobación no preparada');
+      if (intent.status !== 'requested' && intent.status !== 'in_review') throw new ConflictException('Solicitud no revisable');
+      if (intent.requested_by === user || intent.tx_hash) throw new ForbiddenException('Aprobación ya enviada o verificador no independiente');
+      await this.activeWallet(db, user, intent.approver_address);
+      if (!verifyPreparedTestnetTransaction(intent.unsigned_xdr, signedXdr, intent.approver_address, intent.prepared_hash))
+        throw new BadRequestException('La firma no corresponde a la aprobación preparada');
+      const receipt = await this.tw.submit(signedXdr);
+      if (receipt.txHash.toLowerCase() !== intent.prepared_hash.toLowerCase())
+        throw new ServiceUnavailableException('Hash confirmado distinto de la aprobación preparada');
+      await db.query('update resq.custody_approval_intents set tx_hash=$2,ledger=$3 where disbursement_id=$1',
+        [id, receipt.txHash, receipt.ledger]);
+      return { id, status: 'submitted', txHash: receipt.txHash, ledger: receipt.ledger };
+    });
+  }
+
   async review(user: string, campaignId: string, id: string, approver: string) {
     return this.database.transaction(async (db) => {
       const campaign = await this.campaign(db, campaignId, true);
@@ -112,6 +251,11 @@ export class CustodyService {
       if (!disbursement) throw new NotFoundException('Solicitud no encontrada');
       if (disbursement.status !== 'requested' && disbursement.status !== 'in_review') throw new ConflictException('Solicitud no revisable');
       if (disbursement.requested_by === user) throw new ForbiddenException('El solicitante no puede aprobar');
+      const intent = await db.query(`select * from resq.custody_approval_intents
+        where disbursement_id=$1 and campaign_id=$2`, [id, campaignId]);
+      if (!intent.rows[0]?.tx_hash || intent.rows[0].approver_address !== approver ||
+        !(await this.tw.transactionConfirmed(intent.rows[0].tx_hash)))
+        throw new ConflictException('La aprobación todavía no está confirmada en Stellar');
       const chain = await this.state(campaign, await this.beneficiary(db, campaign.organization_id));
       if (!chain.roles.approvers.includes(approver) || !chain.milestones[0].approvals.approvedBy.includes(approver) ||
         chain.released || chain.dispute.isDisputed ||

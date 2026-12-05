@@ -80,6 +80,14 @@ export class TrustlessWork {
     return parsed.data;
   }
 
+  async buildApproval(contractId: string, approver: string) {
+    const schema = z.object({ unsignedXdr: z.string().min(100), txHash: z.string().regex(/^[a-fA-F0-9]{64}$/) });
+    const parsed = schema.safeParse(await this.request('/escrow/single-release/v2/approve-milestones',
+      { contractId, approver, milestoneIndexes: [0] }));
+    if (!parsed.success) throw new BadGatewayException('XDR de aprobación inválido');
+    return parsed.data;
+  }
+
   async submit(signedXdr: string) {
     const schema = z.object({ txHash: z.string().regex(/^[a-fA-F0-9]{64}$/), ledger: z.number().int().positive() });
     const parsed = schema.safeParse(await this.request('/stellar/send-transaction', { signedXdr }));
