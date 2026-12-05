@@ -218,3 +218,30 @@ export function createEvidence(
     body: JSON.stringify(body),
   });
 }
+
+export type CustodyBalances = { available: string; raised: string; disbursed: string; contractId: string };
+export type CustodyBuild = { unsignedXdr: string; txHash: string };
+export type CustodyResult = { id: string; status: string; txHash?: string; ledger?: number };
+
+export function custodyAction<T>(token: string, campaignId: string, path: string, body?: unknown) {
+  return request<T>(`campaigns/${campaignId}/custody/${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    token,
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+export async function uploadCustodyEvidence(token: string, campaignId: string,
+  title: string, description: string, file: File): Promise<{ id: string }> {
+  if (!(["image/jpeg", "image/png", "application/pdf"].includes(file.type)) || file.size > 5 * 1024 * 1024 || !file.size)
+    throw new Error("Elegí un JPEG, PNG o PDF de hasta 5 MB");
+  const params = new URLSearchParams({ title, description });
+  const response = await fetch(`${base()}/campaigns/${campaignId}/custody/evidences/upload?${params}`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": file.type }, body: file,
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({})) as { message?: string };
+    throw new Error(data.message || `No se pudo subir el archivo (${response.status})`);
+  }
+  return response.json() as Promise<{ id: string }>;
+}

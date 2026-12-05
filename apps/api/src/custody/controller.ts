@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Get, Headers, Inject, Param, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Inject, Param, Post, Query, Req } from '@nestjs/common';
+import type { Request } from 'express';
 import { z } from 'zod';
 import { SupabaseSession } from '../identity/session.js';
 import { CustodyService } from './service.js';
@@ -27,6 +28,36 @@ export class CustodyController {
     return this.custody.balances(parse(uuid, id));
   }
 
+  @Get('evidences') async evidences(
+    @Headers('authorization') header: string | undefined,
+    @Param('campaignId') id: string,
+  ) {
+    return this.custody.evidences(await this.session.subject(header), parse(uuid, id));
+  }
+
+  @Post('evidences/upload') async uploadEvidence(
+    @Headers('authorization') header: string | undefined,
+    @Headers('content-type') contentType: string | undefined,
+    @Param('campaignId') id: string,
+    @Query('title') title: string,
+    @Query('description') description: string,
+    @Req() request: Request,
+  ) {
+    const user = await this.session.subject(header);
+    const kind = parse(z.enum(['image/jpeg', 'image/png', 'application/pdf']), contentType);
+    const name = parse(z.string().trim().min(1).max(200), title);
+    const detail = parse(z.string().trim().min(1).max(4000), description);
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of request) {
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+      size += bytes.length;
+      if (size > 5 * 1024 * 1024) throw new BadRequestException('Archivo demasiado grande (máximo 5 MB)');
+      chunks.push(bytes);
+    }
+    return this.custody.uploadEvidence(user, parse(uuid, id), name, detail, kind, Buffer.concat(chunks));
+  }
+
   @Post('releases') async request(
     @Headers('authorization') header: string | undefined,
     @Param('campaignId') id: string,
@@ -45,6 +76,26 @@ export class CustodyController {
   ) {
     const user = await this.session.subject(header);
     return this.custody.review(user, parse(uuid, id), parse(uuid, releaseId), parse(walletBody, body).address);
+  }
+
+  @Post('releases/:releaseId/approval/prepare') async prepareApproval(
+    @Headers('authorization') header: string | undefined,
+    @Param('campaignId') id: string,
+    @Param('releaseId') releaseId: string,
+    @Body() body: unknown,
+  ) {
+    const user = await this.session.subject(header);
+    return this.custody.prepareApproval(user, parse(uuid, id), parse(uuid, releaseId), parse(walletBody, body).address);
+  }
+
+  @Post('releases/:releaseId/approval/submit') async submitApproval(
+    @Headers('authorization') header: string | undefined,
+    @Param('campaignId') id: string,
+    @Param('releaseId') releaseId: string,
+    @Body() body: unknown,
+  ) {
+    const user = await this.session.subject(header);
+    return this.custody.submitApproval(user, parse(uuid, id), parse(uuid, releaseId), parse(signedBody, body).signedXdr);
   }
 
   @Post('releases/:releaseId/prepare') async prepare(
