@@ -103,8 +103,10 @@
             "pages": [
               "api/overview",
               "api/authentication",
+              "api/identity",
               "api/campaigns",
               "api/materials",
+              "api/custody",
               "api/transparency",
               "..."
             ]
