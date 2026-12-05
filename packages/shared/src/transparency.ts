@@ -61,6 +61,18 @@ export function canTransitionDisbursement(
 
 export type SyncStatus = "ok" | "stale" | "error" | "local_only";
 
+export interface TransparencyMaterialItem {
+  needId: string;
+  title: string;
+  itemLabel: string;
+  unit: string;
+  requested: string;
+  committed: string;
+  received: string;
+  remaining: string;
+  distributed: string;
+}
+
 export interface TransparencyMetrics {
   raisedConfirmed: MoneyString;
   inCustody: MoneyString;

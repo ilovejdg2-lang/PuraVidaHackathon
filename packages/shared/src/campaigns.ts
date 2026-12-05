@@ -5,6 +5,8 @@ import {
   remainingToGoal,
   type MoneyString,
 } from "./money.js";
+import type { HelperSubdivision, LatamCountryCode } from "./latam-geo.js";
+import type { CampaignNeedPublic } from "./materials.js";
 
 export const campaignStatuses = [
   "draft",
@@ -71,8 +73,9 @@ export function acceptsDonations(input: {
 export function donationBlockReason(input: {
   status: CampaignStatus;
   escrowStatus: EscrowPrepStatus;
+  /** When escrow is ready but donation_targets is missing. */
+  donationAuthorized?: boolean;
 }): string | null {
-  if (acceptsDonations(input)) return null;
   if (input.status === "draft") {
     return "La campaña aún no está publicada.";
   }
@@ -86,15 +89,38 @@ export function donationBlockReason(input: {
     return "La campaña fue cancelada.";
   }
   if (input.escrowStatus === "preparing") {
-    return "El escrow aún se está preparando.";
+    return "El escrow aún se está preparando. La organización puede continuar o reintentar en Mis campañas → Preparar escrow.";
   }
   if (input.escrowStatus === "failed") {
-    return "La preparación del escrow falló. La organización debe reintentarlo.";
+    return "La preparación del escrow falló. La organización debe reintentarlo desde Mis campañas (Preparar escrow). Los aportes materiales siguen disponibles si la campaña está activa.";
   }
   if (input.escrowStatus === "none") {
-    return "Falta preparar el escrow antes de recibir aportes.";
+    return "Falta preparar el escrow antes de recibir aportes económicos.";
   }
+  if (
+    acceptsDonations(input) &&
+    input.donationAuthorized === false
+  ) {
+    return "El contrato de escrow existe, pero falta autorizar el destino de donación (billetera designada de la organización).";
+  }
+  if (acceptsDonations(input)) return null;
   return "La campaña no admite aportes en este momento.";
+}
+
+/** Short next-step hint for org operators facing a given escrow prep state. */
+export function escrowOperatorNextStep(
+  status: EscrowPrepStatus,
+): string | null {
+  switch (status) {
+    case "none":
+      return "Prepará el escrow en Stellar Testnet y vinculá el contractId C…";
+    case "preparing":
+      return "Completá la firma en Custodia de fondos o reconciliá si la transacción ya confirmó.";
+    case "failed":
+      return "Reintentá la preparación. No se crea un segundo escrow si Trustless Work ya tiene uno para esta campaña.";
+    case "ready":
+      return null;
+  }
 }
 
 export interface CampaignProgress {
@@ -130,6 +156,16 @@ export interface CampaignSummary {
   organizationId: string;
   organizationName: string;
   location: string;
+  /** ISO country of the emergency; null for legacy rows. */
+  countryCode: LatamCountryCode | null;
+  subdivisionCode: string | null;
+  subdivisionLabel: string | null;
+  /** Empty = any LatAm country may help. */
+  helperCountries: LatamCountryCode[];
+  helperSubdivisions: HelperSubdivision[];
+  /** Present only when the organizer confirmed a map point. */
+  latitude: number | null;
+  longitude: number | null;
   emergencySummary: string;
   status: CampaignStatus;
   escrowStatus: EscrowPrepStatus;
@@ -151,6 +187,10 @@ export interface CampaignDetail extends CampaignSummary {
   escrowContractId: string | null;
   createdAt: string;
   createdBy: string;
+  /** Dual needs (economic + material). Empty when none defined. */
+  needs: CampaignNeedPublic[];
+  /** Active economic need id when present (CTA Donar dinero). */
+  economicNeedId: string | null;
 }
 
 export interface CreateCampaignInput {
@@ -162,6 +202,13 @@ export interface CreateCampaignInput {
   beneficiaryCount?: number | null;
   beneficiaryUnit?: BeneficiaryUnit | null;
   location: string;
+  countryCode: LatamCountryCode;
+  subdivisionCode?: string | null;
+  subdivisionLabel?: string | null;
+  helperCountries?: LatamCountryCode[];
+  helperSubdivisions?: HelperSubdivision[];
+  latitude: number;
+  longitude: number;
   goalAmount: MoneyString;
 }
 
@@ -173,5 +220,12 @@ export interface UpdateCampaignInput {
   beneficiaryCount?: number | null;
   beneficiaryUnit?: BeneficiaryUnit | null;
   location?: string;
+  countryCode?: LatamCountryCode | null;
+  subdivisionCode?: string | null;
+  subdivisionLabel?: string | null;
+  helperCountries?: LatamCountryCode[];
+  helperSubdivisions?: HelperSubdivision[];
+  latitude?: number | null;
+  longitude?: number | null;
   goalAmount?: MoneyString;
 }

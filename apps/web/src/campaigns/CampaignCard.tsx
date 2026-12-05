@@ -36,6 +36,8 @@ export function CampaignCard({ campaign }: { campaign: CampaignSummary }) {
         </Box>
         <Typography variant="body2" color="text.secondary">
           {campaign.organizationName} · {campaign.location}
+          {campaign.countryCode ? ` · ${campaign.countryCode}` : ""}
+          {campaign.subdivisionLabel ? ` (${campaign.subdivisionLabel})` : ""}
         </Typography>
         <Typography variant="body2">{campaign.emergencySummary}</Typography>
         <Box>

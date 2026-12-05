@@ -46,8 +46,19 @@ target/
 # Linked worktrees — dev areas, not part of main's tree
 .agents/worktrees/
 
+# Dogfood / test evidence screenshots (local only)
+.agents/evidence/
+.agents/logs/
+**/screenshots/
+*.screenshot.png
+
 # OS and editors
 .DS_Store
 Thumbs.db
 .idea/
 *.swp
+
+# Python bytecode from agent hooks
+**/__pycache__/
+*.py[cod]
+

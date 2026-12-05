@@ -66,6 +66,20 @@ export type TransparencyOverview = {
       disbursedConfirmed: string;
     };
   };
+  materials?: {
+    items: Array<{
+      needId: string;
+      title: string;
+      itemLabel: string;
+      unit: string;
+      requested: string;
+      committed: string;
+      received: string;
+      remaining: string;
+      distributed?: string;
+    }>;
+    note: string;
+  };
   destination: { declaredPurpose: string; note: string };
   links: {
     stellarContract: string | null;

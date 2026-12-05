@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import {
   Alert,
@@ -11,12 +12,15 @@ import {
   Typography,
 } from "@mui/material";
 import {
+  isContactComplete,
   stellarExplorerTxUrl,
   parseMoney,
 } from "@humanitarian-platform/shared";
 import { AccountWalletProvider } from "../../../cuenta/wallet";
 import { api } from "../../../cuenta/api";
+import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
+import { SiteHeader } from "../../../../src/components/SiteHeader";
 
 type Preview = {
   walletId: string;
@@ -73,12 +77,14 @@ function Donate({
   campaignId,
   token,
   userId,
+  economicNeedId,
 }: {
   campaignId: string;
   token: string;
   userId: string;
+  economicNeedId: string | null;
 }) {
-  const { wallet } = useCavos();
+  const { wallet, openModal, authError } = useCavos();
   const [preview, setPreview] = useState<Preview>();
   const [amount, setAmount] = useState("");
   const [prepared, setPrepared] = useState<Prepared>();
@@ -131,8 +137,25 @@ function Donate({
 
   return (
     <Stack spacing={2}>
+      {economicNeedId && (
+        <Alert severity="info">
+          Aporte económico vinculado a la necesidad {economicNeedId}. Solo se
+          confirma como exitoso tras verificación real en Stellar Testnet.
+        </Alert>
+      )}
       {error && <Alert severity="error">{error}</Alert>}
-      {!stellar && <p>Conectando la billetera Cavos…</p>}
+      {authError && <Alert severity="warning">{authError}</Alert>}
+      {!stellar && (
+        <Stack spacing={1}>
+          <Alert severity="info">
+            La sesión de Google de la app no abre sola la bóveda Cavos. Abrí
+            Cavos para firmar en Testnet.
+          </Alert>
+          <Button variant="contained" onClick={() => openModal()}>
+            Abrir Cavos (sesión de billetera)
+          </Button>
+        </Stack>
+      )}
       {stellar?.status === "needs-device-approval" && (
         <Alert severity="info">
           Aprobá este dispositivo en Cavos para poder firmar.
@@ -300,12 +323,18 @@ function Donate({
 }
 
 export default function DonationFlow({ campaignId }: { campaignId: string }) {
-  const { session, token, ready, supabase } = useSessionProfile();
+  const { session, token, ready, supabase, profile, refresh } =
+    useSessionProfile();
+  const search = useSearchParams();
+  const economicNeedId = search.get("needId");
   const [authMessage, setAuthMessage] = useState("");
+  const contactReady = profile ? isContactComplete(profile) : false;
   return (
+    <>
+    <SiteHeader />
     <Container maxWidth="sm" sx={{ py: 5 }}>
       <Typography variant="h4" component="h1" sx={{ mb: 3 }}>
-        Donar a la campaña
+        Donar dinero
       </Typography>
       {!ready && <p>Consultando sesión…</p>}
       {authMessage && <Alert severity="error">{authMessage}</Alert>}
@@ -326,7 +355,21 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
           Entrar con Google
         </Button>
       )}
-      {session && token && (
+      {session && token && profile && !contactReady && (
+        <Stack spacing={2} sx={{ mb: 3 }}>
+          <Alert severity="info">
+            Antes del primer donativo, completá tu contacto. Se reutilizará
+            después.
+          </Alert>
+          <ContactProfileForm
+            token={token}
+            profile={profile}
+            submitLabel="Guardar y continuar"
+            onSaved={() => refresh()}
+          />
+        </Stack>
+      )}
+      {session && token && contactReady && (
         <AccountWalletProvider
           session={session}
           getToken={async () => {
@@ -339,9 +382,14 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
             campaignId={campaignId}
             token={token}
             userId={session.user.id}
+            economicNeedId={economicNeedId}
           />
         </AccountWalletProvider>
       )}
+      {session && token && !profile && (
+        <Typography role="status">Cargando perfil…</Typography>
+      )}
     </Container>
+    </>
   );
 }

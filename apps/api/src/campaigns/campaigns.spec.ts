@@ -2,14 +2,17 @@ import {
   acceptsDonations,
   assertPositiveMoney,
   buildCampaignProgress,
+  campaignAllowsDonorCountry,
   canTransitionCampaignStatus,
   donationBlockReason,
   formatMoney,
+  isContactComplete,
+  isLatamCountryCode,
   parseMoney,
   progressBasisPoints,
 } from '@humanitarian-platform/shared';
 import { permits } from '../identity/policy.js';
-import { createCampaignBody, updateCampaignBody } from './validation.js';
+import { createCampaignBody, listQuery, updateCampaignBody } from './validation.js';
 
 describe('campaign money and progress', () => {
   it('rejects floating invalid and non-positive goals', () => {
@@ -52,6 +55,16 @@ describe('campaign status rules', () => {
     expect(
       donationBlockReason({ status: 'active', escrowStatus: 'preparing' }),
     ).toMatch(/preparando/i);
+    expect(
+      donationBlockReason({ status: 'active', escrowStatus: 'failed' }),
+    ).toMatch(/falló/i);
+    expect(
+      donationBlockReason({
+        status: 'active',
+        escrowStatus: 'ready',
+        donationAuthorized: false,
+      }),
+    ).toMatch(/autorizar/i);
     expect(
       donationBlockReason({ status: 'paused', escrowStatus: 'ready' }),
     ).toMatch(/pausada/i);
@@ -103,6 +116,15 @@ describe('campaign validation', () => {
     beneficiaryCount: 120,
     beneficiaryUnit: 'families' as const,
     location: 'Guanacaste',
+    countryCode: 'CR' as const,
+    subdivisionCode: 'CR-G-02',
+    subdivisionLabel: 'Nicoya',
+    helperCountries: ['CR', 'NI'] as const,
+    helperSubdivisions: [
+      { countryCode: 'CR' as const, code: 'CR-G-02', label: 'Nicoya' },
+    ],
+    latitude: 10.0162,
+    longitude: -85.6515,
     goalAmount: '2500.5',
   };
 
@@ -127,5 +149,24 @@ describe('campaign validation', () => {
     expect(() =>
       updateCampaignBody.parse({ raisedConfirmed: '99' }),
     ).toThrow();
+  });
+
+  it('rejects non-LatAm country codes and accepts list filters', () => {
+    expect(() =>
+      createCampaignBody.parse({ ...valid, countryCode: 'US' }),
+    ).toThrow();
+    expect(listQuery.parse({ country: 'CR', donorCountry: 'MX' }).country).toBe(
+      'CR',
+    );
+    expect(isLatamCountryCode('CR')).toBe(true);
+    expect(campaignAllowsDonorCountry([], 'MX')).toBe(true);
+    expect(campaignAllowsDonorCountry(['CR'], 'MX')).toBe(false);
+    expect(
+      isContactComplete({
+        phone: '+50688887777',
+        addressCity: 'Nicoya',
+        countryCode: 'CR',
+      }),
+    ).toBe(true);
   });
 });
