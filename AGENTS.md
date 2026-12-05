@@ -124,6 +124,26 @@ match the target network — currently this repo pins **`soroban-sdk` 29**):
    receivers, payments) — not a replacement for on-chain donation contracts
    unless product scope says so. See agent notes on SDP below.
 
+## Materials module (off-chain)
+
+Bienes (agua, kits, etc.) live in Nest + Supabase — **not** via `@stellar/stellar-sdk`
+in apps. Do not fold material receive/distribute into Cavos / Trustless Work /
+Soroban paths.
+
+| Piece | Where |
+| --- | --- |
+| Migrations | `supabase/migrations/202612050003_material_needs.sql`, `202612050005_material_tracking.sql` |
+| Nest | `apps/api/src/materials/*` |
+| Shared helpers | `packages/shared` materials / QR label / geo-mail |
+| Web donor | `/campanas/[id]/aportar`, `/cuenta/donativos` (Materiales), `…/aportes/[id]`, `…/etiquetas` |
+| Web org | `/organizacion/campanas/[id]/materiales` |
+| Docs | `how-to/materials/*`, `api/materials.md` |
+| OpenSpec | change `material-tracking-chat-geo`; main spec `openspec/specs/material-tracking/` |
+| Dogfood notes | `.agents/evidence/material-tracking-20261205/` |
+
+Public codes: contribution `PV-…`, package `PK-…`. Geo notify prefs:
+`PATCH /v1/me/geo-prefs`; publish → `mail_outbox` sandbox only (no SMTP). No live GPS.
+
 ## Better profile (when invoked)
 
 Use `.cursor/agents/better.md`: BDD · Jidoka · No-Workarounds · dogfood.

@@ -37,6 +37,10 @@ POST /v1/admin/changes requiere el token de un administrador activo. El cuerpo i
 
 Cada cambio se registra en resq.audit con actor, motivo, acción y entidad. Para rastrear el historial, consultar por subject ordenado por occurred_at e id. La cuenta de aplicación solo puede insertar y leer eventos.
 
+## Preferencias geo (avisos)
+
+`PATCH /v1/me/geo-prefs` guarda país/subdivisiones y correo para avisos. Al publicar una campaña, materiales puede insertar filas `mail_outbox` sandbox — **sin SMTP**. Ver [materiales](./materials) y [how-to](../how-to/materials/index).
+
 ## Contratos para integración
 Backend 2 importa IdentityModule y resuelve el sujeto con SupabaseSession.subject. Dentro de IdentityDatabase.transaction carga y bloquea su recurso, construye ResourceScope con las organizaciones y el autor persistidos y llama a IdentityService.requireAccess con el mismo cliente PostgreSQL antes de modificar el recurso. Para una necesidad nueva, la organización de reporte debe pertenecer al ámbito autorizado de la operación. Para aprobar se requieren la institución responsable, el proveedor asignado y el autor de la entrega. Una membresía revocada o de solo lectura no habilita la operación.
 

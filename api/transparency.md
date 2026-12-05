@@ -20,6 +20,12 @@ Un donativo que entra al escrow aparece **una sola vez** como `donation_custody`
 
 Pendientes / fallidos / rechazados **no** suman a recaudado ni desembolsado.
 
+## Materiales (bienes)
+
+La transparencia de campaña también muestra cobertura material (solicitado / comprometido / recibido / **distribuido** / restante) desde necesidades y distribuciones Nest. **No es un claim on-chain** y no usa Stellar.
+
+Ver [api/materials](./materials) y [how-to seguimiento](../how-to/materials/material-tracking).
+
 ## Migración
 
 ```bash

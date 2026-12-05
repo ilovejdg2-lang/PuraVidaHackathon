@@ -82,6 +82,17 @@ Documentación de negocio bajo `business/` (Holocron tab **Modelo de Negocio**):
 - `01-problema-hipotesis/` · `02-solucion-validacion/` · `03-ejecucion/` · `04-aceleracion/`
 - Home Holocron `/` → How-to empezar
 
+## Donativos materiales
+
+Corte de bienes (Nest + Supabase, sin Stellar en el camino):
+
+- How-to: `how-to/materials/` (hub, dogfood, etiquetas, migraciones)
+- API: `api/materials.md`
+- OpenSpec: `openspec/changes/material-tracking-chat-geo` · spec `openspec/specs/material-tracking/`
+- Evidencia local: `.agents/evidence/material-tracking-20261205/` (gitignored si aplica)
+
+Códigos públicos: aporte `PV-…`, paquete/etiqueta `PK-…`. Correo por zona = `mail_outbox` sandbox (sin SMTP). GPS en vivo fuera de alcance.
+
 ## OpenSpec / OPSX (equipo)
 
 Este repo es un **root OpenSpec local** (`openspec/`). Comandos Cursor: `.cursor/commands/opsx-*.md`. Skills: `.agents/skills/openspec-*`.

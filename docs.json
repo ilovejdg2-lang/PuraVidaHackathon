@@ -42,13 +42,25 @@
             "pages": ["how-to/getting-started/index"]
           },
           {
+            "group": "Materiales",
+            "expanded": true,
+            "pages": [
+              "how-to/materials/index",
+              "how-to/materials/material-tracking",
+              "how-to/materials/etiquetas-qr",
+              "how-to/materials/apply-migrations"
+            ]
+          },
+          {
             "group": "Stellar / Soroban",
             "expanded": true,
             "pages": [
               "how-to/stellar/clone-checklist",
               "how-to/stellar/local-network",
               "how-to/stellar/contract-testing",
-              "how-to/stellar/unit-tests"
+              "how-to/stellar/unit-tests",
+              "how-to/stellar/economic-donations",
+              "how-to/stellar/trustless-work-escrow"
             ]
           },
           {
@@ -88,7 +100,14 @@
           {
             "group": "Primeros pasos",
             "expanded": true,
-            "pages": ["api/overview", "api/authentication", "..."]
+            "pages": [
+              "api/overview",
+              "api/authentication",
+              "api/campaigns",
+              "api/materials",
+              "api/transparency",
+              "..."
+            ]
           }
         ]
       },
