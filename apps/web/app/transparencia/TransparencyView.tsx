@@ -339,6 +339,51 @@ export default function TransparencyView() {
                 )}
               </Paper>
 
+              {overview.materials && overview.materials.items.length > 0 && (
+                <Paper variant="outlined" sx={{ p: 3 }}>
+                  <Typography variant="h6" gutterBottom>
+                    Materiales
+                  </Typography>
+                  <Alert severity="info" sx={{ mb: 2 }}>
+                    {overview.materials.note}
+                  </Alert>
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Ítem</TableCell>
+                        <TableCell align="right">Solicitado</TableCell>
+                        <TableCell align="right">Comprometido</TableCell>
+                        <TableCell align="right">Recibido</TableCell>
+                        <TableCell align="right">Distribuido</TableCell>
+                        <TableCell align="right">Disponible</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {overview.materials.items.map((item) => (
+                        <TableRow key={item.needId}>
+                          <TableCell>
+                            {item.itemLabel}
+                            <Typography
+                              component="span"
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{ display: "block" }}
+                            >
+                              {item.title} · {item.unit}
+                            </Typography>
+                          </TableCell>
+                          <TableCell align="right">{item.requested}</TableCell>
+                          <TableCell align="right">{item.committed}</TableCell>
+                          <TableCell align="right">{item.received}</TableCell>
+                          <TableCell align="right">{item.distributed ?? "0"}</TableCell>
+                          <TableCell align="right">{item.remaining}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Paper>
+              )}
+
               <Paper variant="outlined" sx={{ p: 3 }}>
                 <Typography variant="h6" gutterBottom>
                   Destino de los fondos

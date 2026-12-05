@@ -51,6 +51,8 @@ export type CampaignListResponse = {
 export function listCampaigns(params: {
   q?: string;
   status?: string;
+  country?: string;
+  donorCountry?: string;
   page?: number;
   pageSize?: number;
   signal?: AbortSignal;
@@ -58,6 +60,8 @@ export function listCampaigns(params: {
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
   if (params.status) query.set("status", params.status);
+  if (params.country) query.set("country", params.country);
+  if (params.donorCountry) query.set("donorCountry", params.donorCountry);
   if (params.page) query.set("page", String(params.page));
   if (params.pageSize) query.set("pageSize", String(params.pageSize));
   const suffix = query.toString() ? `?${query}` : "";
@@ -109,7 +113,11 @@ export function transitionCampaign(
 export function updateCampaignEscrow(
   token: string,
   id: string,
-  body: { escrowStatus: string; escrowContractId?: string | null },
+  body: {
+    escrowStatus: string;
+    escrowContractId?: string | null;
+    authorizeDonationTarget?: boolean;
+  },
 ) {
   return request<CampaignDetail>(`campaigns/${id}/escrow`, {
     method: "POST",

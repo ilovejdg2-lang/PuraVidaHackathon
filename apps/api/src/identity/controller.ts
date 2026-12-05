@@ -5,12 +5,24 @@ import {
   Get,
   Headers,
   Inject,
+  Param,
+  Patch,
   Post,
 } from '@nestjs/common';
-import { organizationKinds } from '@humanitarian-platform/shared';
+import {
+  LATAM_COUNTRY_CODES,
+  organizationKinds,
+} from '@humanitarian-platform/shared';
 import { z } from 'zod';
+import { geoPrefsBody } from '../materials/validation.js';
 import { IdentityService } from './service.js';
 import { SupabaseSession } from './session.js';
+
+const profileContactBody = z.strictObject({
+  phone: z.string().trim().min(5).max(40),
+  addressCity: z.string().trim().min(1).max(200),
+  countryCode: z.enum(LATAM_COUNTRY_CODES),
+});
 
 const uuid = z.uuid(),
   label = z.string().trim().min(1).max(150);
@@ -62,6 +74,23 @@ export class IdentityController {
   @Get('me') async me(@Headers('authorization') header?: string) {
     return this.identity.me(await this.session.subject(header));
   }
+  @Patch('me/profile') async patchProfile(
+    @Headers('authorization') header: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const actor = await this.session.subject(header);
+    return this.identity.updateProfileContact(
+      actor,
+      parse(profileContactBody, body),
+    );
+  }
+  @Patch('me/geo-prefs') async patchGeoPrefs(
+    @Headers('authorization') header: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const actor = await this.session.subject(header);
+    return this.identity.updateGeoPrefs(actor, parse(geoPrefsBody, body));
+  }
   @Get('organizations') organizations() {
     return this.identity.directory(false);
   }
@@ -100,5 +129,20 @@ export class IdentityController {
       body,
     );
     return this.identity.verify(actor, data.id, data.signature);
+  }
+
+  @Post('me/organizations/:orgId/designation')
+  async designateOwn(
+    @Headers('authorization') header: string,
+    @Param('orgId') orgId: string,
+    @Body() body: unknown,
+  ) {
+    const actor = await this.session.subject(header);
+    parse(uuid, orgId);
+    const data = parse(
+      z.strictObject({ walletId: uuid }),
+      body,
+    );
+    return this.identity.designateOwnWallet(actor, orgId, data.walletId);
   }
 }
