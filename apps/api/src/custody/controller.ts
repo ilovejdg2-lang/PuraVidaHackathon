@@ -11,6 +11,14 @@ const requestBody = z.strictObject({
 });
 const walletBody = z.strictObject({ address: z.string().regex(/^G[A-Z2-7]{55}$/) });
 const signedBody = z.strictObject({ signedXdr: z.base64().min(100).max(20000) });
+const deployBody = z.strictObject({
+  signer: walletBody.shape.address,
+  admin: walletBody.shape.address,
+  approver: walletBody.shape.address,
+  releaseSigner: walletBody.shape.address,
+  disputeResolver: walletBody.shape.address,
+  platform: walletBody.shape.address,
+});
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   if (!result.success) throw new BadRequestException(result.error.issues[0]?.message ?? 'Solicitud inválida');
@@ -23,6 +31,32 @@ export class CustodyController {
     @Inject(CustodyService) private readonly custody: CustodyService,
     @Inject(SupabaseSession) private readonly session: SupabaseSession,
   ) {}
+
+  @Post('deploy/prepare') async prepareDeploy(
+    @Headers('authorization') header: string | undefined,
+    @Param('campaignId') id: string,
+    @Body() body: unknown,
+  ) {
+    const user = await this.session.subject(header);
+    return this.custody.prepareDeploy(user, parse(uuid, id), parse(deployBody, body));
+  }
+
+  @Post('deploy/submit') async submitDeploy(
+    @Headers('authorization') header: string | undefined,
+    @Param('campaignId') id: string,
+    @Body() body: unknown,
+  ) {
+    const user = await this.session.subject(header);
+    return this.custody.submitDeploy(user, parse(uuid, id), parse(signedBody, body).signedXdr);
+  }
+
+  @Post('deploy/reconcile') async reconcileDeploy(
+    @Headers('authorization') header: string | undefined,
+    @Param('campaignId') id: string,
+  ) {
+    const user = await this.session.subject(header);
+    return this.custody.reconcileDeploy(user, parse(uuid, id));
+  }
 
   @Get('balances') balances(@Param('campaignId') id: string) {
     return this.custody.balances(parse(uuid, id));

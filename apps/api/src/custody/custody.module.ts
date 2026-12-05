@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/identity.module.js';
+import { CampaignsModule } from '../campaigns/campaigns.module.js';
 import { CustodyController } from './controller.js';
 import { CustodyService } from './service.js';
 import { TrustlessWork } from './trustless-work.js';
 
 @Module({
-  imports: [IdentityModule],
+  imports: [IdentityModule, CampaignsModule],
   controllers: [CustodyController],
   providers: [CustodyService, TrustlessWork],
 })
