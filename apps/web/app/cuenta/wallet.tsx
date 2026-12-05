@@ -1,13 +1,43 @@
 "use client";
 import { useCavos } from "@cavos/kit/react";
-import { Alert, Button, Stack } from "@mui/material";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  Alert,
+  Button,
+  Collapse,
+  IconButton,
+  Stack,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { stellarExplorerTxUrl } from "@humanitarian-platform/shared";
 import type {
   ActorProfile,
   WalletChallenge,
 } from "@humanitarian-platform/shared";
 import { api } from "./api";
+import { USDC_ISSUER } from "../../src/escrow/validation";
+
+type TestnetBalance = {
+  address: string;
+  status:
+    | "ready"
+    | "unfunded"
+    | "no_trustline"
+    | "unauthorized_trustline"
+    | "unavailable";
+  usdcAvailable: string | null;
+  xlm: string | null;
+  observedAt: string;
+};
+
+const balanceMessages = {
+  unfunded: "Tu billetera todavía no está activa en Stellar Testnet.",
+  no_trustline: "Activá USDC para poder recibir saldo de prueba en tu billetera.",
+  unauthorized_trustline: "Tu billetera aún está pendiente de autorización para recibir USDC.",
+  unavailable: "No pudimos consultar Stellar. Volvé a intentar en un momento.",
+};
 
 function LinkWallet({
   getToken,
@@ -26,12 +56,14 @@ function LinkWallet({
   } = useCavos();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [balance, setBalance] = useState<{
-    status: string;
-    usdcAvailable: string | null;
-    xlm: string | null;
-    observedAt: string;
+  const [lastBalance, setBalance] = useState<TestnetBalance>();
+  const [activatingUsdc, setActivatingUsdc] = useState(false);
+  const [usdcActivation, setUsdcActivation] = useState<{
+    address: string;
+    hash: string;
   }>();
+  const [showUsdcHelp, setShowUsdcHelp] = useState(false);
+  const usdcHelpId = useId();
   const [profileSnapshot, setProfileSnapshot] = useState<ActorProfile | null>(
     null,
   );
@@ -55,27 +87,29 @@ function LinkWallet({
     };
   }, [getToken]);
 
+  async function refreshBalance(address: string) {
+    const token = await getToken();
+    const profile = await api<ActorProfile>("me", token);
+    const linked = profile.wallets.find(
+      (entry) => entry.address === address && entry.network === "testnet",
+    );
+    if (!linked) {
+      throw new Error("Verificá la billetera antes de consultar o activar USDC.");
+    }
+    const next = await api<TestnetBalance>(
+      `me/wallets/${linked.id}/balance`,
+      token,
+    );
+    setBalance(next);
+    return next;
+  }
+
   async function readBalance() {
-    if (wallet?.chain !== "stellar") return;
+    if (!testnetWallet) return;
     setBusy(true);
     setNotice("");
     try {
-      const token = await getToken();
-      const profile = await api<ActorProfile>("me", token);
-      const linked = profile.wallets.find(
-        (entry) =>
-          entry.address === wallet.address && entry.network === "testnet",
-      );
-      if (!linked)
-        throw new Error("Verificá la billetera antes de consultar el saldo.");
-      const next = await api<NonNullable<typeof balance>>(
-        "me/wallets/" + linked.id + "/balance",
-        token,
-      );
-      setBalance(next);
-      if (next.status === "ready" && next.usdcAvailable === "0") {
-        setNotice("Saldo USDC en Testnet: 0 (consulta correcta).");
-      }
+      await refreshBalance(testnetWallet.address);
     } catch (error) {
       setBalance(undefined);
       setNotice(
@@ -84,6 +118,52 @@ function LinkWallet({
           : "No se pudo consultar el saldo.",
       );
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function enableUsdc() {
+    if (!testnetWallet || needsDeviceApproval || busy) return;
+    const address = testnetWallet.address;
+    setBusy(true);
+    setActivatingUsdc(true);
+    setNotice("");
+    let confirmed = false;
+    try {
+      let next = await refreshBalance(address);
+      if (next.status === "unfunded" && testnetWallet.status === "undeployed") {
+        await testnetWallet.create();
+        next = await refreshBalance(address);
+      }
+      if (next.status === "no_trustline") {
+        const hash = await testnetWallet.addTrustline({
+          code: "USDC",
+          issuer: USDC_ISSUER,
+        });
+        confirmed = true;
+        setUsdcActivation({ address, hash });
+        next = await refreshBalance(address);
+      }
+      if (next.status === "ready") {
+        setNotice("USDC activado. Tu billetera ya puede recibir saldo de prueba.");
+      } else if (confirmed) {
+        setNotice(
+          "La activación se confirmó en Stellar. Volvé a consultar el saldo para actualizarlo.",
+        );
+      } else if (next.status === "unfunded") {
+        setNotice(
+          "Tu billetera todavía no aparece en Stellar. Volvé a consultar el saldo en un momento.",
+        );
+      }
+    } catch (error) {
+      console.warn("[cavos] No se pudo terminar la activación de USDC", error);
+      setNotice(
+        confirmed
+          ? "USDC se activó, pero no pudimos actualizar el saldo. Volvé a consultar."
+          : "No pudimos activar USDC. Podés volver a intentarlo.",
+      );
+    } finally {
+      setActivatingUsdc(false);
       setBusy(false);
     }
   }
@@ -150,11 +230,23 @@ function LinkWallet({
 
   const walletReady = Boolean(wallet?.address && wallet.chain === "stellar");
   const cavosPending = !walletReady && !authError && isLoading;
+  const testnetWallet =
+    wallet?.chain === "stellar" && wallet.network === "stellar-testnet"
+      ? wallet
+      : null;
+  const needsDeviceApproval = testnetWallet?.status === "needs-device-approval";
+  const balance =
+    lastBalance?.address === testnetWallet?.address ? lastBalance : undefined;
+  const canActivateUsdc =
+    balance?.status === "no_trustline" ||
+    (balance?.status === "unfunded" && testnetWallet?.status === "undeployed");
 
   return (
     <section>
-      <h2>Billetera Testnet</h2>
-      <Stack spacing={1}>
+      <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
+        Billetera Testnet
+      </Typography>
+      <Stack spacing={1} sx={{ "& > .MuiButton-root": { alignSelf: "flex-start" } }}>
         <Alert severity="info">
           Sesión de la app (Google/Supabase)
           {appSessionEmail ? `: ${appSessionEmail}` : ""} — distinta de la
@@ -168,13 +260,22 @@ function LinkWallet({
             la sesión de billetera. Detalle: {authError}
           </Alert>
         )}
-        <p style={{ overflowWrap: "anywhere" }}>
-          {wallet?.address
-            ? wallet.address
-            : cavosPending
+        {wallet?.address ? (
+          <Stack component="dl" spacing={0.5} sx={{ m: 0 }}>
+            <Typography component="dt" variant="subtitle2">
+              Dirección pública de tu billetera
+            </Typography>
+            <Typography component="dd" sx={{ m: 0, overflowWrap: "anywhere" }}>
+              {wallet.address}
+            </Typography>
+          </Stack>
+        ) : (
+          <p>
+            {cavosPending
               ? "Conectando con Cavos…"
               : "Billetera aún no disponible para firmar."}
-        </p>
+          </p>
+        )}
         {wallet?.status && <p>Estado Cavos: {wallet.status}</p>}
         {!walletReady && (
           <Button variant="contained" onClick={() => openModal()}>
@@ -189,6 +290,7 @@ function LinkWallet({
               try {
                 await logout();
                 setBalance(undefined);
+                setUsdcActivation(undefined);
                 setNotice("Sesión Cavos cerrada (la app puede seguir abierta).");
               } finally {
                 setBusy(false);
@@ -198,11 +300,24 @@ function LinkWallet({
             Cerrar sesión Cavos
           </Button>
         )}
-        <Button disabled={!walletReady || busy} onClick={link}>
-          Verificar billetera
-        </Button>
-        <Button disabled={!walletReady || busy} onClick={readBalance}>
-          Consultar saldo Testnet
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+          <Button disabled={!walletReady || busy} onClick={link}>
+            Verificar billetera
+          </Button>
+          <Tooltip
+            title="Cavos firma un mensaje de prueba para comprobar que controlás esta billetera. RESQ usa la firma para vincularla con tu perfil. Podés verificarla aunque tengas 0 USDC."
+            describeChild
+            arrow
+            enterTouchDelay={0}
+            leaveTouchDelay={12000}
+          >
+            <IconButton size="small" aria-label="Para qué sirve verificar la billetera">
+              <span aria-hidden="true">ⓘ</span>
+            </IconButton>
+          </Tooltip>
+        </Stack>
+        <Button disabled={!testnetWallet || busy} onClick={readBalance}>
+          Consultar saldo de prueba
         </Button>
         {(profileSnapshot?.memberships ?? []).map((membership) =>
           membership.role === "operator" ? (
@@ -216,19 +331,57 @@ function LinkWallet({
           ) : null,
         )}
         {balance && (
-          <p>
-            {balance.status === "ready"
-              ? `${balance.usdcAvailable} USDC disponibles · ${balance.xlm} XLM`
-              : (
-                  {
-                    unfunded: "Cuenta sin crear en Testnet",
-                    no_trustline: "Trustline USDC ausente",
-                    unauthorized_trustline: "Trustline USDC sin autorización",
-                    unavailable: "Stellar no disponible",
-                  } as Record<string, string>
-                )[balance.status] || balance.status}{" "}
-            · {new Date(balance.observedAt).toLocaleString("es-CR")}
-          </p>
+          <Stack spacing={1}>
+            {balance.xlm !== null && (
+              <Typography>{balance.xlm} XLM de prueba</Typography>
+            )}
+            <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
+              <Typography role="status">
+                {balance.status === "ready"
+                  ? `${balance.usdcAvailable} USDC de prueba disponibles`
+                  : balanceMessages[balance.status]}
+              </Typography>
+              <IconButton
+                aria-label="Información sobre USDC"
+                aria-expanded={showUsdcHelp}
+                aria-controls={usdcHelpId}
+                size="small"
+                onClick={() => setShowUsdcHelp(!showUsdcHelp)}
+              >
+                <span aria-hidden="true">ⓘ</span>
+              </IconButton>
+            </Stack>
+            <Collapse in={showUsdcHelp} id={usdcHelpId}>
+              <Alert severity="info" icon={false}>
+                USDC es la moneda digital que RESQ usa para los donativos.
+                Cada USDC equivale aproximadamente a un dólar. Activá USDC
+                para que tu billetera pueda recibirlo. En Testnet, el saldo es
+                de prueba y no tiene valor real.
+              </Alert>
+            </Collapse>
+            {canActivateUsdc && (
+              <Button
+                variant="contained"
+                disabled={busy || needsDeviceApproval}
+                onClick={enableUsdc}
+              >
+                {activatingUsdc ? "Activando USDC…" : "Activar USDC de prueba"}
+              </Button>
+            )}
+            {canActivateUsdc && needsDeviceApproval && (
+              <Typography variant="body2">
+                Aprobá este dispositivo en Cavos para continuar.
+              </Typography>
+            )}
+            <Typography variant="caption" color="text.secondary">
+              Última consulta {new Date(balance.observedAt).toLocaleString("es-CR")}
+            </Typography>
+            {usdcActivation && usdcActivation.address === balance.address && (
+              <Button href={stellarExplorerTxUrl(usdcActivation.hash)}>
+                Ver activación en Stellar Testnet
+              </Button>
+            )}
+          </Stack>
         )}
         <p role="status">{notice}</p>
       </Stack>

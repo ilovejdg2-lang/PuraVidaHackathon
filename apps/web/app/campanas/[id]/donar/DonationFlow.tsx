@@ -21,8 +21,10 @@ import { api } from "../../../cuenta/api";
 import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
+import { USDC_ISSUER } from "../../../../src/escrow/validation";
 
 type Preview = {
+  address: string;
   walletId: string;
   name: string;
   organization: string;
@@ -85,7 +87,7 @@ function Donate({
   economicNeedId: string | null;
 }) {
   const { wallet, openModal, authError } = useCavos();
-  const [preview, setPreview] = useState<Preview>();
+  const [walletPreview, setPreview] = useState<Preview>();
   const [amount, setAmount] = useState("");
   const [prepared, setPrepared] = useState<Prepared>();
   const [signed, setSigned] = useState<string>();
@@ -97,7 +99,18 @@ function Donate({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const inProgress = useRef(false);
-  const stellar = wallet?.chain === "stellar" ? wallet : null;
+  const stellar =
+    wallet?.chain === "stellar" && wallet.network === "stellar-testnet"
+      ? wallet
+      : null;
+  const preview =
+    walletPreview?.address === stellar?.address ? walletPreview : undefined;
+  const needsWalletSetup =
+    preview?.status === "unfunded" || preview?.status === "no_trustline";
+  const hasUsdc =
+    preview?.status === "ready" &&
+    preview.usdcAvailable !== null &&
+    parseMoney(preview.usdcAvailable) > BigInt(0);
 
   async function work(action: () => Promise<void>) {
     if (inProgress.current) return;
@@ -116,6 +129,41 @@ function Donate({
       inProgress.current = false;
       setBusy(false);
     }
+  }
+
+  async function refreshPreview(address: string) {
+    const next = await escrow<Preview>("fund", token, {
+      campaignId,
+      address,
+      intent: "preview",
+    });
+    setPreview(next);
+    return next;
+  }
+
+  async function prepareWallet() {
+    if (!stellar || stellar.status === "needs-device-approval") return;
+    setStatus("");
+    let next = await refreshPreview(stellar.address);
+    if (next.status === "unfunded") {
+      if (stellar.status !== "undeployed") {
+        throw new Error(
+          "La cuenta aún no aparece en Stellar Testnet. Consultá el saldo antes de reintentar.",
+        );
+      }
+      await stellar.create();
+      next = await refreshPreview(stellar.address);
+    }
+    if (next.status === "ready") return;
+    if (next.status !== "no_trustline") {
+      throw new Error(balanceLabels[next.status]);
+    }
+
+    await stellar.addTrustline({ code: "USDC", issuer: USDC_ISSUER });
+    setStatus(
+      "USDC habilitado. Volvé a consultar el saldo después de cargar USDC de prueba.",
+    );
+    await refreshPreview(stellar.address);
   }
 
   async function check(id: string) {
@@ -166,13 +214,7 @@ function Donate({
         onClick={() =>
           void work(async () => {
             if (!stellar) return;
-            setPreview(
-              await escrow<Preview>("fund", token, {
-                campaignId,
-                address: stellar.address,
-                intent: "preview",
-              }),
-            );
+            await refreshPreview(stellar.address);
           })
         }
       >
@@ -192,19 +234,47 @@ function Donate({
           <Typography>
             Consultado: {new Date(preview.observedAt).toLocaleString("es-CR")}
           </Typography>
+          {!prepared && needsWalletSetup && (
+            <Alert severity="info">
+              Al continuar, Cavos prepara tu billetera para recibir USDC de
+              prueba.
+            </Alert>
+          )}
+          {!prepared && preview.status === "ready" && !hasUsdc && (
+            <Alert severity="info">
+              Cargá USDC de Stellar Testnet en tu dirección {preview.address}.
+              Después, volvé a consultar el saldo.
+              <Button
+                href="https://faucet.circle.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir faucet de Circle
+              </Button>
+            </Alert>
+          )}
           <TextField
             label="Monto en USDC"
             value={amount}
-            disabled={!!prepared || busy}
+            disabled={!!prepared || busy || !hasUsdc}
             onChange={(event) => setAmount(event.target.value)}
             slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 24 } }}
           />
           {!prepared && (
             <Button
               variant="contained"
-              disabled={busy || preview.status !== "ready"}
+              disabled={
+                busy ||
+                !stellar ||
+                stellar.status === "needs-device-approval" ||
+                (!needsWalletSetup && !hasUsdc)
+              }
               onClick={() =>
                 void work(async () => {
+                  if (needsWalletSetup) {
+                    await prepareWallet();
+                    return;
+                  }
                   const value = amount.trim().replace(",", ".");
                   if (parseMoney(value) <= BigInt(0))
                     throw new Error("Ingresá un monto mayor que cero");
@@ -233,7 +303,9 @@ function Donate({
                 })
               }
             >
-              Revisar donativo
+              {needsWalletSetup
+                ? "Continuar con el donativo"
+                : "Revisar donativo"}
             </Button>
           )}
         </>

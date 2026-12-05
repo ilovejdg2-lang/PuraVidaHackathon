@@ -30,7 +30,8 @@ export function LocationPicker({
       const container = document.getElementById(`picker-${mapId}`);
       if (!container || mapRef.current) return;
 
-      const map = L.map(container).setView(
+      // Leaflet 1.9.4 can run the zoom timer after the map is removed.
+      const map = L.map(container, { zoomAnimation: false }).setView(
         [
           latitude ?? CR_CENTER.lat,
           longitude ?? CR_CENTER.lng,

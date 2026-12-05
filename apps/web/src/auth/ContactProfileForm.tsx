@@ -5,11 +5,13 @@ import {
   Alert,
   Button,
   FormControl,
+  IconButton,
   InputLabel,
   MenuItem,
   Select,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import {
@@ -72,13 +74,49 @@ export function ContactProfileForm({
 
   return (
     <Stack component="form" spacing={2} onSubmit={handleSubmit} noValidate>
-      <Typography variant="h6" component="h2">
-        Datos de contacto
-      </Typography>
-      <Typography color="text.secondary" variant="body2">
-        Se reutilizan en donativos posteriores. El acceso sigue siendo con
-        Google; el teléfono no es un método de login.
-      </Typography>
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+        <Typography variant="h6" component="h2">
+          Datos de contacto
+        </Typography>
+        <Tooltip
+          title={
+            <Stack spacing={0.75}>
+              <strong>¿Por qué te pedimos estos datos?</strong>
+              <span>
+                Los guardamos en tu perfil para que no tengás que ingresarlos
+                cada vez que donés. Si ofrecés suministros, podés indicar un
+                contacto al registrar el aporte para coordinar la entrega.
+              </span>
+              <strong>Usos previstos para estos datos</strong>
+              <span>
+                <strong>Teléfono.</strong> Para avisarte si algo sale mal con tu
+                donativo o coordinar la entrega de suministros. Incluí el código
+                de país (ej. +506).
+              </span>
+              <span>
+                <strong>Ciudad o dirección.</strong> Para mostrarte emergencias
+                cerca de vos. Con tu ciudad o cantón es suficiente.
+              </span>
+              <span>
+                <strong>País.</strong> Para mostrarte las campañas y emergencias
+                de tu país.
+              </span>
+            </Stack>
+          }
+          describeChild
+          arrow
+          enterTouchDelay={0}
+          leaveTouchDelay={20000}
+        >
+          <IconButton
+            type="button"
+            size="small"
+            aria-label="Por qué te pedimos datos de contacto"
+          >
+            <span aria-hidden="true">ⓘ</span>
+          </IconButton>
+        </Tooltip>
+      </Stack>
       <TextField
         label="Teléfono"
         value={phone}
