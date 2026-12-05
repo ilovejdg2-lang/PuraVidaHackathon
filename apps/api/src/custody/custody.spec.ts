@@ -26,7 +26,7 @@ function setup(overrides: Record<string, unknown> = {}) {
   const database = { transaction: (fn: (client: PoolClient) => unknown) => fn(db as unknown as PoolClient) } as IdentityDatabase;
   const identity = { requireAccess: vi.fn() } as unknown as IdentityService;
   const tw = { state: vi.fn().mockResolvedValue(chain), financial: vi.fn().mockResolvedValue({ totalDeposited: '100', totalReleased: '0' }),
-    balance: vi.fn().mockResolvedValue('100.0000000'), buildRelease: vi.fn() };
+    balance: vi.fn().mockResolvedValue('100.0000000'), buildRelease: vi.fn(), buildApproval: vi.fn() };
   Object.assign(tw, overrides);
   return { service: new CustodyService(database, identity, tw as unknown as TrustlessWork), db, tw, identity };
 }
@@ -67,8 +67,42 @@ describe('Custody', () => {
       if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
       return { rows: [] };
     });
-    await expect(service.review('verifier', campaignId, 'release-1', approver)).rejects.toThrow('aún no está aprobado');
+    await expect(service.review('verifier', campaignId, 'release-1', approver)).rejects.toThrow('todavía no está confirmada');
     expect(db.query.mock.calls.some(([sql]) => sql.includes("set status='approved'"))).toBe(false);
+  });
+
+  it('Given a wallet linked to the independent verifier, when preparing approval, then request only milestone zero', async () => {
+    const { service, db, tw } = setup({ buildApproval: vi.fn().mockResolvedValue({ unsignedXdr: 'unsigned', txHash: 'hash' }) });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId }] };
+      if (sql.includes('from resq.wallets')) return { rows: [{ exists: true }] };
+      if (sql.includes('from resq.campaign_disbursements')) return { rows: [{ status: 'requested', requested_by: 'operator' }] };
+      if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
+      return { rows: [] };
+    });
+    await expect(service.prepareApproval('verifier', campaignId, 'release-1', approver))
+      .resolves.toMatchObject({ unsignedXdr: 'unsigned' });
+    expect(tw.buildApproval).toHaveBeenCalledWith(contractId, approver);
+    expect(db.query.mock.calls.some(([sql]) => sql.includes('insert into resq.custody_approval_intents'))).toBe(true);
+  });
+
+  it('Given the requester claims the verifier wallet, when preparing approval, then reject self-approval', async () => {
+    const { service, db, tw } = setup({ buildApproval: vi.fn() });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId }] };
+      if (sql.includes('from resq.wallets')) return { rows: [{ exists: true }] };
+      if (sql.includes('from resq.campaign_disbursements')) return { rows: [{ status: 'requested', requested_by: 'operator' }] };
+      return { rows: [] };
+    });
+    await expect(service.prepareApproval('operator', campaignId, 'release-1', approver)).rejects.toThrow('no puede aprobar');
+    expect(tw.buildApproval).not.toHaveBeenCalled();
+  });
+
+  it('Given a file disguised as a photo, when uploading evidence, then reject before storage or database writes', async () => {
+    const { service, db } = setup();
+    await expect(service.uploadEvidence('operator', campaignId, 'Receipt', 'Proof', 'image/png', Buffer.from('not a PNG')))
+      .rejects.toThrow('no corresponde');
+    expect(db.query).not.toHaveBeenCalled();
   });
 
   it('Given an unknown release signer, when preparing, then do not request an unsigned XDR', async () => {

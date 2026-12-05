@@ -106,6 +106,10 @@ export default function ManageTransparencyView() {
           >
             Ver vista pública
           </Button>
+          <Button component={Link} href={`/organizacion/campanas/${campaignId}/custodia`}
+            variant="contained" sx={{ alignSelf: "flex-start" }}>
+            Verificación y liberación del escrow
+          </Button>
 
           {ready && !session && (
             <Alert severity="info">
