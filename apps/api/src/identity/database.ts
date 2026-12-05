@@ -3,6 +3,7 @@ import {
   ServiceUnavailableException,
   type OnModuleDestroy,
 } from '@nestjs/common';
+import { postgresConnectionOptions } from '@humanitarian-platform/shared';
 import { Pool, type PoolClient } from 'pg';
 @Injectable()
 export class IdentityDatabase implements OnModuleDestroy {
@@ -11,7 +12,10 @@ export class IdentityDatabase implements OnModuleDestroy {
     if (!process.env.DATABASE_URL)
       throw new ServiceUnavailableException('Falta la conexión de identidad');
     this.pool ??= new Pool({
-      connectionString: process.env.DATABASE_URL,
+      ...postgresConnectionOptions(
+        process.env.DATABASE_URL,
+        process.env.DATABASE_SSL_CA,
+      ),
       connectionTimeoutMillis: 5000,
     });
     const client = await this.pool.connect();

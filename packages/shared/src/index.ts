@@ -49,3 +49,4 @@ export * from "./money.js";
 export * from "./campaigns.js";
 export * from "./explorer.js";
 export * from "./transparency.js";
+export * from "./postgres.js";
