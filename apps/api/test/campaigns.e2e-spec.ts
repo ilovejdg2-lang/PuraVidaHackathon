@@ -9,6 +9,12 @@ import pg from 'pg';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 
+const verifyDeposit = vi.hoisted(() => vi.fn());
+vi.mock('@humanitarian-platform/stellar', async (original) => ({
+  ...(await original<typeof import('@humanitarian-platform/stellar')>()),
+  verifyTestnetDeposit: verifyDeposit,
+}));
+
 describe.skipIf(!process.env.IDENTITY_TEST_DATABASE_URL)(
   'Campaigns against PostgreSQL',
   () => {
@@ -30,6 +36,8 @@ describe.skipIf(!process.env.IDENTITY_TEST_DATABASE_URL)(
       for (const file of [
         '202612030001_identity.sql',
         '202612040001_campaigns.sql',
+        '202612040002_transparency.sql',
+        '202612040003_economic_donations.sql',
       ]) {
         await owner.query(
           await readFile(
@@ -168,44 +176,94 @@ describe.skipIf(!process.env.IDENTITY_TEST_DATABASE_URL)(
         })
         .expect((res) => expect(res.status).toBeLessThan(400));
 
+      const {
+        rows: [wallet],
+      } = await owner.query(
+        "insert into resq.wallets(user_id,network,address) values ($1,'testnet',$2) returning id",
+        [operator, 'G' + 'A'.repeat(55)],
+      );
+      await owner.query(
+        'insert into resq.designations(organization_id,user_id,wallet_id) values ($1,$2,$3)',
+        [orgId, operator, wallet.id],
+      );
+      await owner.query(
+        'insert into resq.donation_escrows(campaign_id,contract_id,receiver_wallet_id) values ($1,$2,$3)',
+        [created.id, 'C' + 'A'.repeat(55), wallet.id],
+      );
+      const {
+        rows: [privileges],
+      } = await owner.query(
+        "select has_column_privilege('resq_donation_web','resq.campaign_contributions','tx_hash','update') as hash, has_column_privilege('resq_donation_web','resq.campaign_contributions','status','update') as status",
+      );
+      expect(privileges).toEqual({ hash: true, status: false });
+
       const publicDetail = await request(app.getHttpServer())
         .get('/v1/campaigns/' + created.id)
         .expect(200);
       expect(publicDetail.body.acceptsDonations).toBe(true);
 
+      const contributionPath = '/v1/campaigns/' + created.id + '/contributions';
       await request(app.getHttpServer())
-        .post('/v1/campaigns/' + created.id + '/contributions')
+        .post(contributionPath)
         .set('Authorization', 'Bearer ' + auth)
-        .send({
-          amount: '25.5',
-          status: 'pending',
-          txHash: null,
-          operationIndex: 0,
-        })
-        .expect((res) => expect(res.status).toBeLessThan(400));
-
+        .send({ amount: '40', status: 'confirmed' })
+        .expect(400);
+      const {
+        rows: [attempt],
+      } = await owner.query(
+        'insert into resq.campaign_contributions(campaign_id,donor_user_id,recorded_by,wallet_id,amount,idempotency_key,escrow_contract_id,tx_hash) values ($1,$2,$2,$3,40,$4,$5,$6) returning id',
+        [
+          created.id,
+          operator,
+          wallet.id,
+          randomUUID(),
+          'C' + 'A'.repeat(55),
+          'a'.repeat(64),
+        ],
+      );
       await request(app.getHttpServer())
-        .post('/v1/campaigns/' + created.id + '/contributions')
-        .set('Authorization', 'Bearer ' + auth)
-        .send({
-          amount: '40',
-          status: 'confirmed',
-          txHash: 'hash-confirmed-1',
-          operationIndex: 0,
-        })
-        .expect((res) => expect(res.status).toBeLessThan(400));
-
+        .post(contributionPath)
+        .send({ donationId: attempt.id })
+        .expect(401);
+      verifyDeposit.mockResolvedValueOnce({ status: 'pending' });
       await request(app.getHttpServer())
-        .post('/v1/campaigns/' + created.id + '/contributions')
+        .post(contributionPath)
         .set('Authorization', 'Bearer ' + auth)
-        .send({
-          amount: '40',
-          status: 'confirmed',
-          txHash: 'hash-confirmed-1',
-          operationIndex: 0,
-        })
-        .expect(409);
-
+        .send({ donationId: attempt.id })
+        .expect(202);
+      await request(app.getHttpServer())
+        .get('/v1/campaigns/' + created.id)
+        .expect(200)
+        .expect((result) => expect(result.body.raisedConfirmed).toBe('0'));
+      verifyDeposit.mockResolvedValue({
+        status: 'confirmed',
+        ledger: 100,
+        eventIndex: 0,
+        confirmedAt: new Date().toISOString(),
+      });
+      await Promise.all(
+        [0, 1].map(() =>
+          request(app.getHttpServer())
+            .post(contributionPath)
+            .set('Authorization', 'Bearer ' + auth)
+            .send({ donationId: attempt.id })
+            .expect(200),
+        ),
+      );
+      await request(app.getHttpServer())
+        .get('/v1/me/donations/' + attempt.id + '/receipt')
+        .set('Authorization', 'Bearer ' + (await token(stranger)))
+        .expect(404);
+      await request(app.getHttpServer())
+        .get('/v1/me/donations/' + attempt.id + '/receipt')
+        .set('Authorization', 'Bearer ' + auth)
+        .expect(200)
+        .expect((result) => expect(result.body.amount).toBe('40'));
+      await request(app.getHttpServer())
+        .get('/v1/me/donations')
+        .set('Authorization', 'Bearer ' + auth)
+        .expect(200)
+        .expect((result) => expect(result.body.totalConfirmed).toBe('40'));
       const after = await request(app.getHttpServer())
         .get('/v1/campaigns/' + created.id)
         .expect(200);

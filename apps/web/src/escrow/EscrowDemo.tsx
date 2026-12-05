@@ -9,34 +9,6 @@ import { useSessionProfile } from "../auth/useSessionProfile";
 import { updateCampaignEscrow } from "../campaigns/api";
 import { fundPayload, USDC_ISSUER } from "./validation";
 
-async function recordConfirmedContribution(
-  token: string,
-  campaignId: string,
-  amount: string,
-  txHash: string,
-) {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/v1/campaigns/${campaignId}/contributions`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        amount,
-        status: "confirmed",
-        txHash,
-        operationIndex: 0,
-        demo: false,
-      }),
-    },
-  );
-  if (!response.ok) {
-    throw new Error("No se pudo registrar el aporte confirmado en la campaña");
-  }
-}
-
 type Build = { unsignedXdr: string; txHash: string; contractId?: string };
 type Submitted = { txHash: string; ledger: number; contractId?: string; code?: string };
 
@@ -136,25 +108,6 @@ export function EscrowDemo() {
       await signer.addTrustline({ code: "USDC", issuer: USDC_ISSUER });
       const build = await post<Build>("fund", { ...payload, amount: donation });
       const receipt = await signAndSubmit(build);
-      if (token && campaignId) {
-        try {
-          await recordConfirmedContribution(
-            token,
-            campaignId,
-            donation,
-            receipt.txHash,
-          );
-          setMessage(
-            `Aporte confirmado, bloqueado en el escrow y sumado al progreso de la campaña. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`,
-          );
-          return;
-        } catch {
-          setMessage(
-            `Aporte confirmado en Stellar (${receipt.txHash}), pero no se pudo actualizar el progreso de la campaña.`,
-          );
-          return;
-        }
-      }
       setMessage(`Aporte confirmado y bloqueado en el escrow. Transacción ${receipt.txHash} (ledger ${receipt.ledger}).`);
     });
   }

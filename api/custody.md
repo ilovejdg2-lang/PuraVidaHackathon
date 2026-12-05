@@ -4,7 +4,7 @@ El módulo reside en `apps/api/src/custody/`, con la validación criptográfica 
 
 ## Configuración
 
-Aplicar, en orden, las migraciones `supabase/migrations/202612030001_identity.sql`, `202612040001_campaigns.sql`, `202612040002_transparency.sql` y `202612040003_custody.sql`. La API necesita `DATABASE_URL`, `SUPABASE_URL` y `TRUSTLESS_WORK_API_KEY` (clave **V2 beta**, secreta, sin `NEXT_PUBLIC_`). La cuenta de servicio de Postgres usa el rol `resq_api`. El backend arranca con `pnpm dev:api` desde la raíz. Los endpoints de escritura requieren un JWT válido de Supabase (`Authorization: Bearer ...`).
+Aplicar, en orden, las migraciones `supabase/migrations/202612030001_identity.sql`, `202612040001_campaigns.sql`, `202612040002_transparency.sql`, `202612040003_economic_donations.sql` y `202612040004_custody.sql`. La API necesita `DATABASE_URL`, `SUPABASE_URL` y `TRUSTLESS_WORK_API_KEY` (clave **V2 beta**, secreta, sin `NEXT_PUBLIC_`). La cuenta de servicio de Postgres usa el rol `resq_api`. El backend arranca con `pnpm dev:api` desde la raíz. Los endpoints de escritura requieren un JWT válido de Supabase (`Authorization: Bearer ...`).
 
 El contrato debe estar registrado en `resq.campaigns.escrow_contract_id` y tener `engagementId` igual al UUID de la campaña. La billetera beneficiaria debe estar designada y vigente en `resq.designations`, y debe coincidir con `roles.receiver` del contrato; las billeteras del verificador y del firmante deben pertenecer a perfiles activos vinculados en `resq.wallets`. El módulo anterior de creación de escrows en `apps/web` **no** persiste esa relación en `resq.campaigns`: hace falta integrarlo antes de una prueba E2E con campañas reales.
 

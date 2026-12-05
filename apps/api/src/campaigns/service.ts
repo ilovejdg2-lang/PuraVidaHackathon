@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -51,6 +50,7 @@ type CampaignRow = {
   created_at: string;
   updated_at: string;
   raised_confirmed: string | null;
+  donation_escrow_authorized: boolean;
 };
 
 async function activeProfile(db: PoolClient, id: string) {
@@ -86,8 +86,9 @@ function summarize(row: CampaignRow): CampaignSummary {
     raisedConfirmed: raised,
     assetCode: 'USDC',
     progress: buildCampaignProgress(raised, goal),
-    acceptsDonations: acceptsDonations(flags),
-    donationBlockReason: donationBlockReason(flags),
+    acceptsDonations: acceptsDonations(flags) && row.donation_escrow_authorized,
+    donationBlockReason: donationBlockReason(flags) ??
+      (row.donation_escrow_authorized ? null : 'Escrow pendiente de autorización para recibir aportes.'),
     updatedAt: new Date(row.updated_at).toISOString(),
   };
 }
@@ -112,9 +113,11 @@ const campaignSelect = `
     c.beneficiary_count, c.beneficiary_unit, c.location, c.goal_amount::text,
     c.asset_code, c.status, c.escrow_status, c.escrow_contract_id,
     c.created_by, c.created_at, c.updated_at,
+    exists (select 1 from resq.donation_targets t where t.id=c.id and t.organization_status='verified')
+      as donation_escrow_authorized,
     coalesce((
       select sum(x.amount)::text from resq.campaign_contributions x
-      where x.campaign_id = c.id and x.status = 'confirmed'
+      where x.campaign_id = c.id and x.status = 'confirmed' and x.verified_ledger is not null and not x.demo
     ), '0') as raised_confirmed
   from resq.campaigns c
   join resq.organizations o on o.id = c.organization_id
@@ -286,7 +289,7 @@ export class CampaignsService {
       const raised = await db.query(
         `select coalesce(sum(amount),0)::text as raised
          from resq.campaign_contributions
-         where campaign_id=$1 and status='confirmed'`,
+         where campaign_id=$1 and status='confirmed' and verified_ledger is not null and not demo`,
         [id],
       );
       const raisedUnits = parseMoney(raised.rows[0]?.raised ?? '0');
@@ -436,97 +439,6 @@ export class CampaignsService {
       );
       return this.getOwned(db, id, user);
     });
-  }
-
-  async recordContribution(
-    user: string,
-    campaignId: string,
-    input: {
-      amount: string;
-      status: 'pending' | 'confirmed' | 'failed' | 'refunded';
-      txHash?: string | null;
-      operationIndex: number;
-      demo: boolean;
-    },
-  ) {
-    const amount = assertPositiveMoney(input.amount);
-    return this.database.transaction(async (db) => {
-      await activeProfile(db, user);
-      const locked = await db.query(
-        `select * from resq.campaigns where id=$1 for update`,
-        [campaignId],
-      );
-      const campaign = locked.rows[0];
-      if (!campaign) throw new NotFoundException('Campaña no encontrada');
-
-      if (input.status === 'confirmed') {
-        if (!input.txHash?.trim()) {
-          throw new BadRequestException(
-            'Un aporte confirmado requiere hash de transacción',
-          );
-        }
-        if (
-          campaign.status !== 'active' ||
-          campaign.escrow_status !== 'ready'
-        ) {
-          throw new BadRequestException(
-            donationBlockReason({
-              status: campaign.status,
-              escrowStatus: campaign.escrow_status,
-            }) ?? 'La campaña no admite aportes',
-          );
-        }
-      }
-
-      const id = randomUUID();
-      try {
-        await db.query(
-          `insert into resq.campaign_contributions(
-            id, campaign_id, donor_user_id, amount, status, tx_hash,
-            operation_index, demo, recorded_by, confirmed_at
-          ) values ($1,$2,$3,$4::numeric,$5,$6,$7,$8,$9,$10)`,
-          [
-            id,
-            campaignId,
-            user,
-            amount,
-            input.status,
-            input.txHash?.trim() ?? null,
-            input.operationIndex,
-            input.demo,
-            user,
-            input.status === 'confirmed' ? new Date().toISOString() : null,
-          ],
-        );
-      } catch (error) {
-        if (
-          error &&
-          typeof error === 'object' &&
-          'code' in error &&
-          error.code === '23505'
-        ) {
-          throw new ConflictException(
-            'Esa operación on-chain ya fue registrada',
-          );
-        }
-        throw error;
-      }
-      return this.getPublicIfAllowed(db, campaignId, campaign.status);
-    });
-  }
-
-  private async getPublicIfAllowed(
-    db: PoolClient,
-    id: string,
-    status: CampaignStatus,
-  ) {
-    const { rows } = await db.query(`${campaignSelect} where c.id=$1`, [id]);
-    const row = rows[0] as CampaignRow | undefined;
-    if (!row) throw new NotFoundException('Campaña no encontrada');
-    if (!isPublicCampaignStatus(status) && !isPublicCampaignStatus(row.status)) {
-      return detail(row);
-    }
-    return detail(row);
   }
 
   async assertAcceptsDonations(campaignId: string) {
