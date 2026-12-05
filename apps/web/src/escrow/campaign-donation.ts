@@ -4,6 +4,7 @@ import {
   acceptsDonations,
   formatMoney,
   parseMoney,
+  postgresConnectionOptions,
 } from "@humanitarian-platform/shared";
 import {
   donationBalance,
@@ -105,7 +106,10 @@ async function transaction<T>(
       503,
       "Base de datos de donativos no configurada",
     );
-  pool ??= new Pool({ connectionString, connectionTimeoutMillis: 5000 });
+  pool ??= new Pool({
+    ...postgresConnectionOptions(connectionString, process.env.DATABASE_SSL_CA),
+    connectionTimeoutMillis: 5000,
+  });
   const db = await pool.connect();
   try {
     await db.query("begin");
