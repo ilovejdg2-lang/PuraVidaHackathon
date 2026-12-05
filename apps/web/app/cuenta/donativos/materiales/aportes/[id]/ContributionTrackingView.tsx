@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Box,
@@ -37,35 +37,36 @@ export default function ContributionTrackingView({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const load = useCallback(
-    async (auth: string, signal?: AbortSignal) => {
-      const [detail, thread] = await Promise.all([
-        getMyMaterialContribution(auth, contributionId, signal),
-        listContributionChat(auth, contributionId, signal),
-      ]);
-      if (signal?.aborted) return;
-      setItem(detail);
-      setChat(thread);
-    },
-    [contributionId],
-  );
+  async function reload(auth: string) {
+    const [detail, thread] = await Promise.all([
+      getMyMaterialContribution(auth, contributionId),
+      listContributionChat(auth, contributionId),
+    ]);
+    setItem(detail);
+    setChat(thread);
+  }
 
   useEffect(() => {
     if (!token) return;
     const abort = new AbortController();
-    void load(token, abort.signal).catch((cause) => {
-      if (!abort.signal.aborted) {
-        setError(cause instanceof Error ? cause.message : "No se pudo cargar el aporte");
-      }
-    });
+    void Promise.all([
+      getMyMaterialContribution(token, contributionId, abort.signal),
+      listContributionChat(token, contributionId, abort.signal),
+    ])
+      .then(([detail, thread]) => {
+        if (abort.signal.aborted) return;
+        setItem(detail);
+        setChat(thread);
+      })
+      .catch((cause) => {
+        if (abort.signal.aborted) return;
+        setError(
+          cause instanceof Error ? cause.message : "No se pudo cargar el aporte",
+        );
+      });
     return () => abort.abort();
-  }, [token, load]);
+  }, [token, contributionId]);
 
   async function run(action: () => Promise<void>) {
     if (!token) return;
@@ -73,7 +74,7 @@ export default function ContributionTrackingView({
     setError("");
     try {
       await action();
-      await load(token);
+      await reload(token);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo completar");
     } finally {
@@ -130,10 +131,7 @@ export default function ContributionTrackingView({
                 {item.events.map((event) => (
                   <li key={event.id}>
                     <Typography variant="body2">
-                      {mounted
-                        ? new Date(event.occurredAt).toLocaleString("es-CR")
-                        : event.occurredAt}{" "}
-                      ·{" "}
+                      {new Date(event.occurredAt).toLocaleString("es-CR")} ·{" "}
                       {event.note}
                     </Typography>
                   </li>
@@ -211,9 +209,7 @@ export default function ContributionTrackingView({
                   <li key={entry.id}>
                     <Typography variant="body2">
                       {entry.mine ? "Vos" : "Organización"} ·{" "}
-                      {mounted
-                        ? new Date(entry.createdAt).toLocaleString("es-CR")
-                        : entry.createdAt}
+                      {new Date(entry.createdAt).toLocaleString("es-CR")}
                     </Typography>
                     <Typography>{entry.body}</Typography>
                   </li>
