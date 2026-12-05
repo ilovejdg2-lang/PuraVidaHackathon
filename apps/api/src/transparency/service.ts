@@ -93,7 +93,7 @@ export class TransparencyService {
     const raised = await db.query(
       `select coalesce(sum(amount),0)::text as value
        from resq.campaign_contributions
-       where campaign_id=$1 and status='confirmed'`,
+       where campaign_id=$1 and status='confirmed' and verified_ledger is not null and not demo`,
       [campaignId],
     );
     const disbursed = await db.query(
@@ -105,7 +105,7 @@ export class TransparencyService {
     const refunded = await db.query(
       `select coalesce(sum(amount),0)::text as value
        from resq.campaign_contributions
-       where campaign_id=$1 and status='refunded'`,
+       where campaign_id=$1 and status='refunded' and verified_ledger is not null and not demo`,
       [campaignId],
     );
     return {
@@ -250,7 +250,7 @@ export class TransparencyService {
               'Aporte al escrow. No se cuenta otra vez como ingreso separado del depósito.'
           end::text as explanation
         from resq.campaign_contributions c
-        where c.campaign_id=$1
+        where c.campaign_id=$1 and c.verified_ledger is not null and not c.demo
         union all
         select
           d.id::text,

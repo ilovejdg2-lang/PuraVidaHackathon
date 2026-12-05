@@ -14,7 +14,6 @@ import { z } from 'zod';
 import { CampaignsService } from './service.js';
 import { SupabaseSession } from '../identity/session.js';
 import {
-  contributionBody,
   createCampaignBody,
   escrowBody,
   listQuery,
@@ -112,17 +111,5 @@ export class CampaignsController {
       data.escrowStatus,
       data.escrowContractId,
     );
-  }
-
-  @Post('campaigns/:id/contributions')
-  async contribute(
-    @Headers('authorization') header: string | undefined,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    parse(z.uuid(), id);
-    const actor = await this.session.subject(header);
-    const data = parse(contributionBody, body);
-    return this.campaigns.recordContribution(actor, id, data);
   }
 }

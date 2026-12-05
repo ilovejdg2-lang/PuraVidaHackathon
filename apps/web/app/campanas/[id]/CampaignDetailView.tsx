@@ -67,7 +67,7 @@ export default function CampaignDetailView() {
     state && state.id === id && state.status === "ok" ? state.campaign : null;
 
   const donateHref = campaign
-    ? `/escrow?campaignId=${encodeURIComponent(campaign.id)}&title=${encodeURIComponent(campaign.name)}&goal=${encodeURIComponent(campaign.goalAmount)}&contractId=${encodeURIComponent(campaign.escrowContractId ?? "")}`
+    ? "/campanas/" + encodeURIComponent(campaign.id) + "/donar"
     : "/escrow";
 
   return (

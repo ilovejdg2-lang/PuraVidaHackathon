@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3000",
+      "url": "http://localhost:3001",
       "description": "Nest local (apps/api)"
     }
   ],
@@ -23,12 +23,18 @@
     {
       "name": "SDP",
       "description": "Orquestación de desembolsos vía Stellar Disbursement Platform (fase 2 — placeholders)."
+    },
+    {
+      "name": "Donativos",
+      "description": "Donativos USDC verificados en Stellar Testnet."
     }
   ],
   "paths": {
     "/health": {
       "get": {
-        "tags": ["Health"],
+        "tags": [
+          "Health"
+        ],
         "operationId": "getHealth",
         "summary": "Liveness",
         "description": "Devuelve estado básico del proceso API.",
@@ -49,7 +55,9 @@
     },
     "/": {
       "get": {
-        "tags": ["System"],
+        "tags": [
+          "System"
+        ],
         "operationId": "getRoot",
         "summary": "Raíz Nest (hello)",
         "description": "Respuesta de ejemplo del scaffold actual (`AppController`).",
@@ -71,7 +79,9 @@
     },
     "/v1/sdp/disbursements": {
       "post": {
-        "tags": ["SDP"],
+        "tags": [
+          "SDP"
+        ],
         "operationId": "createSdpDisbursement",
         "summary": "Iniciar desembolso (stub)",
         "description": "Placeholder para solicitar un desembolso vía proxy SDP. Implementación pendiente en Nest.",
@@ -111,7 +121,9 @@
     },
     "/v1/sdp/disbursements/{disbursementId}": {
       "get": {
-        "tags": ["SDP"],
+        "tags": [
+          "SDP"
+        ],
         "operationId": "getSdpDisbursement",
         "summary": "Estado de desembolso (stub)",
         "description": "Consulta el estado de un desembolso iniciado. Placeholder hasta integrar SDP.",
@@ -150,6 +162,477 @@
           }
         }
       }
+    },
+    "/v1/me/wallets/{walletId}/balance": {
+      "get": {
+        "tags": [
+          "Donativos"
+        ],
+        "summary": "Consultar saldo de mi billetera Testnet",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saldo o estado de la cuenta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DonationBalance"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "Se requiere una sesión"
+          },
+          "403": {
+            "description": "Perfil inactivo o acceso denegado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          }
+        }
+      }
+    },
+    "/api/escrow/fund": {
+      "post": {
+        "tags": [
+          "Donativos"
+        ],
+        "summary": "Consultar elegibilidad o preparar un donativo de campaña",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Elegibilidad o intento preparado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DonationPreview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DonationPreparation"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "Se requiere una sesión"
+          },
+          "403": {
+            "description": "Perfil inactivo o acceso denegado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Campaña no elegible o clave de idempotencia ya utilizada"
+          },
+          "422": {
+            "description": "Saldo o monto inválido"
+          },
+          "502": {
+            "description": "La preparación no produjo el depósito esperado"
+          },
+          "503": {
+            "description": "Servicio externo o persistencia no disponible"
+          }
+        },
+        "servers": [
+          {
+            "url": "http://localhost:3000",
+            "description": "Servidor local de Next"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "campaignId",
+                      "address",
+                      "intent"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "campaignId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "address": {
+                        "type": "string"
+                      },
+                      "intent": {
+                        "const": "preview"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "campaignId",
+                      "walletId",
+                      "amount"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "campaignId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "walletId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "amount": {
+                        "type": "string",
+                        "pattern": "^\\d+(\\.\\d{1,7})?$"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "description": "La preparación requiere Idempotency-Key. El escrow se resuelve en servidor."
+      }
+    },
+    "/api/escrow/submit": {
+      "post": {
+        "tags": [
+          "Donativos"
+        ],
+        "summary": "Enviar la transacción firmada de un intento",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Hash guardado para reconciliación y estado del envío al relayer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "hash",
+                    "relayAccepted"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "hash": {
+                      "type": "string"
+                    },
+                    "relayAccepted": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "Se requiere una sesión"
+          },
+          "403": {
+            "description": "Perfil inactivo o acceso denegado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "XDR distinto del autorizado o duplicado"
+          },
+          "503": {
+            "description": "Persistencia o integración no disponible"
+          }
+        },
+        "servers": [
+          {
+            "url": "http://localhost:3000",
+            "description": "Servidor local de Next"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "donationId",
+                  "signedXdr"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "donationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "signedXdr": {
+                    "type": "string",
+                    "maxLength": 19000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/campaigns/{id}/contributions": {
+      "post": {
+        "tags": [
+          "Donativos"
+        ],
+        "summary": "Reconciliar un donativo con Stellar RPC",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado definitivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donation"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Donativo todavía pendiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "Se requiere una sesión"
+          },
+          "403": {
+            "description": "Perfil inactivo o acceso denegado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "donationId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "donationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/donations": {
+      "get": {
+        "tags": [
+          "Donativos"
+        ],
+        "summary": "Consultar historial privado y total confirmado",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de hasta veinte donativos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "totalConfirmed"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Donation"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "totalConfirmed": {
+                      "type": "string",
+                      "pattern": "^\\d+(\\.\\d{1,7})?$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "Se requiere una sesión"
+          },
+          "403": {
+            "description": "Perfil inactivo o acceso denegado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          }
+        }
+      }
+    },
+    "/v1/me/donations/{id}/receipt": {
+      "get": {
+        "tags": [
+          "Donativos"
+        ],
+        "summary": "Consultar un comprobante propio de Stellar Testnet",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comprobante con evidencia de Stellar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "Se requiere una sesión"
+          },
+          "403": {
+            "description": "Perfil inactivo o acceso denegado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -164,18 +647,26 @@
     "schemas": {
       "HealthResponse": {
         "type": "object",
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["ok"],
+            "enum": [
+              "ok"
+            ],
             "example": "ok"
           }
         }
       },
       "CreateDisbursementRequest": {
         "type": "object",
-        "required": ["amount", "asset", "destinationAccount"],
+        "required": [
+          "amount",
+          "asset",
+          "destinationAccount"
+        ],
         "properties": {
           "amount": {
             "type": "string",
@@ -200,7 +691,10 @@
       },
       "DisbursementAccepted": {
         "type": "object",
-        "required": ["id", "status"],
+        "required": [
+          "id",
+          "status"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -208,14 +702,19 @@
           },
           "status": {
             "type": "string",
-            "enum": ["pending"],
+            "enum": [
+              "pending"
+            ],
             "example": "pending"
           }
         }
       },
       "DisbursementStatus": {
         "type": "object",
-        "required": ["id", "status"],
+        "required": [
+          "id",
+          "status"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -223,7 +722,12 @@
           },
           "status": {
             "type": "string",
-            "enum": ["pending", "submitted", "completed", "failed"],
+            "enum": [
+              "pending",
+              "submitted",
+              "completed",
+              "failed"
+            ],
             "example": "pending"
           },
           "updatedAt": {
@@ -240,6 +744,262 @@
           },
           "code": {
             "type": "string"
+          }
+        }
+      },
+      "DonationBalance": {
+        "type": "object",
+        "required": [
+          "address",
+          "network",
+          "assetCode",
+          "issuer",
+          "observedAt",
+          "status",
+          "usdcAvailable",
+          "xlm"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "network": {
+            "const": "testnet"
+          },
+          "assetCode": {
+            "const": "USDC"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "unfunded",
+              "no_trustline",
+              "unauthorized_trustline",
+              "unavailable"
+            ]
+          },
+          "usdcAvailable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xlm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DonationPreview": {
+        "type": "object",
+        "required": [
+          "address",
+          "network",
+          "assetCode",
+          "issuer",
+          "observedAt",
+          "status",
+          "usdcAvailable",
+          "xlm",
+          "walletId",
+          "name",
+          "organization",
+          "contractId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "network": {
+            "const": "testnet"
+          },
+          "assetCode": {
+            "const": "USDC"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "unfunded",
+              "no_trustline",
+              "unauthorized_trustline",
+              "unavailable"
+            ]
+          },
+          "usdcAvailable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "xlm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "walletId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "contractId": {
+            "type": "string"
+          }
+        }
+      },
+      "DonationPreparation": {
+        "type": "object",
+        "required": [
+          "id",
+          "unsignedXdr",
+          "amount",
+          "contractId",
+          "hash",
+          "status",
+          "network"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unsignedXdr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,7})?$"
+          },
+          "contractId": {
+            "type": "string"
+          },
+          "hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "network": {
+            "const": "testnet"
+          }
+        }
+      },
+      "Donation": {
+        "type": "object",
+        "required": [
+          "id",
+          "campaignId",
+          "campaign",
+          "organization",
+          "contractId",
+          "address",
+          "amount",
+          "status",
+          "hash",
+          "createdAt",
+          "confirmedAt",
+          "ledger",
+          "assetCode",
+          "network",
+          "explorerUrl"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "campaignId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string"
+          },
+          "contractId": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,7})?$"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "failed",
+              "refunded"
+            ]
+          },
+          "hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ledger": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assetCode": {
+            "const": "USDC"
+          },
+          "network": {
+            "const": "testnet"
+          },
+          "explorerUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       }

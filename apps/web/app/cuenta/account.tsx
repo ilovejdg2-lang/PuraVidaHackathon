@@ -79,6 +79,7 @@ export default function Account() {
         ) : (
           <>
             <Typography>{session.user.email}</Typography>
+            <Button href="/cuenta/donativos">Historial de donativos</Button>
             {profile?.id === session.user.id && (
               <Box>
                 <p>Perfil activo · {profile.id}</p>
