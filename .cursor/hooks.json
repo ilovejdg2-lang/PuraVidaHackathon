@@ -3,7 +3,7 @@
   "hooks": {
     "beforeShellExecution": [
       {
-        "command": "bash .cursor/hooks/deny-stderr-devnull.sh",
+        "command": "powershell -NoProfile -File .cursor/hooks/deny-stderr-devnull.ps1",
         "failClosed": true
       }
     ]

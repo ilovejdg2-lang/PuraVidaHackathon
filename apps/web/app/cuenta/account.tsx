@@ -6,7 +6,11 @@ import {
   Box,
   Button,
   Container,
+  Divider,
+  IconButton,
+  Paper,
   Stack,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import {
@@ -14,12 +18,14 @@ import {
   type ActorProfile,
 } from "@humanitarian-platform/shared";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { ContactProfileForm } from "../../src/auth/ContactProfileForm";
 import { GeoPrefsForm } from "./GeoPrefsForm";
 import { supabaseBrowser as supabase } from "../../src/auth/supabaseBrowser";
 import { api } from "./api";
 import dynamic from "next/dynamic";
 const Wallet = dynamic(() => import("./wallet"), { ssr: false });
+const accountPanelSx = { p: { xs: 2, sm: 3 }, minWidth: 0 };
 
 function safeNext(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
@@ -175,11 +181,66 @@ export default function Account() {
   }
 
   return (
-    <Container maxWidth="sm">
-      <Stack spacing={2} sx={{ py: 5 }}>
-        <Typography variant="h4" component="h1">
-          Mi cuenta
-        </Typography>
+    <Container component="main" maxWidth={session ? "lg" : "sm"}>
+      <Stack spacing={3} sx={{ py: { xs: 3, md: 5 } }}>
+        <Stack
+          component="header"
+          direction={{ xs: "column", md: "row" }}
+          spacing={2}
+          sx={{
+            alignItems: { md: "center" },
+            justifyContent: "space-between",
+          }}
+        >
+          <Stack spacing={0.5} sx={{ minWidth: 0 }}>
+            <Button
+              component={Link}
+              href="/"
+              size="small"
+              startIcon={<span aria-hidden="true">←</span>}
+              sx={{ alignSelf: "flex-start", px: 0, textTransform: "none" }}
+            >
+              Volver al sitio público
+            </Button>
+            <Typography variant="h4" component="h1">
+              Mi cuenta
+            </Typography>
+            {session && (
+              <Typography
+                color="text.secondary"
+                sx={{ overflowWrap: "anywhere" }}
+              >
+                {session.user.email}
+              </Typography>
+            )}
+          </Stack>
+          {session && (
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{ flexWrap: "wrap" }}
+            >
+              <Button variant="outlined" href="/cuenta/donativos">
+                Historial de donativos
+              </Button>
+              <Button
+                onClick={() => {
+                  setNotice("");
+                  refresh((x) => x + 1);
+                }}
+              >
+                Actualizar perfil
+              </Button>
+              <Button onClick={logout}>Cerrar sesión</Button>
+            </Stack>
+          )}
+        </Stack>
+        {notice && (
+          <Alert severity={needsReauth ? "warning" : "info"} role="status">
+            {notice}
+          </Alert>
+        )}
         {!supabase ? (
           <p>Falta configurar el acceso de Supabase.</p>
         ) : !ready ? (
@@ -190,70 +251,126 @@ export default function Account() {
           </Button>
         ) : (
           <>
-            <Typography>{session.user.email}</Typography>
-            <Button href="/cuenta/donativos">Historial de donativos</Button>
-            {profileLoading && <p>Sincronizando perfil…</p>}
-            {activeProfile && (
-              <Box>
-                <p>Perfil activo · {activeProfile.id}</p>
-                <p>Instituciones activas: {activeProfile.memberships.length}</p>
-                <p>
-                  Contacto:{" "}
-                  {isContactComplete(activeProfile)
-                    ? `${activeProfile.countryCode} · ${activeProfile.addressCity}`
-                    : "incompleto (se pedirá al donar)"}
-                </p>
-                <ContactProfileForm
-                  token={session.access_token}
-                  profile={activeProfile}
-                  onSaved={(saved) => {
-                    setProfile(saved);
-                    setNotice("Contacto guardado.");
-                  }}
-                />
-                <GeoPrefsForm
-                  token={session.access_token}
-                  profile={activeProfile}
-                  onSaved={(saved) => {
-                    setProfile(saved);
-                    setNotice("Avisos por zona guardados.");
-                  }}
-                />
-              </Box>
+            {profileLoading && (
+              <Typography role="status">Sincronizando perfil…</Typography>
             )}
-            <Button
-              onClick={() => {
-                setNotice("");
-                refresh((x) => x + 1);
-              }}
-            >
-              Actualizar perfil
-            </Button>
             {needsReauth && (
-              <Button variant="contained" onClick={login}>
+              <Button
+                variant="contained"
+                onClick={login}
+                sx={{ alignSelf: "flex-start" }}
+              >
                 Volver a autenticarse
               </Button>
             )}
-            <Button onClick={logout}>Cerrar sesión</Button>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  md: "repeat(2, minmax(0, 1fr))",
+                },
+                alignItems: "start",
+                gap: { xs: 2, md: 3 },
+              }}
+            >
+              {activeProfile && (
+                <Paper component="section" variant="outlined" sx={accountPanelSx}>
+                  <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
+                    Perfil activo
+                  </Typography>
+                  <Stack component="dl" spacing={0.5} sx={{ m: 0 }}>
+                    <Typography component="dt" variant="subtitle2">
+                      Identificador de tu perfil
+                    </Typography>
+                    <Typography component="dd" sx={{ m: 0, overflowWrap: "anywhere" }}>
+                      {activeProfile.id}
+                    </Typography>
+                  </Stack>
+                  <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{ alignItems: "center", my: 2 }}
+                  >
+                    <Typography>
+                      Instituciones activas: {activeProfile.memberships.length}
+                    </Typography>
+                    <Tooltip
+                      title={
+                        <Stack spacing={0.75}>
+                          <span>
+                            Son las organizaciones verificadas en las que sos miembro activo.
+                          </span>
+                          <span>
+                            <strong>Lector.</strong> Podés consultar información de tu organización.
+                          </span>
+                          <span>
+                            <strong>Operador.</strong> Podés hacer tareas en su nombre, como
+                            gestionar campañas si tu organización tiene ese permiso.
+                          </span>
+                          <span>
+                            Podés donar a título personal aunque no pertenezcás a ninguna.
+                          </span>
+                        </Stack>
+                      }
+                      describeChild
+                      arrow
+                      enterTouchDelay={0}
+                      leaveTouchDelay={12000}
+                    >
+                      <IconButton size="small" aria-label="Qué significa instituciones activas">
+                        <span aria-hidden="true">ⓘ</span>
+                      </IconButton>
+                    </Tooltip>
+                  </Stack>
+                  <Typography variant="body2" color="text.secondary">
+                    Contacto:{" "}
+                    {isContactComplete(activeProfile)
+                      ? `${activeProfile.countryCode} · ${activeProfile.addressCity}`
+                      : "incompleto (se pedirá al donar)"}
+                  </Typography>
+                  <Divider sx={{ my: 3 }} />
+                  <ContactProfileForm
+                    token={session.access_token}
+                    profile={activeProfile}
+                    onSaved={(saved) => {
+                      setProfile(saved);
+                      setNotice("Contacto guardado.");
+                    }}
+                  />
+                </Paper>
+              )}
+              <Stack spacing={{ xs: 2, md: 3 }} sx={{ minWidth: 0 }}>
+                <Paper variant="outlined" sx={accountPanelSx}>
+                  {process.env.NEXT_PUBLIC_CAVOS_APP_ID ? (
+                    <Wallet
+                      session={session}
+                      getToken={async () => {
+                        const current = (await supabase?.auth.getSession())?.data.session;
+                        if (!current || current.user.id !== session.user.id)
+                          throw new Error("La sesión ha cambiado");
+                        return current.access_token;
+                      }}
+                    />
+                  ) : (
+                    <Typography>Falta configurar Cavos Testnet.</Typography>
+                  )}
+                </Paper>
+                {activeProfile && (
+                  <Paper component="section" variant="outlined" sx={accountPanelSx}>
+                    <GeoPrefsForm
+                      token={session.access_token}
+                      profile={activeProfile}
+                      onSaved={(saved) => {
+                        setProfile(saved);
+                        setNotice("Avisos por zona guardados.");
+                      }}
+                    />
+                  </Paper>
+                )}
+              </Stack>
+            </Box>
           </>
-        )}
-        {process.env.NEXT_PUBLIC_CAVOS_APP_ID ? (
-          <Wallet
-            session={session}
-            getToken={async () => {
-              const current = (await supabase!.auth.getSession()).data.session;
-              if (!current || current.user.id !== session?.user.id)
-                throw new Error("La sesión ha cambiado");
-              return current.access_token;
-            }}
-          />
-        ) : (
-          session && <p>Falta configurar Cavos Testnet.</p>
-        )}
-        {notice && (
-          <Alert severity={needsReauth ? "warning" : "info"} role="status">
-            {notice}
-          </Alert>
         )}
       </Stack>
     </Container>

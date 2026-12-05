@@ -44,6 +44,8 @@ export function EmergenciesMap({
 
       const map = L.map(container, {
         worldCopyJump: true,
+        // Leaflet 1.9.4 can run the zoom timer after the map is removed.
+        zoomAnimation: false,
       });
       map.fitBounds(frame, { padding: [28, 28], maxZoom: 8 });
 
