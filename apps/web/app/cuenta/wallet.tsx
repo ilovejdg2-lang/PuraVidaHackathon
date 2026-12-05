@@ -1,9 +1,12 @@
 "use client";
 import { CavosProvider, useCavos, type CavosConfig } from "@cavos/kit/react";
 import { Button } from "@mui/material";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import type { WalletChallenge } from "@humanitarian-platform/shared";
+import type {
+  ActorProfile,
+  WalletChallenge,
+} from "@humanitarian-platform/shared";
 import { api } from "./api";
 const config: CavosConfig = {
   appId: process.env.NEXT_PUBLIC_CAVOS_APP_ID,
@@ -15,6 +18,41 @@ const config: CavosConfig = {
   deviceApproval: "passkey",
 };
 function LinkWallet({ getToken }: { getToken: () => Promise<string> }) {
+  const [balance, setBalance] = useState<{
+    status: string;
+    usdcAvailable: string | null;
+    xlm: string | null;
+    observedAt: string;
+  }>();
+  async function readBalance() {
+    if (wallet?.chain !== "stellar") return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const token = await getToken();
+      const profile = await api<ActorProfile>("me", token);
+      const linked = profile.wallets.find(
+        (entry) =>
+          entry.address === wallet.address && entry.network === "testnet",
+      );
+      if (!linked)
+        throw new Error("Verificá la billetera antes de consultar el saldo.");
+      setBalance(
+        await api<NonNullable<typeof balance>>(
+          "me/wallets/" + linked.id + "/balance",
+          token,
+        ),
+      );
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "No se pudo consultar el saldo.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   const { wallet, authError } = useCavos();
   const [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
@@ -50,16 +88,39 @@ function LinkWallet({ getToken }: { getToken: () => Promise<string> }) {
       <Button disabled={!wallet || busy} onClick={link}>
         Verificar billetera
       </Button>
+      <Button disabled={!wallet || busy} onClick={readBalance}>
+        Consultar saldo Testnet
+      </Button>
+      {balance && (
+        <p>
+          {balance.status === "ready"
+            ? balance.usdcAvailable +
+              " USDC disponibles · " +
+              balance.xlm +
+              " XLM"
+            : (
+                {
+                  unfunded: "Cuenta sin crear en Testnet",
+                  no_trustline: "Trustline USDC ausente",
+                  unauthorized_trustline: "Trustline USDC sin autorización",
+                  unavailable: "Stellar no disponible",
+                } as Record<string, string>
+              )[balance.status]}{" "}
+          · {new Date(balance.observedAt).toLocaleString("es-CR")}
+        </p>
+      )}
       <p role="status">{notice}</p>
     </section>
   );
 }
-export default function Wallet({
+export function AccountWalletProvider({
   session,
   getToken,
+  children,
 }: {
   session: Session | null;
   getToken: () => Promise<string>;
+  children: ReactNode;
 }) {
   return (
     <CavosProvider
@@ -69,7 +130,21 @@ export default function Wallet({
       }
       identityToken={getToken}
     >
-      {session && <LinkWallet key={session.user.id} getToken={getToken} />}
+      {children}
     </CavosProvider>
+  );
+}
+
+export default function Wallet({
+  session,
+  getToken,
+}: {
+  session: Session | null;
+  getToken: () => Promise<string>;
+}) {
+  return (
+    <AccountWalletProvider session={session} getToken={getToken}>
+      {session && <LinkWallet key={session.user.id} getToken={getToken} />}
+    </AccountWalletProvider>
   );
 }

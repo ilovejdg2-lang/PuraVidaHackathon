@@ -34,3 +34,5 @@ export async function testnetAccountState(
   }
   return "unknown";
 }
+
+export { donationBalance, inspectDepositEnvelope, matchDepositEvent, preflightTestnetDeposit, verifyTestnetDeposit, TESTNET_USDC_ISSUER } from "./donations.js";
