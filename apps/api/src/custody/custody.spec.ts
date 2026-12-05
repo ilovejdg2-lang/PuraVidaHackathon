@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PoolClient } from 'pg';
 import type { IdentityDatabase } from '../identity/database.js';
 import type { IdentityService } from '../identity/service.js';
+import type { CampaignsService } from '../campaigns/service.js';
 import { CustodyService } from './service.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
 
@@ -26,12 +27,68 @@ function setup(overrides: Record<string, unknown> = {}) {
   const database = { transaction: (fn: (client: PoolClient) => unknown) => fn(db as unknown as PoolClient) } as IdentityDatabase;
   const identity = { requireAccess: vi.fn() } as unknown as IdentityService;
   const tw = { state: vi.fn().mockResolvedValue(chain), financial: vi.fn().mockResolvedValue({ totalDeposited: '100', totalReleased: '0' }),
-    balance: vi.fn().mockResolvedValue('100.0000000'), buildRelease: vi.fn(), buildApproval: vi.fn() };
+    balance: vi.fn().mockResolvedValue('100.0000000'), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn() };
   Object.assign(tw, overrides);
-  return { service: new CustodyService(database, identity, tw as unknown as TrustlessWork), db, tw, identity };
+  const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
+  return { service: new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns), db, tw, identity, campaigns };
 }
 
 describe('Custody', () => {
+  it('Given a user without the designated wallet, when preparing a deployment, then no TW transaction is built', async () => {
+    const { service, db, tw } = setup();
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      return { rows: [] };
+    });
+    await expect(service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    })).rejects.toThrow('billetera designada');
+    expect(tw.buildDeploy).not.toHaveBeenCalled();
+  });
+
+  it('Given an existing deployment intent, when signing is cancelled, then return the same prepared transaction', async () => {
+    const { service, db, tw } = setup();
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      if (sql.includes('from resq.designations')) return { rows: [{ exists: true }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [{ signer_address: receiver,
+        unsigned_xdr: 'original', prepared_hash: 'hash', contract_id: contractId, tx_hash: null }] };
+      return { rows: [] };
+    });
+    await expect(service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    })).resolves.toMatchObject({ unsignedXdr: 'original', contractId });
+    expect(tw.buildDeploy).not.toHaveBeenCalled();
+  });
+
+  it('Given a signed transaction different from the prepared deployment, when submitting, then do not relay it', async () => {
+    const submit = vi.fn();
+    const { service, db } = setup({ submit });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ organization_id: org }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [{ signer_address: receiver,
+        unsigned_xdr: 'prepared', prepared_hash: 'a'.repeat(64), tx_hash: null }] };
+      if (sql.includes('from resq.wallets')) return { rows: [{ exists: true }] };
+      return { rows: [] };
+    });
+    await expect(service.submitDeploy('operator', campaignId, 'arbitrary XDR')).rejects.toThrow('firma no corresponde');
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('Given a deployment not confirmed by Stellar, when reconciling, then do not link a donation destination', async () => {
+    const { service, db, campaigns } = setup({ transactionConfirmed: vi.fn().mockResolvedValue(false) });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ organization_id: org, goal_amount: '100', escrow_contract_id: null }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [{
+        tx_hash: 'a'.repeat(64), contract_id: contractId, signer_address: receiver,
+      }] };
+      return { rows: [] };
+    });
+    await expect(service.reconcileDeploy('operator', campaignId)).rejects.toThrow('aún no está confirmada');
+    expect(campaigns.updateEscrow).not.toHaveBeenCalled();
+  });
   it('Given indexer and live chain, when reading balances, then distinguish their sources', async () => {
     const { service } = setup();
     const balances = await service.balances(campaignId);

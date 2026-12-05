@@ -13,12 +13,12 @@ import {
 } from "../../../../src/escrow/server";
 
 export async function POST(request: Request) {
-  const blocked = guard(request);
-  if (blocked) return blocked;
   let campaignRequest = false;
   try {
     const input = object(await parseJson(request));
     campaignRequest = "campaignId" in input;
+    const blocked = guard(request, campaignRequest ? "campaign-donation" : "demo");
+    if (blocked) return blocked;
     if (campaignRequest) {
       const result =
         input.intent === "preview"
