@@ -146,9 +146,11 @@ export default function OrgMaterialsView({
                   value={code}
                   onChange={(event) => setCode(event.target.value.toUpperCase())}
                   placeholder="PK-····-····"
-                  inputProps={{
-                    autoCapitalize: "characters",
-                    spellCheck: false,
+                  slotProps={{
+                    htmlInput: {
+                      autoCapitalize: "characters",
+                      spellCheck: false,
+                    },
                   }}
                 />
                 <Button type="submit" variant="outlined" disabled={busy || !code.trim()}>
