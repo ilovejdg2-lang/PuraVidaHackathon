@@ -57,3 +57,8 @@ target/
 Thumbs.db
 .idea/
 *.swp
+
+# Python bytecode from agent hooks
+**/__pycache__/
+*.py[cod]
+
