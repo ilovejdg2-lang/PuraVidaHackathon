@@ -17,7 +17,23 @@ import type {
   ActorProfile,
   BeneficiaryUnit,
   CampaignDetail,
+  LatamCountryCode,
 } from "@humanitarian-platform/shared";
+import {
+  CR_CANTONS,
+  LATAM_COUNTRIES,
+  findCrCanton,
+} from "@humanitarian-platform/shared";
+import Checkbox from "@mui/material/Checkbox";
+import ListItemText from "@mui/material/ListItemText";
+import OutlinedInput from "@mui/material/OutlinedInput";
+import dynamic from "next/dynamic";
+
+const LocationPicker = dynamic(
+  () =>
+    import("../map/LocationPicker").then((module) => module.LocationPicker),
+  { ssr: false },
+);
 
 type OrgDirectoryItem = { id: string; name: string; kind: string };
 
@@ -30,6 +46,12 @@ export type CampaignFormValues = {
   beneficiaryCount: string;
   beneficiaryUnit: "" | BeneficiaryUnit;
   location: string;
+  countryCode: "" | LatamCountryCode;
+  subdivisionCode: string;
+  helperCountries: LatamCountryCode[];
+  helperCantonCodes: string[];
+  latitude: number | null;
+  longitude: number | null;
   goalAmount: string;
 };
 
@@ -42,6 +64,12 @@ const empty: CampaignFormValues = {
   beneficiaryCount: "",
   beneficiaryUnit: "",
   location: "",
+  countryCode: "",
+  subdivisionCode: "",
+  helperCountries: [],
+  helperCantonCodes: [],
+  latitude: null,
+  longitude: null,
   goalAmount: "",
 };
 
@@ -56,6 +84,14 @@ function fromCampaign(campaign: CampaignDetail): CampaignFormValues {
       campaign.beneficiaryCount != null ? String(campaign.beneficiaryCount) : "",
     beneficiaryUnit: campaign.beneficiaryUnit ?? "",
     location: campaign.location,
+    countryCode: campaign.countryCode ?? "",
+    subdivisionCode: campaign.subdivisionCode ?? "",
+    helperCountries: [...campaign.helperCountries],
+    helperCantonCodes: campaign.helperSubdivisions
+      .filter((row) => row.countryCode === "CR")
+      .map((row) => row.code),
+    latitude: campaign.latitude,
+    longitude: campaign.longitude,
     goalAmount: campaign.goalAmount,
   };
 }
@@ -76,6 +112,17 @@ function validate(values: CampaignFormValues, requireOrg: boolean) {
     errors.beneficiaryDescription = "Describí la población beneficiaria.";
   }
   if (!values.location.trim()) errors.location = "Indicá la ubicación.";
+  if (!values.countryCode) errors.countryCode = "Indicá el país de la emergencia.";
+  if (values.countryCode === "CR" && values.subdivisionCode) {
+    if (!findCrCanton(values.subdivisionCode)) {
+      errors.subdivisionCode = "Elegí un cantón del catálogo.";
+    }
+  } else if (values.countryCode && values.countryCode !== "CR" && values.subdivisionCode) {
+    errors.subdivisionCode = "Solo Costa Rica admite cantón en el MVP.";
+  }
+  if (values.latitude == null || values.longitude == null) {
+    errors.latitude = "Confirmá el punto en el mapa.";
+  }
   if (!values.goalAmount.trim()) errors.goalAmount = "Indicá la meta.";
   else if (!/^\d+(\.\d{1,7})?$/.test(values.goalAmount.trim())) {
     errors.goalAmount = "Usá un monto positivo con hasta 7 decimales.";
@@ -90,6 +137,13 @@ function validate(values: CampaignFormValues, requireOrg: boolean) {
   }
   if (hasCount && !/^[1-9]\d*$/.test(values.beneficiaryCount.trim())) {
     errors.beneficiaryCount = "La cantidad debe ser un entero positivo.";
+  }
+  if (
+    values.helperCantonCodes.length > 0 &&
+    !values.helperCountries.includes("CR")
+  ) {
+    errors.helperCantonCodes =
+      "Para restringir cantones, incluí Costa Rica en países que pueden ayudar.";
   }
   return errors;
 }
@@ -170,12 +224,33 @@ export function CampaignForm({
     setBusy(true);
     setFormError("");
     try {
+      const canton =
+        values.countryCode === "CR" && values.subdivisionCode
+          ? findCrCanton(values.subdivisionCode)
+          : null;
+      const helperSubdivisions = values.helperCountries.includes("CR")
+        ? values.helperCantonCodes
+            .map((code) => findCrCanton(code))
+            .filter((row): row is NonNullable<typeof row> => row != null)
+            .map((row) => ({
+              countryCode: "CR" as const,
+              code: row.code,
+              label: row.label,
+            }))
+        : [];
       const body: Record<string, unknown> = {
         name: values.name.trim(),
         emergencyDescription: values.emergencyDescription.trim(),
         fundPurpose: values.fundPurpose.trim(),
         beneficiaryDescription: values.beneficiaryDescription.trim(),
         location: values.location.trim(),
+        countryCode: values.countryCode,
+        subdivisionCode: canton?.code ?? null,
+        subdivisionLabel: canton?.label ?? null,
+        helperCountries: values.helperCountries,
+        helperSubdivisions,
+        latitude: values.latitude,
+        longitude: values.longitude,
         goalAmount: values.goalAmount.trim(),
         beneficiaryCount: values.beneficiaryCount.trim()
           ? Number(values.beneficiaryCount.trim())
@@ -258,6 +333,169 @@ export function CampaignForm({
               helperText={errors.location || "Ejemplo: Nicoya, Guanacaste"}
               fullWidth
               required
+            />
+            <FormControl fullWidth required error={Boolean(errors.countryCode)}>
+              <InputLabel id="campaign-country">País de la emergencia</InputLabel>
+              <Select
+                labelId="campaign-country"
+                label="País de la emergencia"
+                value={values.countryCode}
+                onChange={(event) => {
+                  const next = event.target.value as CampaignFormValues["countryCode"];
+                  setDirty(true);
+                  setValues((current) => ({
+                    ...current,
+                    countryCode: next,
+                    subdivisionCode: next === "CR" ? current.subdivisionCode : "",
+                  }));
+                }}
+              >
+                <MenuItem value="">
+                  <em>Elegí un país</em>
+                </MenuItem>
+                {LATAM_COUNTRIES.map((country) => (
+                  <MenuItem key={country.code} value={country.code}>
+                    {country.name}
+                  </MenuItem>
+                ))}
+              </Select>
+              {errors.countryCode && (
+                <Typography variant="caption" color="error">
+                  {errors.countryCode}
+                </Typography>
+              )}
+            </FormControl>
+            {values.countryCode === "CR" && (
+              <FormControl
+                fullWidth
+                error={Boolean(errors.subdivisionCode)}
+              >
+                <InputLabel id="campaign-canton">Cantón (opcional)</InputLabel>
+                <Select
+                  labelId="campaign-canton"
+                  label="Cantón (opcional)"
+                  value={values.subdivisionCode}
+                  onChange={(event) =>
+                    setField("subdivisionCode", event.target.value)
+                  }
+                >
+                  <MenuItem value="">Sin cantón</MenuItem>
+                  {CR_CANTONS.map((canton) => (
+                    <MenuItem key={canton.code} value={canton.code}>
+                      {canton.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+                {errors.subdivisionCode && (
+                  <Typography variant="caption" color="error">
+                    {errors.subdivisionCode}
+                  </Typography>
+                )}
+              </FormControl>
+            )}
+            <FormControl fullWidth>
+              <InputLabel id="helper-countries">
+                Países que pueden ayudar
+              </InputLabel>
+              <Select
+                labelId="helper-countries"
+                multiple
+                value={values.helperCountries}
+                onChange={(event) => {
+                  const next = event.target.value as LatamCountryCode[];
+                  setDirty(true);
+                  setValues((current) => ({
+                    ...current,
+                    helperCountries: next,
+                    helperCantonCodes: next.includes("CR")
+                      ? current.helperCantonCodes
+                      : [],
+                  }));
+                }}
+                input={<OutlinedInput label="Países que pueden ayudar" />}
+                renderValue={(selected) =>
+                  selected.length === 0
+                    ? "Cualquier país LatAm (vacío)"
+                    : selected
+                        .map(
+                          (code) =>
+                            LATAM_COUNTRIES.find((c) => c.code === code)?.name ??
+                            code,
+                        )
+                        .join(", ")
+                }
+              >
+                {LATAM_COUNTRIES.map((country) => (
+                  <MenuItem key={country.code} value={country.code}>
+                    <Checkbox
+                      checked={values.helperCountries.includes(country.code)}
+                    />
+                    <ListItemText primary={country.name} />
+                  </MenuItem>
+                ))}
+              </Select>
+              <Typography variant="caption" color="text.secondary">
+                Vacío = cualquier país del catálogo puede ayudar.
+              </Typography>
+            </FormControl>
+            {values.helperCountries.includes("CR") && (
+              <FormControl
+                fullWidth
+                error={Boolean(errors.helperCantonCodes)}
+              >
+                <InputLabel id="helper-cantons">
+                  Cantones CR que pueden ayudar (opcional)
+                </InputLabel>
+                <Select
+                  labelId="helper-cantons"
+                  multiple
+                  value={values.helperCantonCodes}
+                  onChange={(event) =>
+                    setField(
+                      "helperCantonCodes",
+                      event.target.value as string[],
+                    )
+                  }
+                  input={
+                    <OutlinedInput label="Cantones CR que pueden ayudar (opcional)" />
+                  }
+                  renderValue={(selected) =>
+                    selected
+                      .map(
+                        (code) =>
+                          CR_CANTONS.find((c) => c.code === code)?.label ?? code,
+                      )
+                      .join(", ")
+                  }
+                >
+                  {CR_CANTONS.map((canton) => (
+                    <MenuItem key={canton.code} value={canton.code}>
+                      <Checkbox
+                        checked={values.helperCantonCodes.includes(canton.code)}
+                      />
+                      <ListItemText primary={canton.label} />
+                    </MenuItem>
+                  ))}
+                </Select>
+                {errors.helperCantonCodes && (
+                  <Typography variant="caption" color="error">
+                    {errors.helperCantonCodes}
+                  </Typography>
+                )}
+              </FormControl>
+            )}
+            <LocationPicker
+              latitude={values.latitude}
+              longitude={values.longitude}
+              error={errors.latitude}
+              onChange={({ latitude, longitude }) => {
+                setDirty(true);
+                setValues((current) => ({
+                  ...current,
+                  latitude,
+                  longitude,
+                }));
+              }}
             />
           </Stack>
         </Box>

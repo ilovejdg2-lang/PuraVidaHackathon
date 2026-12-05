@@ -18,7 +18,9 @@
     "@humanitarian-platform/shared": "workspace:*",
     "@humanitarian-platform/stellar": "workspace:*",
     "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
     "@supabase/supabase-js": "2.120.0",
+    "leaflet": "^1.9.4",
     "next": "16.5.0",
     "pg": "8.16.3",
     "react": "19.3.1",
@@ -26,6 +28,7 @@
   },
   "devDependencies": {
     "@humanitarian-platform/config": "workspace:*",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^24.0.0",
     "@types/pg": "8.15.5",
     "@types/react": "^19",

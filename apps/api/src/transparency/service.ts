@@ -28,6 +28,7 @@ import type { PoolClient } from 'pg';
 import { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
 import { capabilities } from '../identity/policy.js';
+import { MaterialsService } from '../materials/service.js';
 import type {
   CreateDisbursementBody,
   CreateEvidenceBody,
@@ -50,6 +51,7 @@ export class TransparencyService {
   constructor(
     @Inject(IdentityDatabase) private readonly database: IdentityDatabase,
     @Inject(IdentityService) private readonly identity: IdentityService,
+    @Inject(MaterialsService) private readonly materials: MaterialsService,
   ) {}
 
   private async requireManager(
@@ -154,6 +156,23 @@ export class TransparencyService {
         contractExplorer = null;
         custodyViewer = null;
       }
+      const needs = await this.materials.listNeedsForCampaign(
+        db,
+        campaignId,
+      );
+      const materials = needs
+        .filter((n) => n.kind === 'material' && n.coverage)
+        .map((n) => ({
+          needId: n.id,
+          title: n.title,
+          itemLabel: n.itemLabel ?? n.title,
+          unit: n.unit ?? 'units',
+          requested: n.coverage!.requested,
+          committed: n.coverage!.committed,
+          received: n.coverage!.received,
+          remaining: n.coverage!.remainingForNew,
+          distributed: n.coverage!.distributed,
+        }));
       return {
         campaign: {
           id: campaign.id,
@@ -175,6 +194,11 @@ export class TransparencyService {
           updatedAt: new Date(campaign.updated_at).toISOString(),
         },
         metrics,
+        materials: {
+          items: materials,
+          note:
+            'Los aportes materiales se confirman por la organización en el punto de entrega. No se verifican en Stellar.',
+        },
         destination: {
           declaredPurpose: campaign.fund_purpose,
           note:
