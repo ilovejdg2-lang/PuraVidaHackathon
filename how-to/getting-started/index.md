@@ -45,6 +45,7 @@ make docs-bootstrap
 - [Red local (Quickstart)](../stellar/local-network) — URLs, passphrase y por qué el nombre lleva «February 2017».
 - [Testing de contratos Soroban](../stellar/contract-testing) — hub (unit, auth, events, integración) + [índice oficial Stellar](https://developers.stellar.org/docs/build/guides/testing/index).
 - [Unit tests Soroban](../stellar/unit-tests) — profundidad del patrón `Env::default()` y `make contracts-test`.
+- [Escrow Trustless Work (Testnet)](../stellar/trustless-work-escrow) — piloto de creación y depósitos con Cavos y USDC de prueba.
 
 ## Playbooks
 
