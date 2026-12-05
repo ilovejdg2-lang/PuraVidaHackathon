@@ -100,13 +100,6 @@ export const escrowBody = z.strictObject({
     .optional(),
 });
 
-export const contributionBody = z.strictObject({
-  amount: money,
-  status: z.enum(['pending', 'confirmed', 'failed', 'refunded']),
-  txHash: z.string().trim().min(1).max(128).nullable().optional(),
-  operationIndex: z.number().int().min(0).default(0),
-  demo: z.boolean().default(false),
-});
 
 export const listQuery = z.object({
   q: z.string().trim().max(200).optional(),

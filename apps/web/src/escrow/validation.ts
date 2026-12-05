@@ -30,7 +30,8 @@ export function amount(value: unknown): number {
   const [whole, fraction = ""] = value.split(".");
   const stroops = BigInt(whole) * BigInt(10_000_000) + BigInt(fraction.padEnd(7, "0"));
   const parsed = Number(value);
-  if (stroops <= BigInt(0) || stroops > BigInt(Number.MAX_SAFE_INTEGER) || !Number.isFinite(parsed)) {
+  if (stroops <= BigInt(0) || stroops > BigInt(Number.MAX_SAFE_INTEGER) || !Number.isFinite(parsed) ||
+      BigInt(parsed.toFixed(7).replace(".", "")) !== stroops) {
     throw new Error("El monto está fuera del rango seguro para USDC.");
   }
   return parsed;
