@@ -12,7 +12,8 @@
 #   https://dev.to/riojos/setup-your-own-standalonelocal-stellar-blockchain-to-test-different-smart-contracts-dapps-3dhh
 set -euo pipefail
 
-LOG_DIR="${HOME}/.local/share/humanitarian-platform/logs"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+LOG_DIR="$ROOT/.cache/logs"
 mkdir -p "$LOG_DIR"
 
 PODMAN="${PODMAN:-podman}"

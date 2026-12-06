@@ -84,7 +84,7 @@ pnpm contracts:check
 pnpm contracts:build   # requires Stellar CLI; not plain cargo build --target wasm
 ```
 
-Never silence stderr to `/dev/null`. Prefer logs under `~/.local/share/humanitarian-platform/logs/` for agent probes.
+Never silence stderr to `/dev/null`. Prefer logs under `~/.cache/logs/` for agent probes.
 
 ## Code conventions — TypeScript (apps + packages)
 
