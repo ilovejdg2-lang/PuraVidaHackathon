@@ -69,5 +69,6 @@ export const authConfig: NextAuthConfig = {
       return session;
     },
   },
+  pages: { signIn: "/cuenta" },
   providers: buildAuthProviders(),
 };

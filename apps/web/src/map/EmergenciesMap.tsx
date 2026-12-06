@@ -54,24 +54,23 @@ export function EmergenciesMap({
         maxZoom: 18,
       }).addTo(map);
 
-      const icon = L.icon({
-        iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-        iconRetinaUrl:
-          "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-        shadowUrl:
-          "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-      });
+      const pinIcon = (selected: boolean) =>
+        L.icon({
+          iconUrl: "/brand/map-pin.svg",
+          iconSize: selected ? [28, 36] : [23, 30],
+          iconAnchor: selected ? [14, 36] : [11.5, 30],
+          popupAnchor: [0, -28],
+        });
 
       const markerBounds: [number, number][] = [];
       for (const item of withCoords) {
         const marker = L.marker([item.latitude!, item.longitude!], {
-          icon,
+          icon: pinIcon(selectedId === item.id),
           title: item.name,
+          keyboard: true,
         }).addTo(map);
         marker.bindPopup(
-          `<strong>${item.name}</strong><br/>${item.location}<br/>${item.raisedConfirmed} / ${item.goalAmount} USDC`,
+          `<strong>${escapeHtml(item.name)}</strong><br/>${escapeHtml(item.location)}<br/>${escapeHtml(item.raisedConfirmed)} / ${escapeHtml(item.goalAmount)} USDC`,
         );
         marker.on("click", () => onSelect(item.id));
         if (selectedId === item.id) marker.openPopup();
@@ -101,14 +100,48 @@ export function EmergenciesMap({
     <Box
       id={`emergencies-${mapId}`}
       sx={{
-        height: { xs: 320, md: 480 },
+        height: { xs: 360, lg: 551 },
         width: "100%",
         border: "1px solid",
         borderColor: "divider",
-        borderRadius: 1,
+        borderRadius: 0,
+        bgcolor: "#CED9D5",
+        "& .leaflet-bar": {
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 0,
+          boxShadow: "none",
+        },
+        "& .leaflet-bar a": {
+          width: 32,
+          height: 32,
+          lineHeight: "32px",
+          borderRadius: 0,
+          color: "text.primary",
+          transition: "background-color 240ms ease, color 240ms ease",
+          "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          "&:hover": { bgcolor: "primary.main", color: "primary.contrastText" },
+        },
+        "& .leaflet-popup-content-wrapper, & .leaflet-popup-tip": {
+          borderRadius: 0,
+          boxShadow: "none",
+        },
+        "& .leaflet-popup-content-wrapper": {
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
+        },
       }}
       role="region"
       aria-label="Mapa de emergencias"
     />
   );
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }

@@ -5,13 +5,8 @@ import {
   Alert,
   Box,
   Button,
-  Container,
-  FormControl,
-  InputLabel,
   MenuItem,
-  Paper,
   Select,
-  Stack,
   TextField,
   Typography,
 } from "@mui/material";
@@ -19,7 +14,6 @@ import Link from "next/link";
 import { LATAM_COUNTRIES } from "@humanitarian-platform/shared";
 import { SiteHeader } from "../../src/components/SiteHeader";
 import { useSessionProfile } from "../../src/auth/useSessionProfile";
-import { CampaignCard } from "../../src/campaigns/CampaignCard";
 import {
   CampaignApiError,
   listCampaigns,
@@ -33,15 +27,45 @@ type LoadState =
   | { status: "ok"; key: string; data: CampaignListResponse }
   | { status: "error"; key: string; message: string };
 
+const motionSx = {
+  transition: "background-color 240ms ease, color 240ms ease, border-color 240ms ease",
+  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+} as const;
+
+const fieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: 0,
+    height: 40,
+    bgcolor: "background.paper",
+    fontSize: 14,
+    "& fieldset": { borderColor: "divider", borderRadius: 0 },
+    "&:hover fieldset": { borderColor: "text.primary" },
+    "&.Mui-focused fieldset": { borderColor: "primary.main", borderWidth: 1 },
+  },
+} as const;
+
+const selectSx = {
+  borderRadius: 0,
+  height: 40,
+  bgcolor: "background.paper",
+  fontSize: 14,
+  "& .MuiOutlinedInput-notchedOutline": { borderColor: "divider", borderRadius: 0 },
+  "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "text.primary" },
+  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+    borderColor: "primary.main",
+    borderWidth: 1,
+  },
+} as const;
+
 export default function MapPage() {
   const { profile } = useSessionProfile();
   const [q, setQ] = useState("");
   const [submittedQ, setSubmittedQ] = useState("");
   const [status, setStatus] = useState("");
   const [country, setCountry] = useState("");
-  /** empty = ver todas; "profile" = filter by profile country; ISO = explicit */
   const [donorFilter, setDonorFilter] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
   const donorCountryParam =
     donorFilter === "profile"
       ? profile?.countryCode ?? undefined
@@ -53,8 +77,9 @@ export default function MapPage() {
         status,
         country,
         donorCountry: donorCountryParam ?? "",
+        reloadToken,
       }),
-    [submittedQ, status, country, donorCountryParam],
+    [submittedQ, status, country, donorCountryParam, reloadToken],
   );
   const [state, setState] = useState<LoadState>({
     status: "loading",
@@ -110,173 +135,238 @@ export default function MapPage() {
     (item) => item.latitude != null && item.longitude != null,
   );
   const withoutCoords = items.length - mapped.length;
-  const selected = items.find((item) => item.id === selectedId) ?? null;
 
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.paper", color: "text.primary" }}>
       <SiteHeader />
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <Stack spacing={3}>
-          <Box>
-            <Typography variant="h4" component="h1" gutterBottom>
-              Mapa de emergencias
-            </Typography>
-            <Typography color="text.secondary">
-              Explorá campañas públicas con ubicación confirmada y abrí el
-              detalle para donar cuando la campaña esté lista.
-            </Typography>
-          </Box>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", lg: "minmax(280px, 400px) minmax(0, 1fr)" },
+          gridTemplateAreas: {
+            xs: `"intro" "map" "list"`,
+            lg: `"intro map" "list map"`,
+          },
+          columnGap: { lg: 5 },
+          rowGap: { xs: 3, lg: 2 },
+          px: { xs: 2, lg: "58px" },
+          py: { xs: 4, lg: 6 },
+          alignItems: "start",
+        }}
+      >
+        <Box sx={{ gridArea: "intro" }}>
+          <Typography sx={{ color: "secondary.main", fontSize: 13, fontWeight: 600 }}>
+            MAPA DE EMERGENCIAS
+          </Typography>
+          <Typography
+            component="h1"
+            variant="h1"
+            sx={{ mt: 1, fontSize: { xs: 40, lg: 55 }, lineHeight: 0.95, maxWidth: 620 }}
+          >
+            ENCONTRÁ DÓNDE
+          </Typography>
+          <Typography sx={{ mt: 2, color: "text.secondary", fontSize: 17 }}>
+            Tu ayuda importa.
+          </Typography>
 
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2}
+          <Box
             component="form"
             onSubmit={(event) => {
               event.preventDefault();
               setSubmittedQ(q.trim());
             }}
+            sx={{ mt: 3 }}
           >
+            <Typography
+              component="label"
+              htmlFor="map-search"
+              sx={{ display: "block", mb: 0.75, fontSize: 13, fontWeight: 600 }}
+            >
+              Buscar ubicación
+            </Typography>
             <TextField
-              label="Buscar"
+              id="map-search"
               value={q}
               onChange={(event) => setQ(event.target.value)}
+              placeholder="Cantón o nombre"
               fullWidth
+              sx={fieldSx}
             />
-            <FormControl fullWidth>
-              <InputLabel id="map-status">Estado</InputLabel>
-              <Select
-                labelId="map-status"
-                label="Estado"
-                value={status}
-                onChange={(event) => setStatus(event.target.value)}
-              >
-                <MenuItem value="">Todos públicos</MenuItem>
-                <MenuItem value="active">Activas</MenuItem>
-                <MenuItem value="paused">Pausadas</MenuItem>
-                <MenuItem value="closed">Cerradas</MenuItem>
-              </Select>
-            </FormControl>
-            <FormControl fullWidth>
-              <InputLabel id="map-country">País emergencia</InputLabel>
-              <Select
-                labelId="map-country"
-                label="País emergencia"
-                value={country}
-                onChange={(event) => setCountry(event.target.value)}
-              >
-                <MenuItem value="">Todos</MenuItem>
-                {LATAM_COUNTRIES.map((row) => (
-                  <MenuItem key={row.code} value={row.code}>
-                    {row.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl fullWidth>
-              <InputLabel id="map-donor">Quién puede ayudar</InputLabel>
-              <Select
-                labelId="map-donor"
-                label="Quién puede ayudar"
-                value={donorFilter}
-                onChange={(event) => setDonorFilter(event.target.value)}
-              >
-                <MenuItem value="">Ver todas</MenuItem>
-                <MenuItem value="profile" disabled={!profile?.countryCode}>
-                  Mi país
-                  {profile?.countryCode ? ` (${profile.countryCode})` : ""}
-                </MenuItem>
-                {LATAM_COUNTRIES.map((row) => (
-                  <MenuItem key={row.code} value={row.code}>
-                    {row.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Button type="submit" variant="contained" sx={{ minHeight: 44 }}>
-              Filtrar
-            </Button>
-          </Stack>
-
-          {loading && <Typography role="status">Cargando mapa…</Typography>}
-          {error && (
-            <Alert
-              severity="error"
-              action={
-                <Button
-                  color="inherit"
-                  onClick={() => setSubmittedQ((value) => value)}
+            <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, mt: 2 }}>
+              <Box>
+                <Typography
+                  component="label"
+                  id="map-status-label"
+                  sx={{ display: "block", mb: 0.75, fontSize: 13, fontWeight: 600 }}
                 >
-                  Reintentar
-                </Button>
-              }
+                  Estado
+                </Typography>
+                <Select
+                  labelId="map-status-label"
+                  value={status}
+                  onChange={(event) => setStatus(event.target.value)}
+                  fullWidth
+                  displayEmpty
+                  sx={selectSx}
+                >
+                  <MenuItem value="">Todos públicos</MenuItem>
+                  <MenuItem value="active">Activas</MenuItem>
+                  <MenuItem value="paused">Pausadas</MenuItem>
+                  <MenuItem value="closed">Cerradas</MenuItem>
+                </Select>
+              </Box>
+              <Box>
+                <Typography
+                  component="label"
+                  id="map-country-label"
+                  sx={{ display: "block", mb: 0.75, fontSize: 13, fontWeight: 600 }}
+                >
+                  País de emergencia
+                </Typography>
+                <Select
+                  labelId="map-country-label"
+                  value={country}
+                  onChange={(event) => setCountry(event.target.value)}
+                  fullWidth
+                  displayEmpty
+                  sx={selectSx}
+                >
+                  <MenuItem value="">Todos</MenuItem>
+                  {LATAM_COUNTRIES.map((row) => (
+                    <MenuItem key={row.code} value={row.code}>
+                      {row.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Box>
+            </Box>
+            <Typography
+              component="label"
+              id="map-donor-label"
+              sx={{ display: "block", mt: 2, mb: 0.75, fontSize: 13, fontWeight: 600 }}
             >
-              {error}
-            </Alert>
-          )}
+              Quién puede ayudar
+            </Typography>
+            <Select
+              labelId="map-donor-label"
+              value={donorFilter}
+              onChange={(event) => setDonorFilter(event.target.value)}
+              fullWidth
+              displayEmpty
+              sx={selectSx}
+            >
+              <MenuItem value="">Ver todas</MenuItem>
+              <MenuItem value="profile" disabled={!profile?.countryCode}>
+                Mi país
+                {profile?.countryCode ? ` (${profile.countryCode})` : ""}
+              </MenuItem>
+              {LATAM_COUNTRIES.map((row) => (
+                <MenuItem key={row.code} value={row.code}>
+                  {row.name}
+                </MenuItem>
+              ))}
+            </Select>
+            <Button type="submit" variant="contained" color="primary" sx={{ mt: 2, minHeight: 44 }}>
+              Buscar
+            </Button>
+          </Box>
 
-          {!loading && !error && items.length === 0 && (
-            <Alert severity="info">
-              No hay emergencias públicas para este filtro.
-            </Alert>
-          )}
-
-          {!loading && !error && (
-            <>
-              <EmergenciesMap
-                items={mapped}
-                selectedId={selectedId}
-                focusCountry={country || null}
-                onSelect={setSelectedId}
-              />
-              {withoutCoords > 0 && (
-                <Alert severity="info">
-                  {withoutCoords} campaña(s) pública(s) sin coordenadas
-                  confirmadas: siguen en el listado, pero no aparecen como
-                  marcador.
-                </Alert>
-              )}
-              {selected && (
-                <Paper variant="outlined" sx={{ p: 2 }}>
-                  <Typography variant="h6">{selected.name}</Typography>
-                  <Typography color="text.secondary">
-                    {selected.location} · {selected.raisedConfirmed} /{" "}
-                    {selected.goalAmount} USDC
-                  </Typography>
-                  <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-                    <Button
-                      component={Link}
-                      href={`/campanas/${selected.id}`}
-                      variant="contained"
+          </Box>
+        <Box sx={{ gridArea: "list" }} aria-live="polite">
+            {loading && <Typography role="status">Cargando mapa…</Typography>}
+            {error && (
+              <Alert
+                severity="error"
+                action={
+                  <Button color="inherit" onClick={() => setReloadToken((value) => value + 1)}>
+                    Reintentar
+                  </Button>
+                }
+              >
+                {error}
+              </Alert>
+            )}
+            {!loading && !error && items.length === 0 && (
+              <Typography>No hay emergencias públicas para este filtro.</Typography>
+            )}
+            {!loading && !error && items.length > 0 && (
+              <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none" }}>
+                {items.map((item) => {
+                  const place = (item.subdivisionLabel || item.location || "Sin zona").toUpperCase();
+                  const selected = item.id === selectedId;
+                  return (
+                    <Box
+                      component="li"
+                      key={item.id}
+                      onClick={() => setSelectedId(item.id)}
+                      sx={{
+                        cursor: "pointer",
+                        borderTop: "1px solid",
+                        borderColor: "divider",
+                        py: 1.25,
+                        bgcolor: selected ? "background.default" : "transparent",
+                        ...motionSx,
+                      }}
                     >
-                      Ver detalle
-                    </Button>
-                    {selected.acceptsDonations && (
-                      <Button
+                      <Typography sx={{ fontSize: 10, fontWeight: 600, color: "secondary.main", letterSpacing: "0.04em" }}>
+                        {place}
+                      </Typography>
+                      <Box
                         component={Link}
-                        href={`/campanas/${selected.id}/donar`}
-                        variant="outlined"
+                        href={`/campanas/${item.id}`}
+                        onFocus={() => setSelectedId(item.id)}
+                        onClick={() => setSelectedId(item.id)}
+                        sx={{
+                          display: "inline-block",
+                          mt: 0.25,
+                          color: "text.primary",
+                          fontSize: 14,
+                          fontWeight: 600,
+                          textDecoration: "none",
+                          ...motionSx,
+                          "&:hover": { color: "secondary.main" },
+                          "&:focus-visible": {
+                            outline: "2px solid",
+                            outlineColor: "primary.main",
+                            outlineOffset: 3,
+                          },
+                        }}
                       >
-                        Donar
-                      </Button>
-                    )}
-                  </Stack>
-                </Paper>
-              )}
-              <Stack spacing={2}>
-                {items.map((item) => (
-                  <Box
-                    key={item.id}
-                    onClick={() => setSelectedId(item.id)}
-                    sx={{ cursor: "pointer" }}
-                  >
-                    <CampaignCard campaign={item} />
-                  </Box>
-                ))}
-              </Stack>
-            </>
+                        {item.name}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </Box>
+            )}
+            {!loading && !error && withoutCoords > 0 && (
+              <Typography sx={{ mt: 2, color: "text.secondary", fontSize: 13 }}>
+                {withoutCoords} campaña(s) sin coordenadas confirmadas siguen en el listado y no aparecen como marcador.
+              </Typography>
+            )}
+          </Box>
+
+        <Box sx={{ gridArea: "map" }}>
+          {!loading && !error ? (
+            <EmergenciesMap
+              items={mapped}
+              selectedId={selectedId}
+              focusCountry={country || null}
+              onSelect={setSelectedId}
+            />
+          ) : (
+            <Box
+              sx={{
+                minHeight: { xs: 280, lg: 551 },
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: "#CED9D5",
+              }}
+              role="status"
+            />
           )}
-        </Stack>
-      </Container>
+        </Box>
+      </Box>
     </Box>
   );
 }
