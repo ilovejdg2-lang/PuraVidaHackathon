@@ -41,6 +41,45 @@ What the hooks do:
   it is already merged into `origin/dev` (see `.githooks/guard-merged-branch.sh`).
 - `post-merge` / `post-checkout` remind you to delete merged feature branches.
 
+## Branching model (GitFlow-lite + trunk-based)
+
+The repo uses a **trunk-based model with GitFlow nuances**: two long-lived branches,
+`main` (release/stable) and `dev` (integration trunk). All work reaches `dev`
+**exclusively via PRs**.
+
+### Default flow (mandatory)
+
+1. Create a branch from **`dev`** (feature/hotfix).
+2. **Immediately** open a **blank draft PR** with base `dev`.
+3. Commit changes to that branch — the draft PR updates and **CI checks run from
+   the start** on every push.
+4. When ready: mark ready-to-review, review, and merge into `dev`.
+
+| Branch | Role | Merge type |
+| --- | --- | --- |
+| `main` | Release/stable — only receives integration PRs from `dev` | merge commit |
+| `dev` | Integration trunk — all feature PRs target this branch | rebase |
+
+Rules:
+
+- Feature branches branch from `dev` and **open a draft PR immediately** against `dev` (rebase merge).
+- Never commit directly to `dev` or `main`; always via PR.
+- `dev` integrates work; `main` is updated from `dev` via a **merge commit** (never squash).
+- Worktrees live under `.agents/worktrees/*` (one per feature branch); `.agents/worktrees/` is gitignored in `main`.
+- `/sweep-unstaged` treats `main`/`dev` as base branches (PR-coverage exempt).
+- **Always branch from fresh `dev`**: run `git fetch origin dev` first and branch from `origin/dev`, so work never starts from a stale base.
+- **Never work on a merged or stale branch**: if the current branch was already merged into `dev`, create a new feature branch from `dev` before doing more work.
+- **Delete branches after merge**: once a feature branch is merged, delete it both locally and remotely — except `main`/`dev`.
+
+Git hooks (`.githooks/`) enforce the two hard rules above. Activate them once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+- `pre-commit` / `pre-push` abort if the current branch is `main`/`dev`, or if it is already merged into `origin/dev`.
+- `post-merge` / `post-checkout` remind you to delete merged branches.
+
 ## Agent profiles and skills
 
 | Need | Location |
