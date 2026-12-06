@@ -26,6 +26,7 @@ import {
   type CampaignListResponse,
 } from "../../src/campaigns/api";
 import { EmergenciesMap } from "../../src/map/EmergenciesMap";
+import { analytics } from "../../src/lib/analytics";
 
 type LoadState =
   | { status: "loading"; key: string }
@@ -59,6 +60,10 @@ export default function MapPage() {
     status: "loading",
     key: queryKey,
   });
+
+  useEffect(() => {
+    analytics.mapaView();
+  }, []);
 
   useEffect(() => {
     const abort = new AbortController();
