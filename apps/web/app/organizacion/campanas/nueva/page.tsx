@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, Box, Container, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Typography } from "@mui/material";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense } from "react";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
@@ -33,28 +34,32 @@ function NewCampaignContent() {
 
 export default function NewCampaignPage() {
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+    <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", overflowX: "hidden" }}>
       <SiteHeader />
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Stack spacing={3}>
-          <Box>
-            <Typography variant="h4" component="h1" gutterBottom>
-              Nueva emergencia / campaña
-            </Typography>
-            <Typography color="text.secondary">
-              Guardá la emergencia con ubicación confirmada. Después debés
-              publicarla y preparar el escrow antes de recibir donaciones.
-            </Typography>
-          </Box>
-          <Alert severity="info">
-            Una campaña guardada no está lista para donar hasta tener estado
-            activo y escrow preparado.
-          </Alert>
-          <Suspense fallback={<Typography>Cargando…</Typography>}>
+      <Box sx={{ px: { xs: 2, lg: "58px" }, py: { xs: 3, lg: 5 }, maxWidth: 1280, mx: "auto" }}>
+        <Typography sx={{ color: "secondary.main", fontWeight: 600, fontSize: 13, letterSpacing: 0.6 }}>
+          ORGANIZACIÓN
+        </Typography>
+        <Typography variant="h1" sx={{ mt: 1, fontSize: { xs: 40, sm: 52, md: 56 } }}>
+          CREAR CAMPAÑA
+        </Typography>
+        <Typography sx={{ mt: 1, color: "text.secondary" }}>
+          Registrá una emergencia. Guardá la ubicación confirmada. Después debés
+          publicarla y preparar el escrow antes de recibir donaciones.
+        </Typography>
+        <Alert severity="info" sx={{ mt: 2 }}>
+          Una campaña guardada no está lista para donar hasta tener estado
+          activo y escrow preparado.
+        </Alert>
+        <Box sx={{ mt: 3 }}>
+          <Suspense fallback={<Typography role="status">Cargando…</Typography>}>
             <NewCampaignContent />
           </Suspense>
-        </Stack>
-      </Container>
+        </Box>
+        <Button component={Link} href="/organizacion/campanas" variant="outlined" sx={{ mt: 2, minHeight: 49 }}>
+          Cancelar →
+        </Button>
+      </Box>
     </Box>
   );
 }

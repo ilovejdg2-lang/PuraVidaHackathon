@@ -5,11 +5,11 @@ import {
   Alert,
   Box,
   Button,
-  Container,
   Stack,
   Typography,
 } from "@mui/material";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { MaterialContributionDetail } from "@humanitarian-platform/shared";
 import { SiteHeader } from "../../../../../../../src/components/SiteHeader";
 import { useSessionProfile } from "../../../../../../../src/auth/useSessionProfile";
@@ -23,6 +23,7 @@ export default function LabelsPrintView({
   contributionId: string;
 }) {
   const { ready, session, token } = useSessionProfile();
+  const pathname = usePathname();
   const [item, setItem] = useState<MaterialContributionDetail | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
@@ -61,52 +62,48 @@ export default function LabelsPrintView({
     encodeURIComponent(contributionId);
 
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+    <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", overflowX: "hidden", "@media print": { bgcolor: "#fff" } }}>
       <Box sx={{ displayPrint: "none" }}>
         <SiteHeader />
       </Box>
-      <Container maxWidth="sm" sx={{ py: 4 }}>
+      <Box sx={{ px: { xs: 2, lg: "58px" }, py: { xs: 3, lg: 5 }, maxWidth: 960, mx: "auto" }}>
         <Stack spacing={2} sx={{ displayPrint: "none", mb: 3 }}>
-          <Typography variant="h4" component="h1">
-            Etiquetas para tus paquetes
+          <Typography sx={{ color: "secondary.main", fontWeight: 600, fontSize: 13, letterSpacing: 0.6 }}>
+            MI CUENTA
           </Typography>
+          <Typography variant="h1" sx={{ fontSize: { xs: 36, sm: 48, md: 56 } }}>
+            ETIQUETAS
+          </Typography>
+          {item && (
+            <Typography color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
+              {item.publicCode} · {item.campaignName}
+            </Typography>
+          )}
           <Alert severity="info">
-            En cada caja o bolsa tenés que identificar el paquete. Podés usar{" "}
-            <strong>cualquiera de las dos opciones</strong> (no hace falta
-            ambas):
-            <Box component="ol" sx={{ mt: 1, mb: 0, pl: 2.5 }}>
-              <li>
-                <strong>Opción A — QR:</strong> imprimí esta hoja y pegá el QR
-                en un lugar visible del paquete.
-              </li>
-              <li>
-                <strong>Opción B — número:</strong> si no podés imprimir,
-                escribí el código grande (ej.{" "}
-                <Box component="span" sx={{ fontFamily: "monospace" }}>
-                  PK-····-····
-                </Box>
-                ) con marcador en el paquete.
-              </li>
-            </Box>
-            En el punto de acopio van a leer el QR o el número para registrar
-            la recepción. El QR no es GPS ni prueba por sí solo que llegó.
+            Identificá cada paquete con el QR o con el número. No hace falta usar ambos.
+            Imprimí esta hoja y pegá el QR, o escribí el código con marcador.
+            En el punto de acopio leen una de las dos opciones. El QR no es GPS.
           </Alert>
-          {!ready && <Typography>Consultando sesión…</Typography>}
+          {!ready && <Typography role="status">Consultando sesión…</Typography>}
           {ready && !session && (
-            <Button component={Link} href="/cuenta" variant="contained">
+            <Button
+              component={Link}
+              href={"/cuenta?next=" + encodeURIComponent(pathname)}
+              variant="contained"
+              color="primary"
+              sx={{ minHeight: 49, alignSelf: "flex-start" }}
+            >
               Entrar en Mi cuenta
             </Button>
           )}
           {error && <Alert severity="error">{error}</Alert>}
-          {copied && (
-            <Alert severity="success">Código copiado: {copied}</Alert>
-          )}
+          {copied && <Alert severity="success">Código copiado: {copied}</Alert>}
           {item && item.packages.length > 0 && (
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button variant="contained" onClick={() => window.print()}>
+              <Button variant="contained" color="primary" onClick={() => window.print()} sx={{ minHeight: 49 }}>
                 Imprimir etiquetas
               </Button>
-              <Button component={Link} href={backHref} variant="outlined">
+              <Button component={Link} href={backHref} variant="outlined" sx={{ minHeight: 49 }}>
                 Volver al seguimiento
               </Button>
             </Stack>
@@ -130,54 +127,46 @@ export default function LabelsPrintView({
           <Box
             key={pkg.id}
             sx={{
-              border: "2px solid #111",
-              color: "#111",
+              border: "2px solid #191919",
+              color: "#191919",
               bgcolor: "#fff",
-              p: 2.5,
+              p: { xs: 2, sm: 3 },
               mb: 3,
               pageBreakAfter: "always",
+              breakInside: "avoid",
             }}
           >
-            <Typography
-              variant="overline"
-              sx={{ letterSpacing: 1, display: "block" }}
-            >
-              Humanitarian Platform · Paquete {index + 1} de{" "}
-              {item.packages.length}
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+              <Box component="img" src="/brand/hummingbird-black.png" alt="" sx={{ width: 28, height: 28 }} />
+              <Typography sx={{ fontFamily: "var(--font-anton), Impact, sans-serif", fontSize: 28 }}>
+                CORA
+              </Typography>
+            </Stack>
+            <Typography sx={{ mt: 1, fontWeight: 600, fontSize: 13 }}>
+              Paquete {index + 1} de {item.packages.length}
             </Typography>
-
-            <Typography
-              variant="body2"
-              sx={{ fontWeight: 700, mt: 1, mb: 0.5 }}
-            >
-              Pegá o escribí UNA de estas identificaciones:
-            </Typography>
-
             <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={2}
-              sx={{ alignItems: { sm: "center" }, my: 1.5 }}
+              sx={{ alignItems: { sm: "center" }, my: 2 }}
             >
-              <Box sx={{ flex: "0 0 auto" }}>
-                <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
-                  A) Código QR
-                </Typography>
+              <Box>
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Código QR</Typography>
                 <QrLabel text={pkg.publicCode} size={180} />
               </Box>
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="caption" sx={{ display: "block", mb: 0.5 }}>
-                  B) Número para escribir a mano
-                </Typography>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 600, mb: 0.5 }}>Número</Typography>
                 <Typography
-                  variant="h4"
                   component="p"
                   sx={{
                     fontFamily: "monospace",
                     fontWeight: 700,
+                    fontSize: { xs: 22, sm: 28 },
                     letterSpacing: 1,
-                    wordBreak: "break-all",
+                    overflowWrap: "anywhere",
                     lineHeight: 1.2,
                     m: 0,
+                    color: "#191919",
                   }}
                 >
                   {pkg.publicCode}
@@ -185,56 +174,37 @@ export default function LabelsPrintView({
                 <Button
                   size="small"
                   variant="outlined"
-                  sx={{ mt: 1, displayPrint: "none" }}
+                  sx={{ mt: 1, displayPrint: "none", borderRadius: 0, color: "#191919", borderColor: "#191919" }}
                   onClick={() => void copyCode(pkg.publicCode)}
                 >
                   Copiar número
                 </Button>
               </Box>
             </Stack>
-
-            <Typography variant="body2" sx={{ mt: 1 }}>
-              Aporte{" "}
-              <Box component="span" sx={{ fontFamily: "monospace" }}>
-                {item.publicCode}
-              </Box>{" "}
-              · {item.campaignName}
+            <Typography>
+              Aporte <Box component="span" sx={{ fontFamily: "monospace" }}>{item.publicCode}</Box> · {item.campaignName}
             </Typography>
             {item.point && (
-              <Typography variant="body2">
-                Entregar en: {item.point.name}. {item.point.address}
-              </Typography>
+              <Typography>Entregar en: {item.point.name}. {item.point.address}</Typography>
             )}
             <Stack component="ul" sx={{ pl: 2, my: 1 }}>
               {pkg.contents.map((content) => (
-                <li key={content.id}>
-                  <Typography variant="body2">
-                    {content.itemLabel}: {content.quantity}{" "}
-                    {unitLabel(content.unit)}
-                  </Typography>
-                </li>
+                <Typography component="li" key={content.id}>
+                  {content.itemLabel}: {content.quantity} {unitLabel(content.unit)}
+                </Typography>
               ))}
             </Stack>
-            <Typography
-              variant="body2"
-              sx={{
-                mt: 1.5,
-                fontWeight: 700,
-                borderTop: "1px solid #ccc",
-                pt: 1,
-              }}
-            >
-              Colocá esta etiqueta (o el número escrito) en una parte visible
-              del paquete.
+            <Typography sx={{ mt: 1.5, fontWeight: 700, borderTop: "1px solid #191919", pt: 1 }}>
+              Colocá esta etiqueta, o el número escrito, en una parte visible del paquete.
             </Typography>
-            <Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
-              Si no podés imprimir, alcanza con escribir el número con letra
-              clara. El código no incluye tu teléfono ni tu dirección.
+            <Typography variant="body2" sx={{ mt: 0.5 }}>
+              Si no podés imprimir, alcanza con escribir el número con letra clara.
+              El código no incluye tu teléfono ni tu dirección.
               {item.demo ? " Dato ilustrativo de Testnet." : ""}
             </Typography>
           </Box>
         ))}
-      </Container>
+      </Box>
     </Box>
   );
 }

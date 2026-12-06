@@ -1,18 +1,9 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Container,
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   escrowOperatorNextStep,
   type CampaignDetail,
@@ -36,6 +27,7 @@ type LoadState =
 function OrgCampaignsPage() {
   const { session, ready, profile, token, notice } =
     useSessionProfile();
+  const pathname = usePathname();
   const search = useSearchParams();
   const createdId = search.get("created");
   const [state, setState] = useState<LoadState>({ status: "idle" });
@@ -104,10 +96,13 @@ function OrgCampaignsPage() {
   const items =
     state.status === "ok" && state.token === token ? state.items : [];
 
+  const denied = /403|permiso|autoriz|forbidden/i.test(error);
+  const loginHref = "/cuenta?next=" + encodeURIComponent(pathname + (search.toString() ? "?" + search.toString() : ""));
+
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+    <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", overflowX: "hidden" }}>
       <SiteHeader />
-      <Container maxWidth="md" sx={{ py: 4 }}>
+      <Box sx={{ px: { xs: 2, lg: "58px" }, py: { xs: 3, lg: 5 }, maxWidth: 1280, mx: "auto" }}>
         <Stack spacing={3}>
           <Box
             sx={{
@@ -115,13 +110,14 @@ function OrgCampaignsPage() {
               justifyContent: "space-between",
               gap: 2,
               flexWrap: "wrap",
+              alignItems: "flex-end",
             }}
           >
-            <Box>
-              <Typography variant="h4" component="h1" gutterBottom>
-                Mis campañas
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h1" sx={{ fontSize: { xs: 40, sm: 52, md: 64 } }}>
+                MIS CAMPAÑAS
               </Typography>
-              <Typography color="text.secondary">
+              <Typography sx={{ mt: 1, color: "text.secondary" }}>
                 Solo ves y administrás las campañas de tus instituciones.
               </Typography>
             </Box>
@@ -129,9 +125,10 @@ function OrgCampaignsPage() {
               component={Link}
               href="/organizacion/campanas/nueva"
               variant="contained"
-              sx={{ minHeight: 44 }}
+              color="primary"
+              sx={{ minHeight: 49, alignSelf: "flex-end", width: { xs: "100%", sm: "auto" } }}
             >
-              Crear campaña
+              Crear campaña →
             </Button>
           </Box>
 
@@ -151,11 +148,12 @@ function OrgCampaignsPage() {
             </Alert>
           )}
 
+          {!ready && <Typography role="status">Consultando sesión…</Typography>}
           {ready && !session && (
             <Alert
               severity="info"
               action={
-                <Button component={Link} href="/cuenta" color="inherit">
+                <Button component={Link} href={loginHref} color="inherit">
                   Ir a Mi cuenta
                 </Button>
               }
@@ -163,43 +161,66 @@ function OrgCampaignsPage() {
               Iniciá sesión para administrar campañas.
             </Alert>
           )}
+          {denied && (
+            <Box sx={{ border: 1, borderColor: "divider", p: { xs: 2, md: 4 } }}>
+              <Typography variant="h3" component="p" sx={{ fontSize: 28 }}>
+                SIN ACCESO
+              </Typography>
+              <Typography sx={{ mt: 1 }}>{error}</Typography>
+            </Box>
+          )}
           {notice && <Alert severity="info">{notice}</Alert>}
           {loading && <Typography role="status">Cargando…</Typography>}
-          {(error || actionError) && (
+          {((error && !denied) || actionError) && (
             <Alert severity="error">{error || actionError}</Alert>
           )}
           {session && profile && items.length === 0 && !loading && !error && (
-            <Alert severity="info">Todavía no tenés campañas.</Alert>
+            <Box sx={{ border: 1, borderColor: "divider", p: { xs: 2, md: 4 } }}>
+              <Typography variant="h3" component="p" sx={{ fontSize: 28 }}>
+                SIN CAMPAÑAS
+              </Typography>
+              <Typography sx={{ mt: 1 }}>Todavía no tenés campañas.</Typography>
+            </Box>
           )}
 
+          {items.length > 0 && (
+            <Box sx={{ display: { xs: "none", md: "grid" }, gridTemplateColumns: "minmax(0, 1.5fr) 0.6fr 0.8fr minmax(0, 1.4fr)", gap: 2, bgcolor: "text.primary", color: "background.paper", px: 2, py: 1.5 }}>
+              <Typography sx={{ fontWeight: 600, fontSize: 14 }}>Campaña</Typography>
+              <Typography sx={{ fontWeight: 600, fontSize: 14 }}>Estado</Typography>
+              <Typography sx={{ fontWeight: 600, fontSize: 14 }}>Custodia</Typography>
+              <Typography sx={{ fontWeight: 600, fontSize: 14 }}>Administración</Typography>
+            </Box>
+          )}
           {items.map((campaign) => (
-            <Paper key={campaign.id} variant="outlined" sx={{ p: 2.5 }}>
-              <Stack spacing={1.5}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    gap: 1,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <Typography variant="h6">{campaign.name}</Typography>
-                  <Stack direction="row" spacing={1}>
-                    <Chip size="small" label={statusLabel(campaign.status)} />
-                    <Chip
-                      size="small"
-                      variant="outlined"
-                      label={escrowLabel(campaign.escrowStatus)}
-                    />
-                  </Stack>
-                </Box>
+            <Box
+              key={campaign.id}
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", md: "minmax(0, 1.5fr) 0.6fr 0.8fr minmax(0, 1.4fr)" },
+                gap: { xs: 1, md: 2 },
+                alignItems: "start",
+                bgcolor: "background.default",
+                border: 1,
+                borderColor: "divider",
+                px: 2,
+                py: 2,
+                minWidth: 0,
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography sx={{ fontFamily: "var(--font-anton), Impact, sans-serif", fontSize: 22, overflowWrap: "anywhere" }}>
+                  {campaign.name}
+                </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {campaign.organizationName} · {campaign.location}
                 </Typography>
                 <Typography variant="body2">
-                  Recaudado confirmado: {campaign.raisedConfirmed} /{" "}
-                  {campaign.goalAmount} USDC
+                  Recaudado confirmado: {campaign.raisedConfirmed} / {campaign.goalAmount} USDC
                 </Typography>
+              </Box>
+              <Typography sx={{ fontWeight: 600, color: "secondary.main" }}>{statusLabel(campaign.status)}</Typography>
+              <Typography color="text.secondary">{escrowLabel(campaign.escrowStatus)}</Typography>
+              <Stack spacing={1.5} sx={{ minWidth: 0 }}>
                 <Stack
                   direction="row"
                   spacing={1}
@@ -218,7 +239,21 @@ function OrgCampaignsPage() {
                     href={`/organizacion/campanas/${campaign.id}/editar`}
                     size="small"
                   >
-                    Editar
+                    Editar →
+                  </Button>
+                  <Button
+                    component={Link}
+                    href={`/organizacion/campanas/${campaign.id}/materiales`}
+                    size="small"
+                  >
+                    Materiales
+                  </Button>
+                  <Button
+                    component={Link}
+                    href={`/organizacion/campanas/${campaign.id}/custodia`}
+                    size="small"
+                  >
+                    Custodia
                   </Button>
                   <Button
                     component={Link}
@@ -381,10 +416,10 @@ function OrgCampaignsPage() {
                     </Alert>
                   )}
               </Stack>
-            </Paper>
+            </Box>
           ))}
         </Stack>
-      </Container>
+      </Box>
     </Box>
   );
 }

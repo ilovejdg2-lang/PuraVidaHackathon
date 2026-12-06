@@ -1,16 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  Container,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Button, Typography } from "@mui/material";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import type { CampaignDetail } from "@humanitarian-platform/shared";
 import { SiteHeader } from "../../../../../src/components/SiteHeader";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
@@ -28,6 +21,7 @@ type LoadState =
 
 export default function EditCampaignView() {
   const params = useParams<{ id: string }>();
+  const pathname = usePathname();
   const router = useRouter();
   const { session, ready, profile, token } = useSessionProfile();
   const [state, setState] = useState<LoadState>({ status: "idle" });
@@ -62,27 +56,37 @@ export default function EditCampaignView() {
     state.status === "error" && state.id === params.id ? state.message : "";
 
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+    <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", overflowX: "hidden" }}>
       <SiteHeader />
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Stack spacing={3}>
-          <Typography variant="h4" component="h1">
-            Editar campaña
-          </Typography>
-          {ready && !session && (
-            <Alert
-              severity="info"
-              action={
-                <Button component={Link} href="/cuenta" color="inherit">
-                  Ir a Mi cuenta
-                </Button>
-              }
-            >
-              Iniciá sesión para editar.
-            </Alert>
-          )}
-          {error && <Alert severity="error">{error}</Alert>}
-          {session && profile && token && campaign && (
+      <Box sx={{ px: { xs: 2, lg: "58px" }, py: { xs: 3, lg: 5 }, maxWidth: 1280, mx: "auto" }}>
+        <Typography sx={{ color: "secondary.main", fontWeight: 600, fontSize: 13, letterSpacing: 0.6 }}>
+          ORGANIZACIÓN
+        </Typography>
+        <Typography variant="h1" sx={{ mt: 1, fontSize: { xs: 40, sm: 52, md: 56 } }}>
+          EDITAR CAMPAÑA
+        </Typography>
+        <Typography sx={{ mt: 1, color: "text.secondary" }}>
+          {campaign ? campaign.name : "Actualizá los datos de una campaña existente."}
+        </Typography>
+        {ready && !session && (
+          <Alert
+            severity="info"
+            sx={{ mt: 2 }}
+            action={
+              <Button component={Link} href={"/cuenta?next=" + encodeURIComponent(pathname)} color="inherit">
+                Ir a Mi cuenta
+              </Button>
+            }
+          >
+            Iniciá sesión para editar.
+          </Alert>
+        )}
+        {session && token && !campaign && !error && (
+          <Typography role="status" sx={{ mt: 2 }}>Cargando campaña…</Typography>
+        )}
+        {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+        {session && profile && token && campaign && (
+          <Box sx={{ mt: 3 }}>
             <CampaignForm
               profile={profile}
               initial={campaign}
@@ -92,9 +96,12 @@ export default function EditCampaignView() {
                 router.push(`/campanas/${updated.id}`);
               }}
             />
-          )}
-        </Stack>
-      </Container>
+            <Button component={Link} href="/organizacion/campanas" variant="outlined" sx={{ mt: 2, minHeight: 49 }}>
+              Cancelar →
+            </Button>
+          </Box>
+        )}
+      </Box>
     </Box>
   );
 }
