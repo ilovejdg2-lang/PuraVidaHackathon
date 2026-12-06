@@ -262,4 +262,91 @@ describe('Custody', () => {
     expect(result).toMatchObject({ id: 'release-1', status: 'submitted', ledger: 7 });
     expect(tw.submit).toHaveBeenCalledWith('signed-xdr');
   });
+
+  const supplierWallet = 'supplier-wallet';
+  const supplierOrgRow = { name: 'Farmacia San José', kind: 'supplier', status: 'verified' };
+
+  it('Given an approved supplier with a designated wallet, when requesting a release earmarked to it, then it records the supplier as recipient', async () => {
+    const { service, db } = setup({ balance: vi.fn().mockResolvedValue('100.0000000') });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId, status: 'active' }] };
+      if (sql.includes('from resq.campaign_evidences')) return { rows: [{ id: 'evidence-1' }] };
+      if (sql.includes('select name,kind,status from resq.organizations where id=$1')) return { rows: [supplierOrgRow] };
+      if (sql.includes('from resq.designations d') && !sql.includes('o.status')) return { rows: [{ address: supplierWallet }] };
+      if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
+      return { rows: [] };
+    });
+    const result = await service.request('operator', campaignId, 'Documented delivery by verified supplier', ['evidence-1'], 'supplier-org');
+    expect(result).toMatchObject({ status: 'requested', recipientLabel: 'Farmacia San José', recipientOrgId: 'supplier-org', recipientWallet: supplierWallet });
+    expect(db.query.mock.calls.some(([sql]) => sql.includes('insert into resq.campaign_disbursements') && sql.includes('recipient_org_id'))).toBe(true);
+  });
+
+  it('Given a supplier without a designated wallet, when requesting a release earmarked to it, then it rejects', async () => {
+    const db = { query: vi.fn(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId, status: 'active' }] };
+      if (sql.includes('from resq.campaign_evidences')) return { rows: [{ id: 'evidence-1' }] };
+      if (sql.includes('select name,kind,status from resq.organizations where id=$1')) return { rows: [supplierOrgRow] };
+      if (sql.includes('from resq.designations d') && !sql.includes('o.status')) return { rows: [] };
+      if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
+      return { rows: [] };
+    }) };
+    const database = { transaction: (fn: (client: PoolClient) => unknown) => fn(db as unknown as PoolClient) } as IdentityDatabase;
+    const identity = { requireAccess: vi.fn() } as unknown as IdentityService;
+    const tw = { state: vi.fn().mockResolvedValue(chain), balance: vi.fn().mockResolvedValue('100.0000000'),
+      financial: vi.fn(), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn(), submit: vi.fn(), transactionConfirmed: vi.fn() };
+    const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
+    const svc = new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns);
+    await expect(svc.request('operator', campaignId, 'Documented delivery by verified supplier', ['evidence-1'], 'supplier-org'))
+      .rejects.toThrow('billetera designada');
+  });
+
+  it('Given an unverified organization passed as supplier, when requesting, then it rejects', async () => {
+    const { service, db } = setup({ balance: vi.fn().mockResolvedValue('100.0000000') });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('select name,kind,status from resq.organizations where id=$1')) return { rows: [{ ...supplierOrgRow, status: 'pending' }] };
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId, status: 'active' }] };
+      if (sql.includes('from resq.campaign_evidences')) return { rows: [{ id: 'evidence-1' }] };
+      if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
+      return { rows: [] };
+    });
+    await expect(service.request('operator', campaignId, 'Documented delivery by verified supplier', ['evidence-1'], 'supplier-org'))
+      .rejects.toThrow('debe estar verificado');
+  });
+
+  it('Given an approved supplier earmark and a linked reviewer, when preparing release, then it proceeds', async () => {
+    const { service, db, tw } = setup({
+      state: vi.fn().mockResolvedValue({ ...chain, milestones: [{ approvals: { target: 1, approvalCount: 1, approvedBy: [approver] } }] }),
+      buildRelease: vi.fn().mockResolvedValue({ unsignedXdr: 'unsigned', txHash: 'hash' }),
+    });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId }] };
+      if (sql.includes('from resq.campaign_disbursements')) return { rows: [{ status: 'approved', reviewed_by: 'reviewer-user', requested_by: 'operator', recipient_label: 'Farmacia San José', recipient_org_id: 'supplier-org', recipient_wallet: supplierWallet }] };
+      if (sql.includes('select name,kind,status from resq.organizations where id=$1')) return { rows: [supplierOrgRow] };
+      if (sql.includes('from resq.designations d') && !sql.includes('o.status')) return { rows: [{ address: supplierWallet }] };
+      if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
+      if (sql.includes('address=any')) return { rows: [{ exists: true }] };
+      if (sql.includes('from resq.wallets')) return { rows: [{ exists: true }] };
+      return { rows: [] };
+    });
+    const result = await service.prepare('signer-user', campaignId, 'release-1', signer);
+    expect(result.unsignedXdr).toBe('unsigned');
+    expect(tw.buildRelease).toHaveBeenCalledWith(contractId, signer);
+  });
+
+  it('Given a supplier earmark whose wallet changed, when preparing release, then it rejects', async () => {
+    const { service, db } = setup({
+      state: vi.fn().mockResolvedValue({ ...chain, milestones: [{ approvals: { target: 1, approvalCount: 1, approvedBy: [approver] } }] }),
+    });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId }] };
+      if (sql.includes('from resq.campaign_disbursements')) return { rows: [{ status: 'approved', reviewed_by: 'reviewer-user', requested_by: 'operator', recipient_label: 'Farmacia San José', recipient_org_id: 'supplier-org', recipient_wallet: 'recorded-wallet' }] };
+      if (sql.includes('select name,kind,status from resq.organizations where id=$1')) return { rows: [supplierOrgRow] };
+      if (sql.includes('from resq.designations d') && !sql.includes('o.status')) return { rows: [{ address: supplierWallet }] };
+      if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
+      if (sql.includes('address=any')) return { rows: [{ exists: true }] };
+      if (sql.includes('from resq.wallets')) return { rows: [{ exists: true }] };
+      return { rows: [] };
+    });
+    await expect(service.prepare('signer-user', campaignId, 'release-1', signer)).rejects.toThrow('ya no coincide');
+  });
 });
