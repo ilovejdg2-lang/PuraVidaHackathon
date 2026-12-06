@@ -47,7 +47,7 @@ pnpm db:migrate
 # desde un env file gitignored: node apps/api/scripts/apply-migrations-from-envfile.mjs .env.local
 ```
 
-Auth.js mapea el id del proveedor (GitHub o Google) a UUID v5 (`authjsProfileId`) antes de insertar en `auth.users` + `resq.profiles`. El mismo correo en ambos proveedores **no** fusiona perfiles.
+Auth.js mapea el id del proveedor (GitHub o Google) a UUID v5 (`authjsProfileId`) antes de insertar en `auth.users` + `resq.profiles`. El mismo correo en ambos proveedores **no** fusiona perfiles. **Impacto:** perfiles creados antes de este mapeo (id numérico crudo como `profiles.id`) quedan huérfanos; no hay re-mapeo automático. Ver `api/identity.md` → "Cambio a sujetos UUID v5 (Auth.js)".
 
 Seed idempotente (preview/Testnet):
 
@@ -57,8 +57,10 @@ pnpm db:seed
 
 ## Vercel
 
-- `infra/vercel/vercel.json` — install/build monorepo; output `apps/web/.next`.
-- En el proyecto Vercel: Root Directory = repositorio (`.`), Framework = Next.js, o apuntar según el dashboard.
+- `apps/web/vercel.json` — **SSOT** (install/build monorepo; output `.next`).
+  Vercel lo lee porque `rootDirectory` del proyecto es `apps/web`. No duplicar
+  en `infra/vercel/` ni en la raíz.
+- En el proyecto Vercel: Root Directory = `apps/web`, Framework = Next.js.
 - Callbacks OAuth (URIs exactas; Google no admite comodines):  
   `https://<alias-estable>/api/auth/callback/github` y  
   `https://<alias-estable>/api/auth/callback/google`.  
