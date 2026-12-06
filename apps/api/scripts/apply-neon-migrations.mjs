@@ -50,6 +50,43 @@ const pool = new pg.Pool(
   }),
 );
 
+// Sentinel checks: when a database is partially migrated (resq already present
+// but the tracker empty), mark a migration applied only if the object it creates
+// actually exists. This avoids skipping genuinely missing migrations (e.g. new
+// stubs) just because their filename sorts below an arbitrary cutoff.
+// Grant-only migrations have no sentinel and are always (re)run: they are
+// idempotent and wrapped in exception guards.
+const SENTINELS = {
+  "202612020001_neon_auth_users_stub.sql":
+    "select 1 where to_regclass('auth.users') is not null",
+  "202612030001_identity.sql":
+    "select 1 where to_regclass('resq.profiles') is not null",
+  "202612040001_campaigns.sql":
+    "select 1 where to_regclass('resq.campaigns') is not null",
+  "202612040002_transparency.sql":
+    "select 1 where to_regclass('resq.campaign_disbursements') is not null",
+  "202612040003_economic_donations.sql":
+    "select 1 where to_regclass('resq.donation_escrows') is not null",
+  "202612040004_custody.sql":
+    "select 1 where to_regclass('resq.custody_release_intents') is not null",
+  "202612040004z_storage_buckets_stub.sql":
+    "select 1 where to_regclass('storage.buckets') is not null",
+  "202612040005_custody_approvals.sql":
+    "select 1 where to_regclass('resq.custody_approval_intents') is not null",
+  "202612050001_campaign_coordinates.sql":
+    "select 1 from information_schema.columns where table_schema='resq' and table_name='campaigns' and column_name='latitude'",
+  "202612050002_donor_contact_latam_geo.sql":
+    "select 1 from information_schema.columns where table_schema='resq' and table_name='profiles' and column_name='country_code'",
+  "202612050003_material_needs.sql":
+    "select 1 where to_regclass('resq.campaign_needs') is not null",
+  "202612050005_material_tracking.sql":
+    "select 1 where to_regclass('resq.material_points') is not null",
+  "202612050006_escrow_deployment_intents.sql":
+    "select 1 where to_regclass('resq.campaign_escrow_deployments') is not null",
+  "202612050007_demo_organization_onboarding.sql":
+    "select 1 where to_regclass('resq.demo_organization_owners') is not null",
+};
+
 const applied = [];
 const skipped = [];
 try {
@@ -61,8 +98,9 @@ try {
         applied_at timestamptz not null default now()
       )
     `);
-    // Baseline: if resq already exists but tracker is empty, mark historical
-    // migrations as applied so we only run new ones (e.g. Auth.js detach).
+    // Baseline: only for partially migrated DBs (resq namespace already present,
+    // tracker empty). Mark each file applied only when its sentinel object
+    // actually exists, so missing migrations still run.
     const { rows: tracker } = await boot.query(
       "select count(*)::int as n from public.schema_migrations",
     );
@@ -71,15 +109,21 @@ try {
         "select 1 from pg_namespace where nspname = 'resq'",
       );
       if (resq.length > 0) {
-        const historical = files.filter((f) => f < "202612060001");
-        for (const id of historical) {
-          await boot.query(
-            "insert into public.schema_migrations(id) values ($1) on conflict do nothing",
-            [id],
-          );
+        let baselined = 0;
+        for (const file of files) {
+          const sentinel = SENTINELS[file];
+          if (!sentinel) continue; // grant-only: leave to run idempotently
+          const { rows: found } = await boot.query(sentinel);
+          if (found.length > 0) {
+            await boot.query(
+              "insert into public.schema_migrations(id) values ($1) on conflict do nothing",
+              [file],
+            );
+            baselined += 1;
+          }
         }
         console.log(
-          `baseline_marked ${historical.length} migrations (resq already present)`,
+          `baseline_marked ${baselined} migrations (per-object sentinels)`,
         );
       }
     }
