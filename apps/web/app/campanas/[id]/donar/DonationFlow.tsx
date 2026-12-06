@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import {
@@ -23,6 +23,7 @@ import { SignInButtons } from "../../../../src/auth/SignInButtons";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
 import { USDC_ISSUER } from "@humanitarian-platform/shared";
+import { analytics } from "../../../../src/lib/analytics";
 
 type Preview = {
   address: string;
@@ -100,6 +101,7 @@ function Donate({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const inProgress = useRef(false);
+  const lastAmountRef = useRef<string | undefined>(undefined);
   const stellar =
     wallet?.chain === "stellar" && wallet.network === "stellar-testnet"
       ? wallet
@@ -112,6 +114,15 @@ function Donate({
     preview?.status === "ready" &&
     preview.usdcAvailable !== null &&
     parseMoney(preview.usdcAvailable) > BigInt(0);
+
+  useEffect(() => {
+    lastAmountRef.current = prepared?.amount;
+  }, [prepared?.amount]);
+
+  useEffect(() => {
+    if (confirmed) analytics.donationSuccess({ campaignId, amount: lastAmountRef.current });
+    if (failed) analytics.donationFail({ campaignId });
+  }, [confirmed, failed, campaignId]);
 
   async function work(action: () => Promise<void>) {
     if (inProgress.current) return;
@@ -272,6 +283,7 @@ function Donate({
               }
               onClick={() =>
                 void work(async () => {
+                  analytics.donationStart({ campaignId });
                   if (needsWalletSetup) {
                     await prepareWallet();
                     return;
@@ -324,6 +336,7 @@ function Donate({
               onClick={() =>
                 void work(async () => {
                   if (!stellar || !prepared.unsignedXdr) return;
+                  analytics.donationSubmit({ campaignId });
                   const envelope =
                     signed ?? (await stellar.signXdr(prepared.unsignedXdr));
                   setSigned(envelope);
