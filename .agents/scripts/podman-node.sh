@@ -9,12 +9,12 @@
 #   bash .agents/scripts/podman-node.sh --detach puravida-web --publish 3000:3000 \
 #        pnpm --filter @humanitarian-platform/web exec next dev --hostname 0.0.0.0 --port 3000
 #
-# Logs: $HOME/.local/share/humanitarian-platform/logs/podman-node-*.{out,err}
+# Logs: $HOME/.cache/logs/podman-node-*.{out,err}
 set -euo pipefail
 
 SCRIPT="${BASH_SOURCE[0]}"
 ROOT="$(cd "$(dirname "$SCRIPT")/../.." && pwd)"
-LOG_DIR="${HOME}/.local/share/humanitarian-platform/logs"
+LOG_DIR="$ROOT/.cache/logs"
 mkdir -p "$LOG_DIR"
 
 NODE_IMAGE="${NODE_IMAGE:-localhost/puravida-node:24-alpine}"

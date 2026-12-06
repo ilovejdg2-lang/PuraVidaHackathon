@@ -11,7 +11,7 @@
 #   bash .agents/scripts/worktree-symlink-pnpm-build.sh [worktree-path]
 #   make symlink-build
 #
-# Never discards stderr; logs under $HOME/.local/share/humanitarian-platform/logs/
+# Never discards stderr; logs under $HOME/.cache/logs/
 set -euo pipefail
 
 SCRIPT="${BASH_SOURCE[0]}"
@@ -19,7 +19,7 @@ ROOT_REPO="$(cd "$(dirname "$SCRIPT")/../.." && pwd)"
 WT="${1:-$ROOT_REPO}"
 WT="$(cd "$WT" && pwd)"
 
-LOG_DIR="${HOME}/.local/share/humanitarian-platform/logs"
+LOG_DIR="$ROOT_REPO/.cache/logs"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/worktree-symlink-pnpm-build.log"
 

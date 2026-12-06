@@ -49,7 +49,7 @@ Referencia de técnicas: [how-to/stellar/contract-testing](../how-to/stellar/con
   `packages/stellar` → técnicas pesadas solo si `make contracts-test` no cubre el caso.
 
 ## Evidencia de la corrida
-- Logs de `podman-rust-*` en `~/.local/share/humanitarian-platform/logs/`.
+- Logs de `podman-rust-*` en `~/.cache/logs/`.
 - `make contracts-check` ✅ **verde** tras los fixes (cargo PATH, si `--features opt`,
   deps de sistema dbus/libudev/libusb, y backticks en heredoc).
 - `stellar --version` local ✅ **30.0.1** (alineado con contenedor/CI).

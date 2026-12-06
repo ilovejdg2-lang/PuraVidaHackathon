@@ -25,7 +25,7 @@ API_PORT ?= 3001
 STELLAR_NAME ?= puravida-stellar
 STELLAR_PORT ?= 8000
 STELLAR_IMAGE ?= docker.io/stellar/quickstart:latest
-LOG_DIR ?= $(HOME)/.local/share/humanitarian-platform/logs
+LOG_DIR ?= $(ROOT)/.cache/logs
 
 PODMAN_NODE := bash "$(ROOT)/.agents/scripts/podman-node.sh"
 PODMAN_RUST := bash "$(ROOT)/.agents/scripts/podman-rust.sh"

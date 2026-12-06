@@ -62,3 +62,6 @@ Thumbs.db
 **/__pycache__/
 *.py[cod]
 
+
+# Build/log cache (repo-local)
+.cache/

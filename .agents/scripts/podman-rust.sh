@@ -6,12 +6,12 @@
 #   bash .agents/scripts/podman-rust.sh stellar contract build
 #
 # Stellar CLI is installed once into XDG cache and bind-mounted at /opt/stellar-cli.
-# Logs: $HOME/.local/share/humanitarian-platform/logs/podman-rust-*.{out,err}
+# Logs: $HOME/.cache/logs/podman-rust-*.{out,err}
 set -euo pipefail
 
 SCRIPT="${BASH_SOURCE[0]}"
 ROOT="$(cd "$(dirname "$SCRIPT")/../.." && pwd)"
-LOG_DIR="${HOME}/.local/share/humanitarian-platform/logs"
+LOG_DIR="$ROOT/.cache/logs"
 mkdir -p "$LOG_DIR"
 
 RUST_IMAGE="${RUST_IMAGE:-docker.io/library/rust:1.85-bookworm}"
