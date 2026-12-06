@@ -14,21 +14,14 @@ if (projectToken) {
     posthog.init(projectToken, {
       api_host: apiHost ?? "https://us.i.posthog.com",
       // Autocapture of pages + clicks gives the raw material for funnels;
-      // conversion events are sent explicitly by the integration layer.
+      // conversion events are sent explicitly by the integration layer. It
+      // also captures `$pageview` on navigation, so we do NOT add a manual
+      // capture in `onRouterTransitionStart` (that would double-count every
+      // route change).
       autocapture: true,
     });
   } catch (error) {
     // Never let analytics break the app (Jidoka: log, don't swallow silently).
     console.warn("[posthog] init failed", error);
-  }
-}
-
-export function onRouterTransitionStart(url: string) {
-  if (projectToken) {
-    try {
-      posthog.capture("$pageview", { url });
-    } catch {
-      /* ignore transient capture errors */
-    }
   }
 }
