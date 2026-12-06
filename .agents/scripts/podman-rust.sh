@@ -35,8 +35,9 @@ export CARGO_HOME=/cargo-home
 rustup target add wasm32v1-none >\$CARGO_HOME/rustup-target.out 2>\$CARGO_HOME/rustup-target.err || true
 if [ ! -x /opt/stellar-cli/bin/stellar ]; then
   echo "installing stellar-cli ${STELLAR_VER} into cache…"
-  # stellar-cli 30 needs keyring (libdbus-sys); install dbus-1 + pkg-config.
-  apt-get update -qq && apt-get install -y --no-install-recommends libdbus-1-dev pkg-config
+  # stellar-cli 30 needs keyring/libdbus + hidapi (libudev/libusb).
+  apt-get update -qq && apt-get install -y --no-install-recommends \
+    libdbus-1-dev libudev-dev libusb-1.0-0-dev pkg-config
   cargo install --locked stellar-cli --version ${STELLAR_VER} --root /opt/stellar-cli
 fi
 stellar version >\$CARGO_HOME/stellar-ver.out 2>\$CARGO_HOME/stellar-ver.err || true
