@@ -50,11 +50,10 @@ Referencia de técnicas: [how-to/stellar/contract-testing](../how-to/stellar/con
 
 ## Evidencia de la corrida
 - Logs de `podman-rust-*` en `~/.local/share/humanitarian-platform/logs/`.
-- El gate `make contracts-check` (post-fix) estaba **en verificación** al momento de
-  escribir este documento; su resultado final se registra cuando termine.
+- `make contracts-check` ✅ **verde** tras los fixes (cargo PATH, si `--features opt`,
+  deps de sistema dbus/libudev/libusb, y backticks en heredoc).
+- `stellar --version` local ✅ **30.0.1** (alineado con contenedor/CI).
 
 ## Pendiente
-- Confirmar `make contracts-check` verde tras los fixes.
-- Confirmar `stellar --version` local → 30.0.1 (alineación con el contenedor).
 - Cuando exista `DonationManager` real: ampliar tests según la pirámide del
   contract-testing.
