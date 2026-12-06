@@ -3,8 +3,8 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
-  Injectable,
   Inject,
+  Injectable,
   Logger,
   NotFoundException,
   ServiceUnavailableException,
@@ -12,7 +12,6 @@ import {
   type OnModuleInit,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { IdentityDatabase } from '../identity/database.js';
 import { TrustlessWork } from '../custody/trustless-work.js';
 import {
   donationBalance,
@@ -27,51 +26,13 @@ import {
   parseMoney,
   safeExplorerTxUrl,
 } from '@humanitarian-platform/shared';
-import type { PoolClient } from 'pg';
-
-type Attempt = {
-  id: string;
-  campaignId: string;
-  campaign: string;
-  organization: string;
-  contractId: string;
-  address: string;
-  amount: string;
-  status: 'pending' | 'confirmed' | 'failed' | 'refunded';
-  hash: string | null;
-  createdAt: Date;
-  confirmedAt: Date | null;
-  ledger: string | null;
-};
-
-const attempts = `select x.id, x.campaign_id as "campaignId", c.name as campaign, o.name as organization,
-  x.escrow_contract_id as "contractId", w.address, x.amount::text, x.status, x.tx_hash as hash,
-  x.created_at as "createdAt", x.confirmed_at as "confirmedAt", x.verified_ledger as ledger
-  from resq.campaign_contributions x
-  join resq.campaigns c on c.id=x.campaign_id
-  join resq.organizations o on o.id=c.organization_id
-  join resq.wallets w on w.id=x.wallet_id and w.user_id=x.donor_user_id`;
-
-async function active(db: PoolClient, user: string) {
-  const result = await db.query(
-    'select id from resq.profiles where id=$1 and active',
-    [user],
-  );
-  if (!result.rowCount)
-    throw new ForbiddenException('Perfil inactivo o sin aprovisionar');
-}
-
-type CampaignContribution = {
-  id: string;
-  campaign_id: string;
-  wallet_id: string;
-  amount: string;
-  escrow_contract_id: string;
-  status: string;
-  tx_hash: string | null;
-  unsigned_xdr: string;
-  inner_hash: string;
-};
+import {
+  Attempt,
+  CampaignContribution,
+  DonationsRepository,
+  DonationsTx,
+  TargetRow,
+} from './repository.js';
 
 function prepared(attempt: CampaignContribution) {
   return {
@@ -83,33 +44,6 @@ function prepared(attempt: CampaignContribution) {
     status: attempt.status,
     network: 'testnet',
   };
-}
-
-async function getWallet(db: PoolClient, user: string, walletId: string) {
-  const { rows: [wallet] } = await db.query<{ address: string }>(
-    "select address from resq.wallets where id=$1 and user_id=$2 and network='testnet'",
-    [walletId, user],
-  );
-  if (!wallet) throw new NotFoundException('Billetera Testnet verificada no encontrada');
-  return wallet;
-}
-
-async function target(db: PoolClient, id: string) {
-  const { rows: [campaign] } = await db.query<{
-    name: string;
-    organization_name: string;
-    status: 'active';
-    escrow_status: 'ready';
-    escrow_contract_id: string;
-    organization_status: string;
-  }>('select * from resq.donation_targets where id=$1', [id]);
-  if (
-    !campaign ||
-    campaign.organization_status !== 'verified' ||
-    !acceptsDonations({ status: campaign.status, escrowStatus: campaign.escrow_status }) ||
-    !campaign.escrow_contract_id
-  ) throw new ConflictException('Campaña sin escrow autorizado para recibir aportes');
-  return campaign;
 }
 
 function present(attempt: Attempt) {
@@ -129,19 +63,42 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
   private running = false;
 
   constructor(
-    @Inject(IdentityDatabase) private readonly database: IdentityDatabase,
+    @Inject(DonationsRepository) private readonly repo: DonationsRepository,
     @Inject(TrustlessWork) private readonly tw: TrustlessWork,
   ) {}
 
+  private async assertActive(tx: DonationsTx, user: string) {
+    if (!(await tx.isProfileActive(user)))
+      throw new ForbiddenException('Perfil inactivo o sin aprovisionar');
+  }
+
+  private async requireWallet(
+    tx: DonationsTx,
+    user: string,
+    walletId: string,
+  ) {
+    const wallet = await tx.getWalletById(user, walletId);
+    if (!wallet) throw new NotFoundException('Billetera Testnet verificada no encontrada');
+    return wallet;
+  }
+
+  private async requireTarget(tx: DonationsTx, id: string): Promise<TargetRow> {
+    const campaign = await tx.getTarget(id);
+    if (
+      !campaign ||
+      campaign.organization_status !== 'verified' ||
+      !acceptsDonations({ status: campaign.status, escrowStatus: campaign.escrow_status }) ||
+      !campaign.escrow_contract_id
+    ) throw new ConflictException('Campaña sin escrow autorizado para recibir aportes');
+    return campaign;
+  }
+
   async preview(user: string, campaignId: string, address: string) {
-    return this.database.transaction(async (db) => {
-      await active(db, user);
-      const { rows: [wallet] } = await db.query<{ id: string; address: string }>(
-        "select id, address from resq.wallets where user_id=$1 and address=$2 and network='testnet'",
-        [user, address],
-      );
+    return this.repo.transaction(async (tx) => {
+      await this.assertActive(tx, user);
+      const wallet = await tx.getWalletByAddress(user, address);
       if (!wallet) throw new NotFoundException('Verificá esta billetera desde Mi cuenta');
-      const campaign = await target(db, campaignId);
+      const campaign = await this.requireTarget(tx, campaignId);
       const balance = await donationBalance(wallet.address);
       return {
         ...balance,
@@ -154,14 +111,10 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async prepare(user: string, input: { campaignId: string; walletId: string; amount: string }, key: string) {
-    return this.database.transaction(async (db) => {
-      await active(db, user);
-      await db.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [user + key]);
-      const { rows: [existing] } = await db.query<CampaignContribution>(
-        `select id, campaign_id, wallet_id, amount, escrow_contract_id, status, tx_hash, unsigned_xdr, inner_hash
-           from resq.campaign_contributions where donor_user_id=$1 and idempotency_key=$2`,
-        [user, key],
-      );
+    return this.repo.transaction(async (tx) => {
+      await this.assertActive(tx, user);
+      await tx.takeAdvisoryLock(user + key);
+      const existing = await tx.findContributionByKey(user, key);
       if (existing) {
         if (
           existing.campaign_id !== input.campaignId ||
@@ -170,8 +123,8 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
         ) throw new ConflictException('La clave ya corresponde a otro intento');
         return prepared(existing);
       }
-      const wallet = await getWallet(db, user, input.walletId);
-      const campaign = await target(db, input.campaignId);
+      const wallet = await this.requireWallet(tx, user, input.walletId);
+      const campaign = await this.requireTarget(tx, input.campaignId);
       const contractId = campaign.escrow_contract_id;
       const balance = await donationBalance(wallet.address);
       if (balance.status === 'unavailable') throw new ServiceUnavailableException('Stellar no respondió');
@@ -196,29 +149,28 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
       } catch {
         throw new BadGatewayException('El XDR de Trustless Work no corresponde al depósito');
       }
-      const { rows: [row] } = await db.query<CampaignContribution>(
-        `insert into resq.campaign_contributions (campaign_id, donor_user_id, wallet_id, amount,
-            escrow_contract_id, idempotency_key, unsigned_xdr, inner_hash, recorded_by)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$2)
-         returning id, campaign_id, wallet_id, amount, escrow_contract_id, status, tx_hash, unsigned_xdr, inner_hash`,
-        [input.campaignId, user, input.walletId, input.amount, contractId, key, unsignedXdr, innerHash],
-      );
+      const row = await tx.insertContribution({
+        campaignId: input.campaignId,
+        userId: user,
+        walletId: input.walletId,
+        amount: input.amount,
+        contractId,
+        key,
+        unsignedXdr,
+        innerHash,
+      });
       return prepared(row);
     });
   }
 
   async submit(user: string, input: { donationId: string }, signedXdr: string) {
     const id = input.donationId;
-    const result = await this.database.transaction(async (db) => {
-      await active(db, user);
-      await db.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [id]);
-      const { rows: [attempt] } = await db.query<CampaignContribution>(
-        `select id, campaign_id, wallet_id, amount, escrow_contract_id, status, tx_hash, inner_hash
-           from resq.campaign_contributions where id=$1 and donor_user_id=$2 and idempotency_key is not null`,
-        [id, user],
-      );
+    const result = await this.repo.transaction(async (tx) => {
+      await this.assertActive(tx, user);
+      await tx.takeAdvisoryLock(id);
+      const attempt = await tx.findContributionById(user, id);
       if (!attempt) throw new NotFoundException('Donativo no encontrado');
-      const wallet = await getWallet(db, user, attempt.wallet_id);
+      const wallet = await this.requireWallet(tx, user, attempt.wallet_id);
       let signed: ReturnType<typeof inspectDepositEnvelope>;
       try {
         signed = inspectDepositEnvelope(signedXdr, {
@@ -232,11 +184,11 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
       if (signed.innerHash !== attempt.inner_hash || (attempt.tx_hash && signed.hash !== attempt.tx_hash))
         throw new ConflictException('El XDR firmado no coincide con el intento');
       if (attempt.status === 'pending' && !attempt.tx_hash) {
-        const campaign = await target(db, attempt.campaign_id);
+        const campaign = await this.requireTarget(tx, attempt.campaign_id);
         if (campaign.escrow_contract_id !== attempt.escrow_contract_id)
           throw new ConflictException('Cambió el escrow de la campaña');
         try {
-          await db.query('update resq.campaign_contributions set tx_hash=$2 where id=$1', [id, signed.hash]);
+          await tx.attachHash(id, signed.hash);
         } catch (error) {
           if ((error as { code?: string }).code === '23505')
             throw new ConflictException('La operación ya pertenece a otro intento');
@@ -263,56 +215,35 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async balance(user: string, wallet: string) {
-    const address = await this.database.transaction(async (db) => {
-      await active(db, user);
-      const result = await db.query<{ address: string }>(
-        "select address from resq.wallets where id=$1 and user_id=$2 and network='testnet'",
-        [wallet, user],
-      );
-      if (!result.rows[0])
-        throw new NotFoundException('Billetera verificada no encontrada');
-      return result.rows[0].address;
+    const address = await this.repo.transaction(async (tx) => {
+      await this.assertActive(tx, user);
+      const row = await tx.getWalletById(user, wallet);
+      if (!row) throw new NotFoundException('Billetera verificada no encontrada');
+      return row.address;
     });
     return donationBalance(address);
   }
 
   history(user: string, cursor?: string) {
-    return this.database.transaction(async (db) => {
-      await active(db, user);
-      const [page, total] = await Promise.all([
-        db.query<Attempt>(
-          attempts +
-            ` where x.donor_user_id=$1 and x.idempotency_key is not null
-            and ($2::uuid is null or (x.created_at,x.id) < (select created_at,id
-              from resq.campaign_contributions where donor_user_id=$1 and id=$2 and idempotency_key is not null))
-            order by x.created_at desc,x.id desc limit 21`,
-          [user, cursor ?? null],
-        ),
-        db.query<{ amount: string }>(
-          `select coalesce(sum(amount),0)::text as amount from resq.campaign_contributions
-            where donor_user_id=$1 and status='confirmed' and verified_ledger is not null and not demo`,
-          [user],
-        ),
+    return this.repo.transaction(async (tx) => {
+      await this.assertActive(tx, user);
+      const [items, confirmed] = await Promise.all([
+        tx.listHistory(user, cursor ?? null),
+        tx.sumConfirmed(user),
       ]);
-      const items = page.rows.slice(0, 20);
+      const page = items.slice(0, 20);
       return {
-        items: items.map(present),
-        nextCursor: page.rows.length === 21 ? items[19].id : null,
-        totalConfirmed: formatMoney(parseMoney(total.rows[0].amount)),
+        items: page.map(present),
+        nextCursor: items.length === 21 ? page[19].id : null,
+        totalConfirmed: formatMoney(parseMoney(confirmed)),
       };
     });
   }
 
   private load(user: string, id: string): Promise<Attempt> {
-    return this.database.transaction(async (db) => {
-      await active(db, user);
-      const {
-        rows: [attempt],
-      } = await db.query<Attempt>(
-        attempts +
-          ' where x.id=$1 and x.donor_user_id=$2 and x.idempotency_key is not null',
-        [id, user],
-      );
+    return this.repo.transaction(async (tx) => {
+      await this.assertActive(tx, user);
+      const attempt = await tx.loadAttempt(user, id);
       if (!attempt) throw new NotFoundException('Donativo no encontrado');
       return attempt;
     });
@@ -334,41 +265,30 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
 
   private async verify(attempt: Attempt): Promise<Attempt> {
     if (attempt.status !== 'pending' || !attempt.hash) return attempt;
-    const proof = await verifyTestnetDeposit(attempt.hash, attempt).catch(
+    const id = attempt.id;
+    const hash = attempt.hash;
+    const proof = await verifyTestnetDeposit(hash, attempt).catch(
       () => {
         this.logger.warn('Stellar RPC no pudo verificar un depósito pendiente');
         return { status: 'pending' } as const;
       },
     );
-    return this.database.transaction(async (db) => {
+    return this.repo.transaction(async (tx) => {
       if (proof.status === 'confirmed') {
-        await db.query(
-          `update resq.campaign_contributions
-             set status='confirmed', confirmed_at=$3, verified_ledger=$4, verified_event_index=$5,
-                 unsigned_xdr=null, last_checked_at=now()
-           where id=$1 and tx_hash=$2 and status='pending'`,
-          [
-            attempt.id,
-            attempt.hash,
-            proof.confirmedAt,
-            proof.ledger,
-            proof.eventIndex,
-          ],
+        await tx.markVerified(
+          id,
+          hash,
+          proof.confirmedAt,
+          proof.ledger,
+          proof.eventIndex,
         );
       } else {
-        await db.query(
-          `update resq.campaign_contributions
-             set status=case when $3 then 'failed' else status end, last_checked_at=now()
-           where id=$1 and tx_hash=$2 and status='pending'`,
-          [attempt.id, attempt.hash, proof.status === 'failed'],
-        );
+        await tx.markPendingFailure(id, hash, proof.status === 'failed');
         if (proof.status === 'unmatched')
           this.logger.warn('Un depósito requiere revisión de evidencia');
       }
-      const result = await db.query<Attempt>(attempts + ' where x.id=$1', [
-        attempt.id,
-      ]);
-      return result.rows[0];
+      const result = await tx.reloadAttempt(id);
+      return result!;
     });
   }
 
@@ -376,16 +296,8 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
     if (this.running) return;
     this.running = true;
     try {
-      const pending = await this.database.transaction((db) =>
-        db.query<Attempt>(
-          attempts +
-            ` where x.status='pending' and x.tx_hash is not null
-          and x.idempotency_key is not null and
-          (x.last_checked_at is null or x.last_checked_at < now() - interval '30 seconds')
-          order by x.last_checked_at nulls first,x.created_at limit 10`,
-        ),
-      );
-      for (const attempt of pending.rows) {
+      const pending = await this.repo.listPending();
+      for (const attempt of pending) {
         try {
           await this.verify(attempt);
         } catch {
