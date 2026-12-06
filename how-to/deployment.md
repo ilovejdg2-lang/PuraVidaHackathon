@@ -1,101 +1,65 @@
-# Despliegue — topología
+---
+rendering: static
+title: Despliegue (Vercel + Render + Neon)
+description: Frontend en Vercel, API Nest en Render, Postgres en Neon. Auth.js + GitHub.
+---
 
-## Herramientas / CLIs
+# Despliegue
 
-| Tool | Uso |
-| --- | --- |
-| `gh` | abrir/mergear PRs |
-| `vercel` (opcional) | inspeccionar previews/env |
-| `tofu` (OpenTofu) | provisionar Neon (`infra/neon/opentofu/`) |
-| `neonctl` | branching, connection-string |
-| `stellar` | testnet/contratos |
+Topología soportada (no poner Nest como función serverless en Vercel):
 
-Este documento describe la topología objetivo tras desacoplar frontend/backend.
-
-## Topología
-
-```text
-                          +-----------------------+
-                          |        Browser        |
-                          +-----------+-----------+
-                                      |
-                          +-----------v-----------+
-                          |   VERCEL (frontend)    |
-                          |  Next.js (apps/web)     |
-                          |  · SSR / páginas dinámicas|
-                          |  · Auth.js v5 (OAuth)   |
-                          |  · /api/escrow/* = proxy |
-                          +---+--------------------+
-                              |  (fetch, Bearer token)
-                              v
-                          +---+--------------------+
-                          |   RENDER (backend)      |
-                          |  NestJS (apps/api)      |
-                          |  adapters · escrow      |
-                          +---+--------------------+
-                              |
-              +---------------+----------------+
-              v                                v
-     +--------+-------+          +------------+-----------+
-     | NEON (Postgres) |          | Stellar RPC / Horizon   |
-     | (base de datos)  |          | Trustless Work (externo) |
-     +------------------+          +--------------------------+
-```
-
-## Decisión por capa
-
-| Capa | Plataforma | Por qué |
+| Pieza | Plataforma | Notas |
 | --- | --- | --- |
-| Frontend Next.js | **Vercel** | Host nativo de Next.js; previews por PR/branch. |
-| Backend NestJS | **Render** | PaaS genérico; corre `node dist/main` tal cual. |
-| Base de datos | **Neon** | Postgres compatible (misma SQL); free tier para demo. |
-| Auth | **Auth.js v5** | Vive en la app Next; el API verifica el JWT. |
+| `apps/web` | **Vercel** | Next.js App Router; root del monorepo o `rootDirectory` documentado |
+| `apps/api` | **Render** (web service) | Blueprint `infra/render/render.yaml`; health `GET /v1/health` |
+| Postgres | **Neon** | `DATABASE_URL` (+ `DATABASE_SSL_CA` si hace falta) |
+| Auth | Auth.js (GitHub) en Vercel | `AUTH_SECRET` **idéntico** en Vercel y Render |
+| Escrow / USDC | Trustless Work + Stellar Testnet | solo en API / cliente firmado |
 
-## Env cross-service
+## Variables (matriz)
 
-Compartidos entre Vercel (web) y Render (API):
+| Nombre | Alcance | Entorno | Propósito |
+| --- | --- | --- | --- |
+| `AUTH_SECRET` | server | Vercel + Render | Firma JWT Auth.js (compartido) |
+| `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | server | Vercel | OAuth GitHub |
+| `NEXT_PUBLIC_API_URL` | public | Vercel | Base URL de la API (Render) |
+| `WEB_ORIGIN` | server | Render | CORS / cookies hacia el frontend |
+| `DATABASE_URL` | server | Render (+ local) | Neon Postgres |
+| `DATABASE_SSL_CA` | server | Render (+ local) | CA PEM opcional Neon |
+| `TRUSTLESS_WORK_API_KEY` | server | Render | Core V2 Testnet |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | server | Render | Solo custody evidence storage (legacy); **no** auth |
 
-- `AUTH_SECRET` — debe ser **idéntico** en ambos (Auth.js firma/verifica el JWT).
-- `WEB_ORIGIN` (en API) — origen permitido por CORS (el dominio de Vercel).
+Nunca pongas `DATABASE_*`, `AUTH_SECRET` ni API keys en `NEXT_PUBLIC_*`.
 
-Solo API (Render):
+## Neon
 
-- `DATABASE_URL`, `DATABASE_SSL_CA` → Neon.
-- `SUPABASE_URL` — **temporal**: mientras el auth migra desde Supabase.
-- `TRUSTLESS_WORK_API_KEY`.
-
-Solo web (Vercel):
-
-- `NEXT_PUBLIC_API_URL` → dominio de Render (`https://<api>.onrender.com`).
-- `AUTH_SECRET`, + proveedores OAuth (`AUTH_GOOGLE_ID/SECRET`).
-
-## Vercel previews + OAuth (importante)
-
-Google OAuth **no permite redirect URIs dinámicos**. Cada preview tiene una URL nueva.
-Resolver con una de estas opciones:
-
-1. **Wildcard** en Google Cloud Console: `https://*-<proyecto>.vercel.app/api/auth/callback/google` (recomendada).
-2. Dominio estable de previews (subdominio fijo) y solo él en el allowlist.
-3. En previews, sesión fake (UI only) sin OAuth.
-
-## `infra/` (provisionamiento)
-
-Toda la config de plataformas vive en `infra/` (Clean Architecture):
-
-- `infra/vercel/vercel.json` — frontend Next.js (`framework: nextjs`, build con pnpm).
-- `infra/render/render.yaml` — blueprint del servicio API (NestJS); `DATABASE_URL` apunta a Neon.
-- `infra/neon/`, `infra/auth/`, `infra/gcp/` — README + `.env.example` por plataforma.
-
-## /dogfood local
-
-El gate de integración es el bootstrap completo:
+1. Crear/reusar proyecto Neon (branch `dev` / `main` si aplica).
+2. Copiar connection string a `DATABASE_URL`.
+3. Aplicar migraciones (incluye stub `auth.users` para Neon):
 
 ```bash
-make bootstrap   # web + api + contracts + Stellar local
+pnpm db:migrate
+# o: node apps/api/scripts/apply-neon-migrations.mjs
 ```
 
-## Verificación por capa
+Auth.js mapea el id de GitHub a UUID v5 (`authjsProfileId`) antes de insertar en `auth.users` + `resq.profiles`.
 
-- API: `pnpm --filter @humanitarian-platform/api typecheck` y tests.
-- Web: `pnpm --filter @humanitarian-platform/web typecheck` y `build`.
-- Contracts: `make contracts-test`.
+## Vercel
+
+- `infra/vercel/vercel.json` — install/build monorepo; output `apps/web/.next`.
+- En el proyecto Vercel: Root Directory = repositorio (`.`), Framework = Next.js, o apuntar según el dashboard.
+- Callback OAuth: `https://<deploy>/api/auth/callback/github` (+ wildcard de previews si hace falta).
+
+## Render
+
+- Blueprint: `infra/render/render.yaml` (`rootDir: .`, build shared+stellar+api).
+- Health: `https://<api>/v1/health`.
+
+## Local sin Podman (Windows)
+
+```bash
+pnpm bootstrap          # install, build, typecheck, tests; migrate si hay DATABASE_URL
+pnpm bootstrap:start    # además levanta web:3000 y api:3001 y espera health
+```
+
+Con Podman rootless (Linux/WSL): `make bootstrap`.
