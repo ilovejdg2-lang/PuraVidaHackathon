@@ -84,7 +84,8 @@ export default function Account() {
 
   useEffect(() => {
     if (!token || !userId) {
-      setProfile(null);
+      // Diferir el setState: evita setState síncrono dentro del efecto.
+      queueMicrotask(() => setProfile(null));
       return;
     }
     const abort = new AbortController();

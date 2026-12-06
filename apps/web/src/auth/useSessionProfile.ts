@@ -23,7 +23,8 @@ export function useSessionProfile() {
 
   useEffect(() => {
     if (!token || !userId) {
-      setProfile(null);
+      // Diferir el setState: evita setState síncrono dentro del efecto.
+      queueMicrotask(() => setProfile(null));
       return;
     }
     const abort = new AbortController();
