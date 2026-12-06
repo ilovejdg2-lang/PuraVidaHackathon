@@ -21,7 +21,7 @@ import { api } from "../../../cuenta/api";
 import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
-import { USDC_ISSUER } from "../../../../src/escrow/validation";
+import { USDC_ISSUER } from "@humanitarian-platform/shared";
 
 type Preview = {
   address: string;

@@ -64,3 +64,4 @@ export * from "./postgres.js";
 export * from "./latam-geo.js";
 export * from "./geo-mail.js";
 export * from "./qr-label.js";
+export * from "./trustless-work.js";

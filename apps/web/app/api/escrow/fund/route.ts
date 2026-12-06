@@ -1,34 +1,22 @@
-import {
-  donationError,
-  prepareCampaignDonation,
-  previewCampaignDonation,
-} from "../../../../src/escrow/campaign-donation";
-import { fundPayload, type FundInput } from "../../../../src/escrow/validation";
-import {
-  guard,
-  invalid,
-  object,
-  parseJson,
-  tw,
-} from "../../../../src/escrow/server";
+import { forward, guard } from "../../../../src/escrow/proxy";
 
 export async function POST(request: Request) {
+  const body = await request.text();
   let campaignRequest = false;
+  let intent: unknown;
   try {
-    const input = object(await parseJson(request));
-    campaignRequest = "campaignId" in input;
-    const blocked = guard(request, campaignRequest ? "campaign-donation" : "demo");
-    if (blocked) return blocked;
-    if (campaignRequest) {
-      const result =
-        input.intent === "preview"
-          ? await previewCampaignDonation(request, input)
-          : await prepareCampaignDonation(request, input);
-      return Response.json(result);
-    }
-    const payload = fundPayload(input as FundInput);
-    return tw("/escrow/single-release/v2/fund", payload);
-  } catch (error) {
-    return campaignRequest ? donationError(error) : invalid(error);
+    const parsed: unknown = JSON.parse(body);
+    campaignRequest = typeof parsed === "object" && parsed !== null && "campaignId" in parsed;
+    intent = typeof parsed === "object" && parsed !== null ? (parsed as { intent?: unknown }).intent : undefined;
+  } catch {
+    // cuerpo inválido: se tratará como flujo demo y la API valida
   }
+  const blocked = guard(request, campaignRequest ? "campaign-donation" : "demo");
+  if (blocked) return blocked;
+  const path = campaignRequest
+    ? intent === "preview"
+      ? "donations/preview"
+      : "donations/prepare"
+    : "escrow/fund";
+  return forward(request, path, body);
 }

@@ -66,6 +66,62 @@ export class DonationsController {
     );
   }
 
+  @Post('donations/preview')
+  async preview(
+    @Headers('authorization') header: string,
+    @Body() body: unknown,
+  ) {
+    const { campaignId, address } = validate(
+      z.strictObject({ campaignId: z.uuid(), address: z.string().regex(/^G[A-Z2-7]{55}$/) }),
+      body,
+    );
+    return this.donations.preview(
+      await this.sessions.subject(header),
+      campaignId,
+      address,
+    );
+  }
+
+  @Post('donations/prepare')
+  async prepare(
+    @Headers('authorization') header: string,
+    @Headers('idempotency-key') key: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const input = validate(
+      z.strictObject({ campaignId: z.uuid(), walletId: z.uuid(), amount: z.string().max(24) }),
+      body,
+    );
+    const idemKey = validate(z.uuid(), key);
+    return this.donations.prepare(
+      await this.sessions.subject(header),
+      input,
+      idemKey,
+    );
+  }
+
+  @Post('donations/submit')
+  async submit(
+    @Headers('authorization') header: string,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const { donationId, signedXdr } = validate(
+      z.strictObject({
+        donationId: z.uuid(),
+        signedXdr: z.string().min(100).max(19000).regex(/^[A-Za-z0-9+/=]+$/),
+      }),
+      body,
+    );
+    const result = await this.donations.submit(
+      await this.sessions.subject(header),
+      { donationId },
+      signedXdr,
+    );
+    response.status(202);
+    return result;
+  }
+
   @Post('campaigns/:id/contributions')
   async reconcile(
     @Headers('authorization') header: string,

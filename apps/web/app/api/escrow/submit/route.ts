@@ -1,35 +1,16 @@
-import {
-  donationError,
-  submitCampaignDonation,
-} from "../../../../src/escrow/campaign-donation";
-import {
-  guard,
-  invalid,
-  object,
-  parseJson,
-  tw,
-} from "../../../../src/escrow/server";
+import { forward, guard } from "../../../../src/escrow/proxy";
 
 export async function POST(request: Request) {
+  const body = await request.text();
   let campaignRequest = false;
   try {
-    const input = object(await parseJson(request));
-    campaignRequest = "donationId" in input;
-    const blocked = guard(request, campaignRequest ? "campaign-donation" : "demo");
-    if (blocked) return blocked;
-    const { signedXdr } = input;
-    if (
-      typeof signedXdr !== "string" ||
-      signedXdr.length < 100 ||
-      signedXdr.length > 19_000 ||
-      !/^[A-Za-z0-9+/=]+$/.test(signedXdr)
-    ) {
-      throw new Error("El XDR firmado es inválido.");
-    }
-    if (campaignRequest)
-      return await submitCampaignDonation(request, input, signedXdr);
-    return tw("/stellar/send-transaction", { signedXdr });
-  } catch (error) {
-    return campaignRequest ? donationError(error) : invalid(error);
+    const parsed: unknown = JSON.parse(body);
+    campaignRequest = typeof parsed === "object" && parsed !== null && "donationId" in parsed;
+  } catch {
+    // cuerpo inválido: se tratará como flujo demo y la API valida
   }
+  const blocked = guard(request, campaignRequest ? "campaign-donation" : "demo");
+  if (blocked) return blocked;
+  const path = campaignRequest ? "donations/submit" : "escrow/send-transaction";
+  return forward(request, path, body);
 }

@@ -7,7 +7,7 @@ import { Alert, Box, Button, Container, Paper, Stack, TextField, Typography } fr
 import { SiteHeader } from "../components/SiteHeader";
 import { useSessionProfile } from "../auth/useSessionProfile";
 import { updateCampaignEscrow } from "../campaigns/api";
-import { fundPayload, USDC_ISSUER } from "./validation";
+import { fundPayload, USDC_ISSUER } from "@humanitarian-platform/shared";
 
 type Build = { unsignedXdr: string; txHash: string; contractId?: string };
 type Submitted = { txHash: string; ledger: number; contractId?: string; code?: string };
