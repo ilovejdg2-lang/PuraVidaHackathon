@@ -2,25 +2,27 @@
 
 Monorepo de la **Humanitarian Platform** (PuraVida / Stellar Hackathon 2026): presentación, API, paquetes compartidos e infraestructura on-chain, más contratos Soroban.
 
-Esta entrega deja **tokens grayscale SSOT** (`tokens/tokens.json` → Holocron + MUI + Pele), layout Holocron full-width, Diátaxis (How-to / Desarrollo / API Reference / Modelo de Negocio) y el primer OpenSpec para `/opsx-apply`.
+Esta entrega deja **tokens grayscale SSOT** (`tokens/tokens.json` → Holocron + MUI + Pele), layout Holocron full-width, Diátaxis (How-to / Desarrollo / API Reference / Modelo de Negocio), el primer OpenSpec para `/opsx-apply`, y un **backend desacoplamiento del frontend** (la lógica de DB/escrow vive en el API, no en web).
 
 ## Requisitos previos
 
 - Node.js `24.9.0` (ver `.nvmrc`)
 - pnpm `11.1.2`
 - Rust stable + target `wasm32v1-none`
-- Stellar CLI `30.0.1` (`stellar contract build`)
+- Stellar CLI `25.1.0` local (`~/.cargo/bin/stellar`); el contenedor Rust usa `30.0.1` (`stellar contract build`)
 - OpenSpec CLI `≥ 1.10` (`openspec`) para propose/apply en este repo
+- Podman rootless (dogfood local; ver `Makefile`)
 
 ## Estructura (nombres de producto)
 
 ```text
-apps/web                     Presentación — Humanitarian Web
-apps/api                     Adaptador HTTP / Application API
-packages/shared              Tipos compartidos (dominio liviano)
+apps/web                     Presentación — Humanitarian Web (UI + proxy delgado al API)
+apps/api                     Adaptador HTTP / Application API (dueño de datos y escrow)
+packages/shared              Tipos compartidos (dominio liviano) + helpers Trustless Work
 packages/stellar             Infraestructura Stellar (SDK) — no importar desde use-cases
 packages/config              Tooling TS/ESLint
 contracts/donation-manager   Contrato on-chain (Rust / Soroban)
+infra/                      Provisionamiento: Vercel, Render, Neon, Auth.js, GCP
 business/                    Business Brain + BMC + JTBD (Holocron)
 tokens/                      Design tokens SSOT (grayscale) → Holocron/MUI
 docs-site/                   Holocron Vite (Podman / pnpm docs:dev)
@@ -28,8 +30,6 @@ openspec/                    Spec store local (OPSX: propose → apply)
 ```
 
 ## Clean Architecture — capas
-
-Los nombres en diagramas usan **roles humanitarios / Clean Architecture**, no el stack en el id del nodo.
 
 ```mermaid
 flowchart TB
@@ -44,30 +44,35 @@ flowchart TB
   end
   subgraph infra_ts [Infrastructure_TypeScript]
     StellarInfra[packages/stellar]
-    SdpClientFuture[packages/sdp-client_fase2]
   end
   subgraph infra_rust [Infrastructure_on_chain_Rust]
     DonationContract[contracts/donation-manager]
   end
+  subgraph infra_prov [Infrastructure_provisioning]
+    Infra[infra/]
+  end
   HumanitarianWeb --> SharedTypes
   HumanitarianApi --> SharedTypes
-  HumanitarianWeb -->|"fase1: firmas / G-address"| StellarInfra
-  HumanitarianApi -.->|"fase2: secrets / proxy"| SdpClientFuture
+  HumanitarianWeb -->|"proxy HTTP /v1"| HumanitarianApi
+  HumanitarianApi -->|"puertos (adapters)"| StellarInfra
   StellarInfra -->|"invokeHostFunction"| DonationContract
+  Infra -.->|"Vercel/Render/Neon/GCP"| HumanitarianWeb
+  Infra -.->|"Render/Neon"| HumanitarianApi
 ```
 
 | Capa | Path | Qué ocurre |
 | --- | --- | --- |
-| Presentation | `apps/web` | Humanitarian Web (tema MUI en grises). Billetera embebida (Cavos) firma en el cliente. |
-| Application | `apps/api` | Adaptadores HTTP Nest. **Fase 1:** opcional. **Fase 2:** guarda secretos SDP y proxea desembolsos. |
-| Domain (shared) | `packages/shared` | Tipos/contratos livianos entre web y API. |
+| Presentation | `apps/web` | Humanitarian Web (MUI). Billetera Cavos firma en el cliente. **Sin lógica de DB**: solo llama al API (`/v1/*`; `/api/escrow/*` son proxies). |
+| Application | `apps/api` | Nest. **Dueño de datos/escrow**. Acceso a datos vía **puertos/adapters** (`apps/api/src/*/repository.ts` + `postgres.repository.ts`). |
+| Domain (shared) | `packages/shared` | Tipos/contratos livianos + helpers de Trustless Work (`trustless-work.ts`). |
 | Infrastructure TS | `packages/stellar` | Horizon/RPC, armado de txs, `contract.Client`. Use-cases Nest **no** importan el SDK directo. |
 | Infrastructure on-chain | `contracts/*` | Rust `#![no_std]`, target `wasm32v1-none`, build con `stellar contract build`. |
+| Infrastructure provisioning | `infra/` | Config de Vercel/Render/Neon/Auth.js/GCP + templates de secretos (ver `infra/README.md`). |
 
 ### Middleware / API (responsabilidades)
 
-- **Hoy (fase 1):** el camino crítico del raise on-chain **no** exige Nest.
-- **Fase 2 (issues de equipo):** Nest actúa como *middleware de borde* — auth de servicio, API keys, rate-limit, y proxy a SDP. La API key de *Financial Controller* del SDP **nunca** va al browser; ver issue de equipo (no documentar secretos aquí).
+- **Datos y escrow:** `apps/api` ejecuta todo el SQL (`resq.*`), escrow Trustless Work y verificación Stellar. Web no toca `pg`.
+- **Más (issues de equipo):** auth de servicio, API keys, rate-limit, y proxy a SDP. La API key de *Financial Controller* del SDP **nunca** va al browser.
 
 ### TypeScript vs Rust
 
@@ -95,10 +100,44 @@ Códigos públicos: aporte `PV-…`, paquete/etiqueta `PK-…`. Correo por zona 
 
 ## Base de datos (Neon / Postgres)
 
-La API conecta a Postgres vía `DATABASE_URL` (`packages/shared/src/postgres.ts`). Puede apuntar a la DB alojada en Supabase o a **Neon**. El auth sigue en Supabase y requiere `SUPABASE_URL`.
+La API conecta a Postgres vía `DATABASE_URL` (`packages/shared/src/postgres.ts`). Puede apuntar a la DB alojada en Supabase o a **Neon**. El auth sigue en Supabase (temporal) y requiere `SUPABASE_URL`.
 
 - Cómo preparar Neon y aplicar migraciones: [how-to/database/neon-postgres](how-to/database/neon-postgres).
 - Migraciones en `supabase/migrations/*.sql`; aplicar con `node apps/api/scripts/apply-neon-migrations.mjs`.
+- Templates de env: `infra/neon/.env.example`.
+
+## Despliegue
+
+Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + **Neon (DB)** + **Auth.js**. Detalle en [how-to/deployment.md](how-to/deployment.md); config en `infra/`.
+
+| Capa | Plataforma | Config |
+| --- | --- | --- |
+| Frontend | Vercel | `infra/vercel/` (previews por PR) |
+| Backend | Render | `infra/render/render.yaml` |
+| DB | Neon | `infra/neon/` |
+| Auth | Auth.js v5 | `infra/auth/` (`AUTH_SECRET` compartido) |
+| OAuth Google | GCP | `infra/gcp/` (pendiente) |
+
+## Auth / OAuth
+
+- **Auth.js v5** vive en la app Next; el API verifica el JWT (`AUTH_SECRET` compartido).
+- **GitHub OAuth** primero (no requiere proyecto GCP).
+- **Google OAuth** requiere un proyecto GCP (gratuito); wildcard redirect para previews de Vercel. Ver `infra/gcp/README.md`.
+
+## Build & caché
+
+- `node_modules` se comparte entre worktrees vía caché XDG (`worktree-symlink-pnpm-build.sh`).
+- **Outputs de build (`.next`, `dist`) quedan locales** — no se symlinkean (motivo: resolución ESM de módulos no hoisted). Ver `docs/engineering/findings-2026-12-05.md`.
+
+## Stellar / testnet local
+
+- CLI local instalado (`stellar 25.1.0`). El contenedor Rust (`make contracts-test/build`) instala `stellar-cli 30.0.1` en caché.
+- Testnet local: `make stellar-up` (Podman rootless + `stellar/quickstart`, `:8000`). Alternativa CLI `stellar container start` (asume Docker). Ver `how-to/stellar/local-network.md`.
+
+## Documentación de hallazgos
+
+- `docs/engineering/findings-2026-12-05.md` — decisiones, causas raíz y correcciones.
+- `docs/engineering/adapters.md` — patrón port/adapter e inventario de contextos.
 
 ## OpenSpec / OPSX (equipo)
 
@@ -110,7 +149,13 @@ openspec status --change "<change-id>"
 # Tras revisar artifacts: /opsx-apply (Cursor) o /opsx:apply (Claude)
 ```
 
-## Instalación
+## Instalación y dogfood local
+
+```bash
+make bootstrap    # doctor → install → tokens → shared/stellar → web/api → contracts → stellar-up → dev
+```
+
+O manual:
 
 ```bash
 pnpm install --frozen-lockfile
@@ -121,11 +166,14 @@ pnpm build
 
 | Comando | Uso |
 | --- | --- |
+| `make bootstrap` | Bootstrap completo Podman rootless (web + api + contracts + Stellar local) |
+| `make verify` | Build de capas + tests de contracts (sin server) |
+| `make stellar-up/down/status` | Testnet local (Quickstart) |
+| `make contracts-test/build` | `cargo test` / `stellar contract build` |
 | `pnpm dev` | Paquetes + web (`3000`) + API (`3001`) |
 | `pnpm dev:web` | Solo Humanitarian Web |
 | `pnpm build` | Apps + paquetes TS |
-| `pnpm contracts:build` | WASM vía Stellar CLI |
 
 ## Contratos
 
-`contracts/donation-manager` es plantilla oficial (`hello`). `DonationManager` real = issue de equipo.
+`contracts/donation-manager` es plantilla oficial (`hello`). `DonationManager` real = issue de equipo. Testing según [contract-testing](how-to/stellar/contract-testing) (unit → mocking/auth/events → integration → técnicas pesadas).
