@@ -5,7 +5,6 @@ import { Box, Button } from "@mui/material";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSessionProfile } from "../auth/useSessionProfile";
-import { TestnetBanner } from "./TestnetBanner";
 
 const links = [
   { href: "/", label: "Inicio" },
@@ -44,7 +43,6 @@ export function SiteHeader() {
 
   return (
     <Box component="header" sx={{ bgcolor: "background.paper" }}>
-      <TestnetBanner />
       <Box
         sx={{
           position: "relative",
@@ -74,7 +72,7 @@ export function SiteHeader() {
         >
           <Box
             component="img"
-            src="/brand/hummingbird-black.png"
+            src="/brand/hummingbird-black.svg"
             alt=""
             width={48}
             height={33}

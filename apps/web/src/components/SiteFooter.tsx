@@ -26,7 +26,7 @@ export function SiteFooter() {
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
             <Box
               component="img"
-              src="/brand/hummingbird-orange.png"
+              src="/brand/hummingbird-orange.svg"
               alt=""
               width={58}
               height={40}
