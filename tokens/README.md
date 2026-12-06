@@ -46,34 +46,11 @@ el `hex` o `rgba` indicado. El script `build-readme.mjs` regenera estos bloques 
 
 ---
 
-## Escala base (`color.*` en `tokens.json`)
+## Marca CORA (`color.brand.*`)
 
-Referencia W3C directa en el SSOT (no pasa por `semantic`).
-
-<Color>
-  <Color.Row title="Grises (rampa conservada)">
-    <Color.Item name="gray.50" value="#fafafa" />
-    <Color.Item name="gray.100" value="#f5f5f5" />
-    <Color.Item name="gray.200" value="#eeeeee" />
-    <Color.Item name="gray.300" value="#e0e0e0" />
-    <Color.Item name="gray.400" value="#bdbdbd" />
-    <Color.Item name="gray.500" value="#9e9e9e" />
-    <Color.Item name="gray.600" value="#757575" />
-    <Color.Item name="gray.700" value="#616161" />
-    <Color.Item name="gray.800" value="#424242" />
-    <Color.Item name="gray.900" value="#212121" />
-    <Color.Item name="gray.950" value="#1b1b1b" />
-  </Color.Row>
-</Color>
-
-<Color>
-  <Color.Row title="Neutros">
-    <Color.Item name="white" value="#ffffff" />
-    <Color.Item name="black" value="#000000" />
-  </Color.Row>
-</Color>
-
-### Marca CORA (`color.brand.*`)
+La paleta activa del monorepo es **CORA**. Se define directamente en el SSOT bajo
+`color.brand.*` y alimenta todos los semánticos de abajo (`semantic.light.*` /
+`semantic.dark.*`): nada de lo que se muestra o consume se escribe a mano.
 
 <Color>
   <Color.Row title="Paleta CORA">
@@ -90,8 +67,9 @@ Referencia W3C directa en el SSOT (no pasa por `semantic`).
   </Color.Row>
 </Color>
 
-El script `scripts/tokens/build.mjs` usa `semantic.light.*` para `primary` / `secondary` en
-MUI, y `color.gray.500` para `text.disabled`. La paleta CORA alimenta los semánticos de abajo.
+La paleta CORA alimenta los semánticos Holocron y el tema MUI activo (`brandedTheme.ts`).
+Los semánticos resueltos se despliegan más abajo; la escala de grises queda como referencia
+W3C secundaria más adelante.
 
 ---
 
@@ -191,6 +169,39 @@ variables CSS (prefijo `--`).
     <Color.Item name="success" value="#f9f8f3" />
   </Color.Row>
 </Color>
+
+---
+
+## Escala de grises (`color.gray.*`)
+
+Referencia W3C directa en el SSOT (no pasa por `semantic`). Rampa conservada por
+compatibilidad (`primary`/`secondary` extremos, `text.disabled`).
+
+<Color>
+  <Color.Row title="Grises (rampa conservada)">
+    <Color.Item name="gray.50" value="#fafafa" />
+    <Color.Item name="gray.100" value="#f5f5f5" />
+    <Color.Item name="gray.200" value="#eeeeee" />
+    <Color.Item name="gray.300" value="#e0e0e0" />
+    <Color.Item name="gray.400" value="#bdbdbd" />
+    <Color.Item name="gray.500" value="#9e9e9e" />
+    <Color.Item name="gray.600" value="#757575" />
+    <Color.Item name="gray.700" value="#616161" />
+    <Color.Item name="gray.800" value="#424242" />
+    <Color.Item name="gray.900" value="#212121" />
+    <Color.Item name="gray.950" value="#1b1b1b" />
+  </Color.Row>
+</Color>
+
+<Color>
+  <Color.Row title="Neutros">
+    <Color.Item name="white" value="#ffffff" />
+    <Color.Item name="black" value="#000000" />
+  </Color.Row>
+</Color>
+
+El script `scripts/tokens/build.mjs` usa `color.gray.*` para los tonos `light` / `dark` de
+`primary` y `secondary` en MUI, y `color.gray.500` para `text.disabled`.
 
 ---
 
