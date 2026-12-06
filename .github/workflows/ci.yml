@@ -74,8 +74,8 @@ jobs:
       - name: Build contracts
         run: stellar contract build
 
-  linter:
-    name: MegaLinter
+  lint-ts:
+    name: MegaLinter TS
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,12 +94,46 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/megalinter
-          key: ${{ runner.os }}-megalinter-${{ github.sha }}
+          key: ${{ runner.os }}-megalinter-ts-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-megalinter-
+            ${{ runner.os }}-megalinter-ts-
 
-      - name: MegaLinter
-        uses: oxsecurity/megalinter@v8
+      - name: MegaLinter (javascript)
+        uses: oxsecurity/megalinter/flavors/javascript@v8
         env:
+          MEGALINTER_CONFIG: .megalinter-ts.yml
           VALIDATE_ALL_CODEBASE: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  lint-docs:
+    name: MegaLinter docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache MegaLinter
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/megalinter
+          key: ${{ runner.os }}-megalinter-docs-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-megalinter-docs-
+
+      - name: MegaLinter (documentation)
+        uses: oxsecurity/megalinter/flavors/documentation@v8
+        env:
+          MEGALINTER_CONFIG: .megalinter-docs.yml
+          VALIDATE_ALL_CODEBASE: true
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  lint-shell:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: ShellCheck
+        run: shellcheck --external-sources $(git ls-files '*.sh')
