@@ -1,3 +1,9 @@
+---
+rendering: static
+title: Tokens de diseño
+description: Fuente única de verdad (SSOT) — paleta CORA y forma del monorepo.
+---
+
 # Tokens de diseño
 
 `tokens/tokens.json` es la **fuente única de verdad (SSOT)** para color y forma del monorepo.
