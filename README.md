@@ -93,6 +93,13 @@ Corte de bienes (Nest + Supabase, sin Stellar en el camino):
 
 Códigos públicos: aporte `PV-…`, paquete/etiqueta `PK-…`. Correo por zona = `mail_outbox` sandbox (sin SMTP). GPS en vivo fuera de alcance.
 
+## Base de datos (Neon / Postgres)
+
+La API conecta a Postgres vía `DATABASE_URL` (`packages/shared/src/postgres.ts`). Puede apuntar a la DB alojada en Supabase o a **Neon**. El auth sigue en Supabase y requiere `SUPABASE_URL`.
+
+- Cómo preparar Neon y aplicar migraciones: [how-to/database/neon-postgres](how-to/database/neon-postgres).
+- Migraciones en `supabase/migrations/*.sql`; aplicar con `node apps/api/scripts/apply-neon-migrations.mjs`.
+
 ## OpenSpec / OPSX (equipo)
 
 Este repo es un **root OpenSpec local** (`openspec/`). Comandos Cursor: `.cursor/commands/opsx-*.md`. Skills: `.agents/skills/openspec-*`.

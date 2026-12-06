@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Symlink pnpm/npm build artifacts for a worktree (or current checkout).
+# Symlink pnpm dependencies for a worktree (or current checkout).
 #
-# Shares heavy dirs across worktrees via XDG cache so each tree does not
-# reinstall: node_modules (root), docs-site/node_modules, apps/web/.next.
+# Shares the heavy `node_modules` dep across worktrees via XDG cache so each
+# tree does not reinstall. Build outputs (.next, dist) are intentionally NOT
+# symlinked: they are disposable, and relocating them out of the tree breaks
+# ESM resolution of non-hoisted modules (e.g. `pg`) because
+# `apps/web/node_modules` is not mirrored in the cache → ERR_MODULE_NOT_FOUND.
 #
 # Usage:
 #   bash .agents/scripts/worktree-symlink-pnpm-build.sh [worktree-path]
@@ -55,12 +58,12 @@ link_artifact() {
   fi
 }
 
-# pnpm workspace root + Next/API build caches.
+# pnpm workspace root only. Build outputs (.next, dist) stay local — see
+# header comment (ESM resolution of non-hoisted modules).
 # NOT docs-site/node_modules: Holocron runs under Podman with
 # -v "$WT:/work" — a symlink into XDG cache is outside that mount and breaks SSR.
 link_artifact "node_modules"
-link_artifact "apps/web/.next"
-link_artifact "apps/api/dist"
+
 
 echo "OK: pnpm build artifact symlinks → $CACHE_ROOT" | tee -a "$LOG"
 echo "log: $LOG"

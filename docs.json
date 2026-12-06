@@ -52,6 +52,11 @@
             ]
           },
           {
+            "group": "Base de datos / Neon",
+            "expanded": true,
+            "pages": ["how-to/database/neon-postgres"]
+          },
+          {
             "group": "Stellar / Soroban",
             "expanded": true,
             "pages": [
