@@ -28,6 +28,10 @@ pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Subagent artifacts (subordinate handoff docs)
+subordinate-*.md
+**/subordinate-*.md
+
 # Tests
 coverage/
 
