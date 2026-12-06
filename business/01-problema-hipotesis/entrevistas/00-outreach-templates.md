@@ -9,8 +9,8 @@ source: business/Propuesta Inicial.docx
 
 # Plantillas de outreach — Humanitarian Platform
 
-> Segmento inicial sugerido: **operadores de albergues / ONG** que coordinaron ayuda en un desastre reciente en LATAM; segundo: **donantes** que dieron dinero o suministros.
-> Incentivo placeholder: resumen de findings + agradecimiento (ajustar OT-3 en diálogo).
+> Segmento inicial (decidido 2026-12-06): **operadores de albergues / ONG** que coordinaron ayuda en un desastre reciente en LATAM. Segundo: **donantes**; luego proveedores y autoridad.
+> Incentivo (OT-3): resumen de findings + acceso temprano al producto + café/gift card si les gustó.
 
 ---
 
@@ -110,11 +110,46 @@ cuando cerremos esta ronda.
 
 ---
 
-## Canales (completar OT-2)
+## Template 6 — Referral con gift card (reduce CAC temprano)
 
-- [ ] Conexiones personales
-- [ ] LinkedIn
-- [ ] Comunidades (Slack/Discord humanitario / Stellar)
-- [ ] Eventos / hackathon
-- [ ] Cold email
-- [ ] Referidos post-entrevista
+> Uso: tras la entrevista, agradecer y **ofrecer una gift card a cambio de una referencia que
+> complete una entrevista calificada**. Esto convierte al entrevistado en un canal de
+> adquisición barato (por confianza, no por ads). La gift card se da por **referencia efectiva**
+> (el referido completa la entrevista), no solo por el referidor "decir un nombre".
+
+```
+Hola [Nombre],
+
+Gracias de nuevo por la entrevista, fue muy útil.
+
+Si conocés a otra persona que haya operado un albergue, coordinado entregas o
+respondido a un desastre reciente, me encantaría presentarle lo mismo. Si esa
+persona completa la conversación, te envío una gift card de [monto] como
+agradecimiento (y a la persona referida también le va una).
+
+¿Me presentás a alguien?
+```
+
+### Cómo se mide en el CAC temprano
+
+- Métrica: **costo por entrevista calificada** (proxy de CAC mientras no hay compras).
+- Fórmula: `CAC_referido = costo_gift_card / (referidos_que_completaron_entrevista)`.
+- Como un solo referidor puede traer varios, y la conversión por confianza es alta, este costo
+  suele quedar **muy por debajo** del de cold email u otros canales pagos.
+- Registro: en cada `entrevista-NN-<segmento>/summary.md`, anotar si la persona trajo una
+  referencia y si esa referencia completó (para alimentar la métrica).
+- **Importante:** la gift card por **entrevista** es un costo de research (no reduce CAC); la
+  gift card por **referencia efectiva** sí reduce CAC. Usar solo la segunda para esta métrica.
+
+---
+
+## Canales (OT-2 — completados 2026-12-06)
+
+- [x] Conexiones personales
+- [x] LinkedIn
+- [x] Comunidades (Slack/Discord humanitario / Stellar)
+- [x] Eventos / hackathon
+- [x] Cold email
+- [x] **WhatsApp** (mensajes directos)
+- [x] **Instagram / TikTok** (perfiles de ONG locales y coordinadores)
+- [x] Referidos post-entrevista (Template 6)
