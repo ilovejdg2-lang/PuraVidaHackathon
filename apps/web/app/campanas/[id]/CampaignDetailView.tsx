@@ -26,7 +26,7 @@ import {
   statusLabel,
 } from "../../../src/campaigns/labels";
 import { listMaterialPoints } from "../../../src/materials/api";
-import { unitLabel } from "../../../src/materials/labels";
+import { needLifecycleLabel, unitLabel } from "../../../src/materials/labels";
 
 type LoadState =
   | { status: "loading"; id: string }
@@ -334,9 +334,30 @@ export default function CampaignDetailView() {
                           pt: 2,
                         }}
                       >
-                        <Typography sx={{ fontWeight: 600 }}>
-                          {need.itemLabel ?? need.title}
-                        </Typography>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            mb: 0.25,
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <Typography sx={{ fontWeight: 600 }}>
+                            {need.itemLabel ?? need.title}
+                          </Typography>
+                          {(() => {
+                            const label = needLifecycleLabel(need.lifecycleStatus);
+                            return label ? (
+                              <Chip
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                                label={label}
+                              />
+                            ) : null;
+                          })()}
+                        </Box>
                         <Typography variant="body2" color="text.secondary">
                           {need.presentation
                             ? `${need.presentation} · `
