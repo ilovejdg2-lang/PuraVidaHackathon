@@ -87,7 +87,8 @@
               "engineering/adapters",
               "engineering/findings/2026-12-05",
               "engineering/local-contract-testing",
-              "engineering/git-workflow"
+              "engineering/git-workflow",
+              "engineering/patterns"
             ]
           },
           {
