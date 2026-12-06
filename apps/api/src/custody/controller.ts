@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Get, Headers, Inject, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { z } from 'zod';
-import { SupabaseSession } from '../identity/session.js';
+import { AuthJsSession } from '../identity/session.js';
 import { CustodyService } from './service.js';
 
 const uuid = z.uuid();
@@ -29,7 +29,7 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 export class CustodyController {
   constructor(
     @Inject(CustodyService) private readonly custody: CustodyService,
-    @Inject(SupabaseSession) private readonly session: SupabaseSession,
+    @Inject(AuthJsSession) private readonly session: AuthJsSession,
   ) {}
 
   @Post('deploy/prepare') async prepareDeploy(

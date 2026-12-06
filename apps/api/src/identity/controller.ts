@@ -16,7 +16,7 @@ import {
 import { z } from 'zod';
 import { geoPrefsBody } from '../materials/validation.js';
 import { IdentityService } from './service.js';
-import { SupabaseSession } from './session.js';
+import { AuthJsSession } from './session.js';
 
 const profileContactBody = z.strictObject({
   phone: z.string().trim().min(5).max(40),
@@ -25,7 +25,10 @@ const profileContactBody = z.strictObject({
 });
 
 const uuid = z.uuid(),
-  label = z.string().trim().min(1).max(150);
+  label = z.string().trim().min(1).max(150),
+  // Profile ids are provider subject ids (e.g. GitHub ids as strings), not
+  // necessarily UUIDs; org/wallet ids stay as DB-generated UUIDs.
+  ref = z.string().trim().min(1);
 const admin = z.strictObject({
   reason: z.string().trim().min(1).max(500),
   change: z.discriminatedUnion('op', [
@@ -43,19 +46,19 @@ const admin = z.strictObject({
     z.strictObject({
       op: z.literal('member'),
       org: uuid,
-      user: uuid,
+      user: ref,
       role: z.enum(['operator', 'viewer']),
       active: z.boolean(),
     }),
     z.strictObject({
       op: z.literal('profile'),
-      user: uuid,
+      user: ref,
       active: z.boolean(),
     }),
     z.strictObject({
       op: z.literal('designate'),
       org: uuid,
-      user: uuid,
+      user: ref,
       wallet: uuid,
     }),
   ]),
@@ -69,7 +72,7 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 export class IdentityController {
   constructor(
     @Inject(IdentityService) private readonly identity: IdentityService,
-    @Inject(SupabaseSession) private readonly session: SupabaseSession,
+    @Inject(AuthJsSession) private readonly session: AuthJsSession,
   ) {}
   @Get('me') async me(@Headers('authorization') header?: string) {
     return this.identity.me(await this.session.subject(header));

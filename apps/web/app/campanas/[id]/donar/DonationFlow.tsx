@@ -20,6 +20,7 @@ import { AccountWalletProvider } from "../../../cuenta/wallet";
 import { api } from "../../../cuenta/api";
 import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
+import { signIn } from "next-auth/react";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
 import { USDC_ISSUER } from "@humanitarian-platform/shared";
 
@@ -395,8 +396,7 @@ function Donate({
 }
 
 export default function DonationFlow({ campaignId }: { campaignId: string }) {
-  const { session, token, ready, supabase, profile, refresh } =
-    useSessionProfile();
+  const { session, token, ready, profile, refresh } = useSessionProfile();
   const search = useSearchParams();
   const economicNeedId = search.get("needId");
   const [authMessage, setAuthMessage] = useState("");
@@ -412,19 +412,17 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
       {authMessage && <Alert severity="error">{authMessage}</Alert>}
       {ready && !session && (
         <Button
-          disabled={!supabase}
           onClick={() => {
-            void supabase?.auth
-              .signInWithOAuth({
-                provider: "google",
-                options: { redirectTo: location.href },
-              })
-              .then(({ error }) => {
-                if (error) setAuthMessage(error.message);
-              });
+            void signIn("github", { redirectTo: location.href }).catch(
+              (error: unknown) => {
+                setAuthMessage(
+                  error instanceof Error ? error.message : "No se pudo iniciar sesión.",
+                );
+              },
+            );
           }}
         >
-          Entrar con Google
+          Entrar con GitHub
         </Button>
       )}
       {session && token && profile && !contactReady && (
@@ -445,15 +443,15 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
         <AccountWalletProvider
           session={session}
           getToken={async () => {
-            const next = await supabase?.auth.getSession();
-            return next?.data.session?.access_token ?? token;
+            if (!token) throw new Error("La sesión ha cambiado");
+            return token;
           }}
         >
           <Donate
             key={session.user.id}
             campaignId={campaignId}
             token={token}
-            userId={session.user.id}
+            userId={session.user.id!}
             economicNeedId={economicNeedId}
           />
         </AccountWalletProvider>

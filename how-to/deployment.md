@@ -51,13 +51,13 @@ Compartidos entre Vercel (web) y Render (API):
 Solo API (Render):
 
 - `DATABASE_URL`, `DATABASE_SSL_CA` → Neon.
-- `SUPABASE_URL` — **temporal**: mientras el auth migra desde Supabase.
+- `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` — solo para el almacenamiento privado de evidencias de custodia (no auth).
 - `TRUSTLESS_WORK_API_KEY`.
 
 Solo web (Vercel):
 
 - `NEXT_PUBLIC_API_URL` → dominio de Render (`https://<api>.onrender.com`).
-- `AUTH_SECRET`, + proveedores OAuth (`AUTH_GOOGLE_ID/SECRET`).
+- `AUTH_SECRET`, + proveedores OAuth (`AUTH_GITHUB_ID/SECRET`; `AUTH_GOOGLE_ID/SECRET` cuando exista GCP).
 
 ## Vercel previews + OAuth (importante)
 
