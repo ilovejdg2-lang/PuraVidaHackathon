@@ -1,14 +1,20 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { SessionProvider } from "next-auth/react";
 import { CssBaseline, ThemeProvider } from "@mui/material";
-import { grayscaleTheme } from "../theme/grayscaleTheme";
+import { CavosSessionProvider } from "../auth/CavosSessionProvider";
+import { PostHogIdentity } from "./PostHogIdentity";
+import { brandedTheme } from "../theme/brandedTheme";
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider theme={grayscaleTheme}>
+    <ThemeProvider theme={brandedTheme}>
       <CssBaseline />
-      {children}
+      <SessionProvider>
+        <CavosSessionProvider>{children}</CavosSessionProvider>
+        <PostHogIdentity />
+      </SessionProvider>
     </ThemeProvider>
   );
 }

@@ -19,6 +19,7 @@ out/
 .env
 .env.*
 !.env.example
+!.env.*.example
 
 # Logs
 *.log
@@ -46,8 +47,29 @@ target/
 # Linked worktrees — dev areas, not part of main's tree
 .agents/worktrees/
 
+# Dogfood / test evidence screenshots (local only)
+.agents/evidence/
+.agents/logs/
+**/screenshots/
+*.screenshot.png
+
 # OS and editors
 .DS_Store
 Thumbs.db
 .idea/
 *.swp
+
+# Python bytecode from agent hooks
+**/__pycache__/
+*.py[cod]
+
+
+# Build/log cache (repo-local)
+.cache/
+
+# OpenTofu local cache
+infra/neon/opentofu/.terraform/
+.neon
+
+# Vercel CLI link metadata (project id / org)
+.vercel

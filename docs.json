@@ -1,11 +1,11 @@
 {
   "$schema": "https://holocron.so/docs.json",
   "name": "Humanitarian Platform",
-  "description": "Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens grayscale SSOT.",
+  "description": "Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens SSOT — paleta CORA.",
   "colors": {
-    "primary": "#424242",
-    "light": "#9e9e9e",
-    "dark": "#212121"
+    "primary": "#FF6743",
+    "light": "#EFEFE7",
+    "dark": "#191919"
   },
   "appearance": {
     "default": "system"
@@ -42,13 +42,46 @@
             "pages": ["how-to/getting-started/index"]
           },
           {
+            "group": "Materiales",
+            "expanded": true,
+            "pages": [
+              "how-to/materials/index",
+              "how-to/materials/material-tracking",
+              "how-to/materials/etiquetas-qr",
+              "how-to/materials/apply-migrations"
+            ]
+          },
+          {
+            "group": "Despliegue",
+            "expanded": true,
+            "pages": [
+              "how-to/deployment",
+              "how-to/database/neon-postgres"
+            ]
+          },
+          {
+            "group": "Analytics",
+            "expanded": true,
+            "pages": [
+              "how-to/analytics/index",
+              "how-to/analytics/posthog"
+            ]
+          },
+          {
+            "group": "Base de datos / Neon",
+            "expanded": true,
+            "pages": ["how-to/database/neon-postgres"]
+          },
+          {
             "group": "Stellar / Soroban",
             "expanded": true,
             "pages": [
               "how-to/stellar/clone-checklist",
               "how-to/stellar/local-network",
               "how-to/stellar/contract-testing",
-              "how-to/stellar/unit-tests"
+              "how-to/stellar/unit-tests",
+              "how-to/stellar/economic-donations",
+              "how-to/stellar/trustless-work-escrow"
             ]
           },
           {
@@ -66,7 +99,12 @@
             "expanded": true,
             "pages": [
               "engineering/architecture/key-concepts",
-              "docs/adr/0001-clean-architecture-layers-cavos-minimal"
+              "docs/adr/0001-clean-architecture-layers-cavos-minimal",
+              "docs/engineering/adapters",
+              "docs/engineering/findings/2026-12-05",
+              "docs/engineering/local-contract-testing",
+              "docs/engineering/git-workflow",
+              "docs/engineering/patterns"
             ]
           },
           {
@@ -88,7 +126,16 @@
           {
             "group": "Primeros pasos",
             "expanded": true,
-            "pages": ["api/overview", "api/authentication", "..."]
+            "pages": [
+              "api/overview",
+              "api/authentication",
+              "api/identity",
+              "api/campaigns",
+              "api/materials",
+              "api/custody",
+              "api/transparency",
+              "..."
+            ]
           }
         ]
       },
@@ -113,6 +160,8 @@
               "business/01-problema-hipotesis/06-investigacion-mercado",
               "business/01-problema-hipotesis/07-lluvia-supuestos",
               "business/01-problema-hipotesis/entrevistas/index",
+              "business/01-problema-hipotesis/entrevistas/01-plan-ejecucion-entrevistas",
+              "business/01-problema-hipotesis/entrevistas/cuestionario-entrevista-problema",
               "business/01-problema-hipotesis/entrevistas/00-outreach-templates",
               "business/01-problema-hipotesis/entrevistas/00-script-entrevista",
               "business/01-problema-hipotesis/entrevistas/00-patrones"
@@ -140,6 +189,7 @@
               "business/02-solucion-validacion/14-metricas-de-impacto",
               "business/02-solucion-validacion/15-relaciones-con-clientes",
               "business/02-solucion-validacion/16-entrevista-solucion",
+              "business/02-solucion-validacion/15a-scorecard-validacion-hipotesis",
               "business/02-solucion-validacion/17-experimento-mvp",
               "business/02-solucion-validacion/18-arquitectura-capas-monorepo"
             ]

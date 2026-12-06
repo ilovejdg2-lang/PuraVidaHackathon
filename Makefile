@@ -25,15 +25,16 @@ API_PORT ?= 3001
 STELLAR_NAME ?= puravida-stellar
 STELLAR_PORT ?= 8000
 STELLAR_IMAGE ?= docker.io/stellar/quickstart:latest
-LOG_DIR ?= $(HOME)/.local/share/humanitarian-platform/logs
+LOG_DIR ?= $(ROOT)/.cache/logs
 
 PODMAN_NODE := bash "$(ROOT)/.agents/scripts/podman-node.sh"
 PODMAN_RUST := bash "$(ROOT)/.agents/scripts/podman-rust.sh"
 PODMAN_STELLAR := bash "$(ROOT)/.agents/scripts/podman-stellar-quickstart.sh"
 
-.PHONY: help doctor bootstrap docs-bootstrap verify \
+.PHONY: help doctor bootstrap bootstrap-host docs-bootstrap verify \
 	tokens domain presentation application infra-ts infra-onchain docs \
-	install build lint typecheck lint-shell \
+	install build lint typecheck lint-shell test test-integration \
+	db-migrate db-seed stop \
 	sync-agents symlink-build image-node \
 	dev dev-web dev-api down \
 	docs-up docs-down docs-logs docs-status \
@@ -47,6 +48,11 @@ help:
 	@echo "  make sync-agents         # .agents SSOT → .cursor/.claude symlinks"
 	@echo "  make symlink-build       # host cache symlinks (mounted into Podman)"
 	@echo "  make bootstrap           # web+api+contracts + Stellar local :$(STELLAR_PORT)"
+	@echo "  make bootstrap-host      # Windows/host path (no Podman): pnpm + migrate + tests"
+	@echo "  make db-migrate          # apply supabase/migrations to DATABASE_URL (Neon)"
+	@echo "  make db-seed             # idempotent Testnet emergencies seed"
+	@echo "  make test                # shared + api vitest"
+	@echo "  make stop | down         # stop containers / note host pids"
 	@echo "  make docs-bootstrap      # Holocron via Podman → :$(HOLOCRON_PORT)"
 	@echo "  make verify              # build all app layers in Podman (no long-run)"
 	@echo "  make down                # stop web/api/holocron/stellar containers"
@@ -248,9 +254,33 @@ down:
 verify: doctor tokens domain infra-ts presentation application infra-onchain contracts-test
 	@echo "verify OK (apps/web + apps/api + contracts + unit tests) via Podman rootless"
 
+# Host bootstrap (no Podman) — preferred on Windows / CI agents without Podman
+bootstrap-host:
+	@node "$(ROOT)/scripts/bootstrap/host-bootstrap.mjs"
+	@echo "bootstrap-host OK — see .cache/logs/host-bootstrap.log"
+	@echo "  With servers: pnpm bootstrap:start"
+	@echo "  Windows without Make: pnpm bootstrap"
+
+db-migrate:
+	@node "$(ROOT)/apps/api/scripts/apply-neon-migrations.mjs"
+
+db-seed:
+	@BOOTSTRAP_SEED=1 node "$(ROOT)/apps/api/scripts/seed-testnet-emergencies.mjs"
+
+test:
+	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm test
+
+test-integration: bootstrap-host
+	@echo "test-integration: host bootstrap (typecheck + vitest gates) OK"
+
+stop: down
+	@echo "stop OK (Podman containers). Host bootstrap pids: .cache/logs/host-bootstrap.pids"
+
 # App bootstrap: layers + unit tests + Quickstart local + web/api
 # Docs Holocron stays on make docs-bootstrap
+# Env: copy .env.*.example first; set DATABASE_URL for migrate inside containers via --env-file (manual until wired).
 bootstrap: doctor install tokens domain infra-ts presentation application infra-onchain contracts-test
+	@$(MAKE) down
 	@$(MAKE) stellar-up
 	@$(MAKE) dev
 	@echo "bootstrap LOCAL OK — Podman rootless dogfood"
@@ -260,6 +290,7 @@ bootstrap: doctor install tokens domain infra-ts presentation application infra-
 	@echo "  contracts:    WASM + cargo test OK"
 	@echo "  how-to:       how-to/stellar/local-network.md + unit-tests.md"
 	@echo "  Holocron:     make docs-bootstrap  (target separado)"
+	@echo "  Host/Windows: make bootstrap-host  or  pnpm bootstrap"
 
 # Holocron-only (still Podman rootless) — separate from app/testnet bootstrap
 docs-bootstrap: doctor tokens

@@ -1,20 +1,26 @@
 ---
 rendering: static
-title: Relaciones con los clientes
-description: Entregable del espacio 02 — Solución y validación — pendiente de completar (hackathon).
+title: Relaciones con clientes
+description: Ciclo de vida por rol — pre-llenado desde Propuesta Inicial (docx).
+status: draft
+skill: business-brain
+phase: 2
+focus: bmc
 ---
 
-# Relaciones con los clientes
+# Relaciones con clientes
 
-> **Estado:** pendiente. Plantilla del espacio **02 — Solución y validación** para Humanitarian Platform.
+> Pre-llenado. Pendiente de validación.
 
-## Propósito
+## Por segmento
+- **Donantes:** transparencia por necesidad concreta (no "cuenta general"); estados visibles
+  pendiente → entregada; notificación cuando su aporte se concretó con evidencia.
+- **Organizaciones/ONG:** onboarding y soporte; herramientas para administrar albergues,
+  inventarios y solicitudes; rendición de cuentas simple.
+- **Proveedores:** pago directo garantizado (escrow) tras entrega verificada.
+- **Gobiernos/redes:** relaciones B2B con reportes y datos (post-hackathon).
 
-Completar este entregable con evidencia del equipo (entrevistas, cifras, decisiones). No sustituye el índice del espacio.
-
-## Próximos pasos
-
-1. Redactar el contenido con datos reales del proyecto.
-2. Enlazar desde el índice del espacio cuando esté listo para revisión.
-3. Actualizar la tabla **Estado de avance** en [Business Brain](../index) (o `../../index` según profundidad).
-
+## Principios
+- Estados visibles y trazabilidad en todo el ciclo.
+- Escrow por hitos (Trustless Work) en fases posteriores.
+- Confianza = evidencia + aprobación de organización responsable.

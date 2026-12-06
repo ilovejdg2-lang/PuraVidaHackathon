@@ -2,29 +2,40 @@
   "name": "@humanitarian-platform/web",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
+    "test": "vitest run",
+    "test:escrow": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@cavos/kit": "0.7.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@humanitarian-platform/shared": "workspace:*",
     "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
+    "jose": "6.1.0",
+    "leaflet": "^1.9.4",
     "next": "16.5.0",
+    "next-auth": "5.0.0-beta.32",
+    "posthog-js": "^1.457.11",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@humanitarian-platform/config": "workspace:*",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^24.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.2"
   }
 }

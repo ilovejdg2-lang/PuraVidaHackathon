@@ -1,0 +1,16 @@
+# MegaLinter config (better-toolkits conventions)
+IGNORE_GITIGNORED_FILES: true
+FILTER_REGEX_EXCLUDE: '(node_modules|\.next|dist|\.git|openspec/|business/|playbooks/|tokens/|docs-site/|\.agents/evidence/)/'
+
+ENABLE_LINTERS:
+  - TYPESCRIPT_OXLINT
+  - TYPESCRIPT_ESLINT
+  - BASH_SHELLCHECK
+  - MARKDOWN_MARKDOWNLINT
+  - YAML_YAMLLINT
+  - JSON_JSONLINT
+
+MARKDOWN_MARKDOWNLINT_CONFIG_FILE: .markdownlint-cli2.jsonc
+
+SHOW_ELAPSED_TIME: true
+PRINT_ALPACA: false

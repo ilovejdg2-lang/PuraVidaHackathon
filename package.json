@@ -9,8 +9,14 @@
   },
   "scripts": {
     "tokens:build": "node scripts/tokens/build.mjs",
-    "predev": "pnpm tokens:build",
-    "prebuild": "pnpm tokens:build",
+    "tokens:readme": "node scripts/tokens/build-readme.mjs",
+    "tokens:check": "node scripts/tokens/check.mjs",
+    "bootstrap": "node scripts/bootstrap/host-bootstrap.mjs",
+    "bootstrap:start": "node scripts/bootstrap/host-bootstrap.mjs --start",
+    "db:migrate": "node apps/api/scripts/apply-neon-migrations.mjs",
+    "db:seed": "node apps/api/scripts/seed-testnet-emergencies.mjs",
+    "predev": "pnpm tokens:build && pnpm tokens:check",
+    "prebuild": "pnpm tokens:build && pnpm tokens:check",
     "docs:dev": "pnpm tokens:build && pnpm --dir docs-site install --ignore-workspace && pnpm --dir docs-site exec vite --config vite.config.ts --host 0.0.0.0 --port 5173",
     "dev": "pnpm --filter \"./packages/*\" build && pnpm --parallel --filter @humanitarian-platform/web --filter @humanitarian-platform/api dev",
     "dev:web": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/web dev",
@@ -18,6 +24,7 @@
     "build": "pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" build",
     "lint": "pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" lint",
     "typecheck": "pnpm --filter \"./packages/*\" build && pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" typecheck",
+    "test": "pnpm --filter @humanitarian-platform/shared test && pnpm --filter @humanitarian-platform/api exec vitest run",
     "contracts:check": "cargo check --workspace --all-targets",
     "contracts:build": "stellar contract build"
   }
