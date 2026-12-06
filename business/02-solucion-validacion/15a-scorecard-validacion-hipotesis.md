@@ -69,10 +69,10 @@ phase: 2
 
 - [ ] **VALIDADA** (≥70%) → avanzar a Fase 8 (MVP) con earlyvangelists target
 - [ ] **PARCIALMENTE VALIDADA** (40–69%) → refinar hipótesis/ICP + re-validar (≥5 más)
-- [ ] **INVALIDADA** (<40%) → pivot: volver a Lluvia de Supuestos
-- [ ] **INDETERMINADA** (N<5) → más entrevistas antes de concluir
+- [ ] **INVALIDADA** (&lt;40%) → pivot: volver a Lluvia de Supuestos
+- [ ] **INDETERMINADA** (N&lt;5) → más entrevistas antes de concluir
 
-> Thresholds: ≥70% VALIDADA · 40–69% PARCIAL · <40% INVALIDADA · N<5 INDETERMINADA
+> Thresholds: ≥70% VALIDADA · 40–69% PARCIAL · &lt;40% INVALIDADA · N&lt;5 INDETERMINADA
 
 ---
 

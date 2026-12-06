@@ -1,7 +1,7 @@
 ---
 rendering: static
 title: Plan de ejecución — entrevistas del problema
-description: Plan operativo para el domingo (y siguientes días): bloques de tiempo, orden de canales y ciclo por entrevista.
+description: "Plan operativo para el domingo (y siguientes días): bloques de tiempo, orden de canales y ciclo por entrevista."
 status: ready
 skill: customer-interview-system
 phase: 2
