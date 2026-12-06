@@ -54,3 +54,21 @@ jobs:
 
       - name: Build contracts
         run: stellar contract build
+
+  quality-gates:
+    name: Quality gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Shell / stderr guards
+        run: make lint-shell
+
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2 "docs/**/*.md" "how-to/**/*.md" "README.md" "AGENTS.md"
+
+      - name: OpenSpec validate
+        run: npx --yes openspec validate --all
