@@ -151,6 +151,11 @@ Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + *
 
 Este repo es un **root OpenSpec local** (`openspec/`). Comandos Cursor: `.cursor/commands/opsx-*.md`. Skills: `.agents/skills/openspec-*`.
 
+**Convención: living specs.** La fuente de verdad está en `openspec/specs/`
+(especificaciones vivas, editadas directamente). Los **changes** son artefactos de
+proceso (proposal/design/tasks) con `skip_specs: true`; **no** se foldea a archive.
+Validar con `openspec validate --all`.
+
 ```bash
 openspec list
 openspec status --change "<change-id>"
