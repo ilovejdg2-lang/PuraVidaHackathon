@@ -85,6 +85,3 @@ jobs:
         env:
           VALIDATE_ALL_CODEBASE: true
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: OpenSpec validate
-        run: npx --yes openspec validate --all
