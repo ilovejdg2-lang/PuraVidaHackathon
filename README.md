@@ -13,7 +13,7 @@ pnpm bootstrap:start    # además levanta web :3000 + api :3001 y espera /v1/hea
 
 Con Podman rootless (Linux/WSL): `make bootstrap`. Sin Make en Windows: usá `pnpm bootstrap`.
 
-Despliegue: [how-to/deployment.md](how-to/deployment.md) — Vercel (web) + Render (API) + Neon (Postgres). Auth.js GitHub; `AUTH_SECRET` compartido.
+Despliegue: [how-to/deployment.md](how-to/deployment.md) — Vercel (web) + Render (API) + Neon (Postgres). Auth.js GitHub/Google; `AUTH_SECRET` compartido.
 
 ## Requisitos previos
 
@@ -144,8 +144,8 @@ Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + *
 ## Auth / OAuth
 
 - **Auth.js v5** vive en la app Next; el API verifica el JWT (`AUTH_SECRET` compartido).
-- **GitHub OAuth** primero (no requiere proyecto GCP).
-- **Google OAuth** requiere un proyecto GCP (gratuito); wildcard redirect para previews de Vercel. Ver `infra/gcp/README.md`.
+- **GitHub OAuth** y **Google OAuth** pueden coexistir (identidades separadas; sin fusión por email).
+- Google requiere un proyecto GCP (gratuito) y **redirect URIs exactas** (sin comodines). Ver `infra/gcp/README.md`.
 
 ## Build & caché
 

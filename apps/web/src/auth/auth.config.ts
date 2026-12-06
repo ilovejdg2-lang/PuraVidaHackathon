@@ -1,7 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
-import GitHub from "next-auth/providers/github";
 import { authjsProfileId } from "@humanitarian-platform/shared";
 import { decodeAuthJwt, encodeAuthJwt } from "./jwt";
+import { buildAuthProviders } from "./providers";
 
 /** Session lifetime — the JWT `exp` claim the API trusts. */
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
@@ -14,8 +14,13 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
  * `decode` to issue a plain signed JWT (HS256 + `AUTH_SECRET`) that the API
  * verifies with `jose`. See evidence-authjs-v2.md.
  *
- * Profile ids: GitHub subjects are mapped to UUID v5 so they fit
- * `resq.profiles.id uuid references auth.users(id)` on Neon/Postgres.
+ * Profile ids: OAuth provider subjects (GitHub or Google) are mapped to UUID
+ * v5 so they fit `resq.profiles.id uuid references auth.users(id)` on
+ * Neon/Postgres. The same email on Google vs GitHub does **not** merge
+ * profiles — each provider:subject pair is a distinct identity.
+ *
+ * Providers are included only when both `AUTH_*_ID` and `AUTH_*_SECRET` are
+ * set. Cavos wallet login stays independent (see CavosSessionProvider).
  */
 export const authConfig: NextAuthConfig = {
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE },
@@ -36,6 +41,7 @@ export const authConfig: NextAuthConfig = {
         const provider = account?.provider ?? "github";
         token.sub = authjsProfileId(provider, String(user.id));
         token.providerUserId = String(user.id);
+        token.authProvider = provider;
       }
       return token;
     },
@@ -58,5 +64,5 @@ export const authConfig: NextAuthConfig = {
       return session;
     },
   },
-  providers: [GitHub],
+  providers: buildAuthProviders(),
 };

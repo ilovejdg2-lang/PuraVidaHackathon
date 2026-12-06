@@ -11,13 +11,13 @@ import { cavosBrowserConfig } from "./cavosConfig";
  * Cavos vault only accepts hosted Google/Apple ID tokens, or a JWT whose
  * issuer is registered as `identity.external` in the Cavos dashboard.
  * This project's policy currently has google/apple audiences and no
- * `external` issuer, so an app token cannot open the vault
- * (`kit/vault: sign in to open this wallet`).
+ * `external` issuer, so an Auth.js app token (GitHub or Google OAuth for
+ * the app) cannot open the vault (`kit/vault: sign in to open this wallet`).
  *
- * Default: Cavos login modal (wallet session) stays independent from the
- * Auth.js (GitHub) session (app/profile). Set
- * NEXT_PUBLIC_CAVOS_USE_AUTHJS_JWT=true only after registering the Auth.js
- * JWT issuer in the Cavos dashboard.
+ * Signing in to the app with Google ≠ Cavos Google/Apple vault login:
+ * audiences and issuers differ. Default: Cavos modal stays independent.
+ * Set NEXT_PUBLIC_CAVOS_USE_AUTHJS_JWT=true only after registering the
+ * Auth.js JWT issuer in the Cavos dashboard.
  */
 export function CavosSessionProvider({ children }: { children: ReactNode }) {
   const { data: session } = useSession();
