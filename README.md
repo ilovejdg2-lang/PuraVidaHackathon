@@ -152,6 +152,7 @@ Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + *
 
 - `docs/engineering/findings/2026-12-05.md` — decisiones, causas raíz y correcciones.
 - `docs/engineering/adapters.md` — patrón port/adapter e inventario de contextos.
+- `docs/engineering/testing.md` — cobertura de controladores/endpoints `v1` (Vitest + supertest, services/session mockeados).
 
 ## OpenSpec / OPSX (equipo)
 
