@@ -11,7 +11,7 @@ Referencia de técnicas: [how-to/stellar/contract-testing](../how-to/stellar/con
 | Tool | Versión | Dónde |
 | --- | --- | --- |
 | `stellar` CLI | 30.0.1 | imagen de contenedor Rust (`podman-rust.sh` la instala en caché `~/.cache/humanitarian-platform/stellar-cli-30.0.1`) |
-| `stellar` CLI local | 25.1.0 → actualizando a 30.0.1 | `~/.cargo/bin/stellar` |
+| `stellar` CLI local | 30.0.1 (alineado con contenedor/CI) | `~/.cargo/bin/stellar` |
 | Imagen Rust | `rust:1.85-bookworm` | Podman rootless |
 | `cargo` / `rustup` | stable + target `wasm32v1-none` | contenedor + local |
 
