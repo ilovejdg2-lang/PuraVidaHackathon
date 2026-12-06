@@ -1,7 +1,7 @@
 {
   "$schema": "https://holocron.so/docs.json",
-  "name": "Humanitarian Platform",
-  "description": "Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens SSOT — paleta CORA.",
+  "name": "CORA",
+  "description": "CORA — plataforma humanitaria sobre Stellar. Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens SSOT — paleta CORA.",
   "colors": {
     "primary": "#FF6743",
     "light": "#EFEFE7",
