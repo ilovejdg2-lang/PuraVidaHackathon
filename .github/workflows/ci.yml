@@ -20,6 +20,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Token SSOT check (build + enforcement)
+        run: |
+          pnpm tokens:build
+          pnpm tokens:check
+
       - name: Lint
         run: pnpm lint
 
