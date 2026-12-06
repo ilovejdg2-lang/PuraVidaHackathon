@@ -34,7 +34,7 @@ type LoadState =
   | { status: "ok"; token: string; items: CampaignDetail[] };
 
 function OrgCampaignsPage() {
-  const { supabase, session, ready, profile, token, notice } =
+  const { session, ready, profile, token, notice } =
     useSessionProfile();
   const search = useSearchParams();
   const createdId = search.get("created");
@@ -151,9 +151,6 @@ function OrgCampaignsPage() {
             </Alert>
           )}
 
-          {!supabase && (
-            <Alert severity="warning">Falta configurar Supabase.</Alert>
-          )}
           {ready && !session && (
             <Alert
               severity="info"

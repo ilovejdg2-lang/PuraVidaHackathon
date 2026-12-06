@@ -14,7 +14,7 @@ import { SiteHeader } from "../src/components/SiteHeader";
 import { useSessionProfile } from "../src/auth/useSessionProfile";
 
 export default function Home() {
-  const { supabase, session, ready, profile, token } = useSessionProfile();
+  const { session, ready, profile, token } = useSessionProfile();
   const canManage =
     profile?.memberships.some((membership) =>
       membership.capabilities.includes("manageCampaign"),
@@ -30,9 +30,7 @@ export default function Home() {
             <Typography variant="h4" gutterBottom color="text.primary">
               Humanitarian Platform
             </Typography>
-            {!supabase ? (
-              <Alert severity="warning">Falta configurar Supabase.</Alert>
-            ) : !ready ? (
+            {!ready ? (
               <Typography role="status">Restaurando sesión…</Typography>
             ) : !session ? (
               <Stack spacing={2}>
