@@ -1,25 +1,100 @@
 ---
 rendering: static
 title: Experimento MVP
-description: Entregable del espacio 02 — Solución y validación — MVP borrador desde Propuesta Inicial + stack Stellar.
+description: Selector de tipo MVP + diseño — se completa tras validar la solución (Fase 8).
+status: skeleton
+skill: solution-design
+phase: 2
 ---
 
-# Experimento MVP
+# Experimento MVP — Humanitarian Platform
 
-Alcance mínimo propuesto para el experimento / piloto de Humanitarian Platform, derivado de la [Propuesta Inicial](../Propuesta%20Inicial.docx) y el stack Stellar.
+> **Estado: esqueleto listo.** Se completa tras la Fase 7 (entrevista de solución validada).
+> Sigue el template canónico `mvp-type-selector.md` (6 tipos) + `experimento-mvp.md`.
 
-## Alcance mínimo (propuesta)
+---
 
-1. **Página de evento** tras declaración/validación de emergencia por entidad autorizada.
-2. **Reportes** de daños/necesidades (comunidades / asociaciones).
-3. **Albergues/ONG verificadas**: inventario + solicitudes publicadas.
-4. **Mapa**: zonas afectadas, puntos de atención, necesidades pendientes.
-5. **Estados de necesidad**: pendiente → parcialmente cubierta → cubierta → en compra → en tránsito → entregada.
-6. **Aporte económico a necesidad concreta** + pago preferente a **proveedor aprobado**.
-7. **Stellar** (movimientos) + **Trustless Work** (escrow por hitos) + **Cavos** (billetera / login simple).
-8. Evidencia de entrega + aprobación de org responsable.
+## Paso 1 — Supuesto principal a validar
 
-## Fuera de MVP
+- [ ] **A. Disposición a pagar** — ¿ONG/donantes pondrán dinero (fee/proveedor)?
+- [ ] **B. Interés y engagement** — ¿se registra audiencia?
+- [ ] **C. Logística/operación** — ¿podemos ejecutar el flujo necesidad→evidencia→liberación?
+- [ ] **D. Comportamiento real en uso** — ¿cómo se comportan con el producto?
+- [ ] **E. Priorización de features** — ¿qué feature es la más crítica?
+- [ ] **F. Demanda con canales existentes** — ¿alguien paga por algo similar hoy?
 
-- Sustituir autoridades o sistemas humanitarios existentes.
-- Cobertura multi-país completa el día 1 (empezar por 1 corredor / 1 tipo de desastre).
+---
+
+## Paso 2 — Contexto
+
+- **Restricción principal:** [ ] Tiempo [ ] Dinero [ ] Habilidad técnica [ ] Acceso a mercado
+- **¿Construcción significativa?** [ ] Sí (meses de dev) [ ] No, puedo fingir/mockup
+- **¿Audiencia previa?** [ ] Sí, N+ personas [ ] No, parto de cero
+- **¿Confianza crítica antes de pagar?** [ ] Muy crítica (finanzas/legal) [ ] Media [ ] Baja
+
+---
+
+## Paso 3 — Catálogo (referencia rápida)
+
+| Tipo | Valida | Inversión |
+| --- | --- | --- |
+| Pre-Order | Disposición a pagar | Media |
+| Audience Building | Interés/engagement | Baja |
+| Concierge | Demanda + logística | Alta en tiempo |
+| Wizard of Oz | Comportamiento real | Media |
+| Single Use Case | Dirección/features | Media-baja |
+| Other People's Product | Demanda con canales | Bajísima |
+
+---
+
+## Paso 4 — Decisión
+
+**Tipo de MVP seleccionado:** `[...]`
+
+**Razón principal:**
+```
+[Atar al supuesto principal + restricciones]
+```
+
+**Lo que NO aprenderás con este MVP (blind spots):**
+```
+[Documentar para no sorprenderte]
+```
+
+**Combinación si aplica:** `[Audience Building → Pre-Order, etc.]`
+
+---
+
+## Paso 5 — Criterios de éxito (definir ANTES de lanzar)
+
+| Métrica | Umbral VALIDA | Umbral INVALIDA | Cómo se mide |
+| --- | --- | --- | --- |
+| `[...]` | ≥ `[...]` | < `[...]` | `[...]` |
+| `[...]` | ≥ `[...]` | < `[...]` | `[...]` |
+
+> Regla crítica: definir umbrales ANTES de lanzar (defensa contra confirmation bias).
+
+---
+
+## Paso 6 — Timeline y recursos
+
+- **Duración:** `[N semanas]`
+- **Budget:** `[$X]`
+- **Equipo:** `[quién hace qué]`
+- **Go/No-Go decision date:** `[YYYY-MM-DD]`
+- **Earlyvangelists target:** `[de Fase 7]`
+
+---
+
+## Alcance mínimo (borrador inicial — a refinar)
+
+1. Página de evento tras validación de emergencia.
+2. Reportes de daños/necesidades.
+3. Albergues/ONG verificadas: inventario + solicitudes.
+4. Mapa de zonas/necesidades.
+5. Estados de necesidad (6 estados).
+6. Aporte a necesidad concreta + pago a proveedor aprobado.
+7. Stellar + Trustless Work + Cavos.
+8. Evidencia de entrega + aprobación.
+
+**Fuera de MVP:** sustituir autoridades/sistemas humanitarios; multi-país día 1.
