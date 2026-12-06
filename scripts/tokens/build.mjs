@@ -47,7 +47,10 @@ function flattenColors(dict) {
     typeof radius === "object" && radius !== null
       ? `${radius.value}${radius.unit}`
       : String(radius);
-  return { light, dark, gray, radiusCss };
+  const radiusPx = Number.parseInt(radiusCss, 10);
+  // 0 is a valid CORA radius. `|| 2` used to turn that zero back into 2px.
+  const borderRadius = Number.isFinite(radiusPx) ? radiusPx : 2;
+  return { light, dark, gray, radiusCss, borderRadius };
 }
 
 function cssBlock(selector, map) {
@@ -57,7 +60,7 @@ function cssBlock(selector, map) {
 
 async function main() {
   const raw = JSON.parse(await readFile(sourcePath, "utf8"));
-  const { light, dark, gray, radiusCss } = flattenColors(raw);
+  const { light, dark, gray, radiusCss, borderRadius } = flattenColors(raw);
 
   const holocronMap = {
     background: light.background,
@@ -147,7 +150,7 @@ ${Object.entries(holocronDark)
       info: { main: light.info },
       success: { main: light.success },
     },
-    shape: { borderRadius: Number.parseInt(String(radiusCss), 10) || 2 },
+    shape: { borderRadius },
   };
 
   await mkdir(outDir, { recursive: true });

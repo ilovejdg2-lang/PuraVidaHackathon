@@ -1,21 +1,25 @@
-/** Discrete site-wide note: fixtures + Stellar Testnet only. Server-safe markup. */
+import { Box } from "@mui/material";
+
+/** Site-wide Testnet notice from the approved CORA frame. Server-safe markup. */
 export function TestnetBanner() {
   return (
-    <aside
+    <Box
+      component="aside"
       role="note"
       aria-label="Entorno de pruebas"
-      style={{
-        background: "#e3f2fd",
-        color: "#0d47a1",
-        padding: "6px 16px",
+      sx={{
+        bgcolor: "background.default",
+        color: "secondary.main",
+        px: 2,
+        py: "6px",
         textAlign: "center",
-        borderBottom: "1px solid #bbdefb",
-        fontSize: "0.875rem",
-        fontWeight: 500,
-        fontFamily: "inherit",
+        fontSize: 11,
+        fontWeight: 600,
+        letterSpacing: "0.04em",
+        lineHeight: 1.3,
       }}
     >
-      Entorno de pruebas · Stellar Testnet
-    </aside>
+      ENTORNO DE PRUEBAS&nbsp;&nbsp;·&nbsp;&nbsp;STELLAR TESTNET
+    </Box>
   );
 }
