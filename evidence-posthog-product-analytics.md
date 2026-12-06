@@ -7,7 +7,8 @@
 
 | Pieza | Ubicación | Detalle |
 | --- | --- | --- |
-| Init PostHog (cliente) | `apps/web/instrumentation-client.ts` | `posthog.init` con `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`/`NEXT_PUBLIC_POSTHOG_HOST`; `try/catch`; `onRouterTransitionStart` → `$pageview`; no-op si falta token |
+| Init PostHog (cliente) | `apps/web/instrumentation-client.ts` | `posthog.init` con `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`/`NEXT_PUBLIC_POSTHOG_HOST`; `try/catch`; solo autocapture (captura `$pageview` por sí mismo, sin `onRouterTransitionStart` manual para evitar duplicación); no-op si falta token |
+| Fricción de wallet | `apps/web/app/campanas/[id]/donar/DonationFlow.tsx` | `wallet_wrong_network` cuando la billetera Stellar está en red distinta a testnet; `wallet_reject` cuando el usuario rechaza la firma (detección alineada con `isDeclined` del SDK) |
 | Identidad de usuario | `apps/web/src/providers/PostHogIdentity.tsx` | `posthog.identify(userId)` al autenticarse (Auth.js); `posthog.reset()` al logout; montado dentro de `SessionProvider` en `AppProviders` |
 | Helper de eventos | `apps/web/src/lib/analytics.ts` | Wrapper `snake_case`; lee token por llamada; no-op si falta; guard de SSR (`typeof window`) |
 | Eventos instrumentados | `apps/web/{app,src}` | lista campañas, detalle, CTA aportar, donación (start/submit/success/fail), transparencia, escrow, mapa |
