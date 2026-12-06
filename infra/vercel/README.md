@@ -4,7 +4,9 @@
 - **rootDirectory**: `apps/web` (detecta `next`); incluye fuentes fuera del root.
 - Install/build desde la raíz del monorepo (`cd ../.. && pnpm …`).
 - Production branch: `main` (no promover previews de feature).
-- `apps/web/vercel.json` y `infra/vercel/vercel.json` documentan los mismos comandos.
+- **SSOT**: `apps/web/vercel.json` es el único archivo que Vercel lee (está
+  dentro de `rootDirectory`). Las copias anteriores en la raíz y en
+  `infra/vercel/vercel.json` se eliminaron para evitar drift; no recrearlas.
 
 ## OAuth redirect (previews)
 
