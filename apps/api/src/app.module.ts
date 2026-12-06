@@ -7,6 +7,7 @@ import { IdentityModule } from './identity/identity.module.js';
 import { MaterialsModule } from './materials/materials.module.js';
 import { TransparencyModule } from './transparency/transparency.module.js';
 import { CustodyModule } from './custody/custody.module.js';
+import { EscrowModule } from './escrow/escrow.module.js';
 @Module({
   imports: [
     IdentityModule,
@@ -15,6 +16,7 @@ import { CustodyModule } from './custody/custody.module.js';
     DonationsModule,
     CustodyModule,
     MaterialsModule,
+    EscrowModule,
   ],
   controllers: [AppController],
   providers: [AppService],

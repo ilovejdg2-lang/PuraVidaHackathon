@@ -103,6 +103,39 @@ export class TrustlessWork {
     return parsed.data;
   }
 
+  /** Prepare a campaign donation deposit; returns the full upstream body. */
+  async prepareFund(payload: unknown) {
+    const data = await this.request('/escrow/single-release/v2/fund', payload);
+    const parsed = z.object({ unsignedXdr: z.string().min(100).max(19000) }).safeParse(data);
+    if (!parsed.success) throw new BadGatewayException('Trustless Work devolvió una preparación inválida');
+    return data;
+  }
+
+  /** Relay a signed transaction; returns true if Trustless Work accepted it. */
+  async relay(signedXdr: string): Promise<boolean> {
+    try {
+      const response = await fetch(`${base}/stellar/send-transaction`, {
+        method: 'POST',
+        headers: { 'x-api-key': process.env.TRUSTLESS_WORK_API_KEY ?? '', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ signedXdr }),
+        signal: AbortSignal.timeout(20000),
+        cache: 'no-store',
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Whether an engagement/platform already has an escrow. */
+  async existsCampaign(engagementId: string, platformId: string): Promise<boolean> {
+    const params = new URLSearchParams({ engagementId, platformId, limit: '1' });
+    const schema = z.object({ data: z.array(z.unknown()) });
+    const parsed = schema.safeParse(await this.request(`/escrows?${params}`));
+    if (!parsed.success) throw new BadGatewayException('No se pudo comprobar la campaña');
+    return parsed.data.data.length > 0;
+  }
+
   async transactionConfirmed(txHash: string): Promise<boolean> {
     let response: Response;
     try {

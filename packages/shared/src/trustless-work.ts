@@ -1,5 +1,8 @@
-// Trustless Work Core API v2 accepts decimal numbers in human USDC units.
-export const USDC_ISSUER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+// Trustless Work Core API v2 inputs + Stellar address/amount validation.
+// Shared by Nest API (escrow / donations) — not used by the Next.js app.
+
+export const USDC_ISSUER =
+  "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 
 export type DeployInput = {
   campaignId: string;
@@ -17,21 +20,32 @@ export type DeployInput = {
 export type FundInput = { contractId: string; signer: string; amount: string };
 
 export function address(value: unknown, prefix: "G" | "C" = "G"): string {
-  if (typeof value !== "string" || !new RegExp(`^${prefix}[A-Z2-7]{55}$`).test(value)) {
+  if (
+    typeof value !== "string" ||
+    !new RegExp(`^${prefix}[A-Z2-7]{55}$`).test(value)
+  ) {
     throw new Error(`Se requiere una dirección Stellar ${prefix} válida.`);
   }
   return value;
 }
 
 export function amount(value: unknown): number {
-  if (typeof value !== "string" || !/^(?:0|[1-9]\d*)(?:\.\d{1,7})?$/.test(value)) {
+  if (
+    typeof value !== "string" ||
+    !/^(?:0|[1-9]\d*)(?:\.\d{1,7})?$/.test(value)
+  ) {
     throw new Error("El monto debe ser un decimal positivo con máximo 7 decimales.");
   }
   const [whole, fraction = ""] = value.split(".");
-  const stroops = BigInt(whole) * BigInt(10_000_000) + BigInt(fraction.padEnd(7, "0"));
+  const stroops =
+    BigInt(whole) * BigInt(10_000_000) + BigInt(fraction.padEnd(7, "0"));
   const parsed = Number(value);
-  if (stroops <= BigInt(0) || stroops > BigInt(Number.MAX_SAFE_INTEGER) || !Number.isFinite(parsed) ||
-      BigInt(parsed.toFixed(7).replace(".", "")) !== stroops) {
+  if (
+    stroops <= BigInt(0) ||
+    stroops > BigInt(Number.MAX_SAFE_INTEGER) ||
+    !Number.isFinite(parsed) ||
+    BigInt(parsed.toFixed(7).replace(".", "")) !== stroops
+  ) {
     throw new Error("El monto está fuera del rango seguro para USDC.");
   }
   return parsed;
@@ -51,7 +65,10 @@ export function deployPayload(input: DeployInput) {
   const releaseSigner = address(input.releaseSigner);
   const disputeResolver = address(input.disputeResolver);
   const platform = address(input.platform);
-  if (admin === signer || [approver, releaseSigner, disputeResolver, platform].includes(admin)) {
+  if (
+    admin === signer ||
+    [approver, releaseSigner, disputeResolver, platform].includes(admin)
+  ) {
     throw new Error("El administrador debe tener una billetera diferente de los demás roles.");
   }
   if ([signer, approver, releaseSigner, platform].includes(disputeResolver)) {
@@ -76,11 +93,17 @@ export function deployPayload(input: DeployInput) {
       disputeResolvers: [disputeResolver],
       platform,
     },
-    milestones: [{ description: "Entrega documentada y verificada", status: "pending", approvalsTarget: 1 }],
+    milestones: [
+      { description: "Entrega documentada y verificada", status: "pending", approvalsTarget: 1 },
+    ],
     trustline: { symbol: "USDC", address: USDC_ISSUER },
   };
 }
 
 export function fundPayload(input: FundInput) {
-  return { contractId: address(input.contractId, "C"), signer: address(input.signer), amount: amount(input.amount) };
+  return {
+    contractId: address(input.contractId, "C"),
+    signer: address(input.signer),
+    amount: amount(input.amount),
+  };
 }

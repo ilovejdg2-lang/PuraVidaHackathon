@@ -9,5 +9,6 @@ import { TrustlessWork } from './trustless-work.js';
   imports: [IdentityModule, CampaignsModule],
   controllers: [CustodyController],
   providers: [CustodyService, TrustlessWork],
+  exports: [TrustlessWork],
 })
 export class CustodyModule {}

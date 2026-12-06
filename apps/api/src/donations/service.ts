@@ -1,19 +1,29 @@
 import {
+  BadGatewayException,
+  BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Inject,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
   type OnModuleDestroy,
   type OnModuleInit,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { IdentityDatabase } from '../identity/database.js';
+import { TrustlessWork } from '../custody/trustless-work.js';
 import {
   donationBalance,
   verifyTestnetDeposit,
+  preflightTestnetDeposit,
+  inspectDepositEnvelope,
 } from '@humanitarian-platform/stellar';
 import {
+  acceptsDonations,
   formatMoney,
+  fundPayload,
   parseMoney,
   safeExplorerTxUrl,
 } from '@humanitarian-platform/shared';
@@ -51,6 +61,57 @@ async function active(db: PoolClient, user: string) {
     throw new ForbiddenException('Perfil inactivo o sin aprovisionar');
 }
 
+type CampaignContribution = {
+  id: string;
+  campaign_id: string;
+  wallet_id: string;
+  amount: string;
+  escrow_contract_id: string;
+  status: string;
+  tx_hash: string | null;
+  unsigned_xdr: string;
+  inner_hash: string;
+};
+
+function prepared(attempt: CampaignContribution) {
+  return {
+    id: attempt.id,
+    unsignedXdr: attempt.status === 'pending' ? attempt.unsigned_xdr : null,
+    amount: formatMoney(parseMoney(attempt.amount)),
+    contractId: attempt.escrow_contract_id,
+    hash: attempt.tx_hash,
+    status: attempt.status,
+    network: 'testnet',
+  };
+}
+
+async function getWallet(db: PoolClient, user: string, walletId: string) {
+  const { rows: [wallet] } = await db.query<{ address: string }>(
+    "select address from resq.wallets where id=$1 and user_id=$2 and network='testnet'",
+    [walletId, user],
+  );
+  if (!wallet) throw new NotFoundException('Billetera Testnet verificada no encontrada');
+  return wallet;
+}
+
+async function target(db: PoolClient, id: string) {
+  const { rows: [campaign] } = await db.query<{
+    name: string;
+    organization_name: string;
+    status: 'active';
+    escrow_status: 'ready';
+    escrow_contract_id: string;
+    organization_status: string;
+  }>('select * from resq.donation_targets where id=$1', [id]);
+  if (
+    !campaign ||
+    campaign.organization_status !== 'verified' ||
+    !acceptsDonations({ status: campaign.status, escrowStatus: campaign.escrow_status }) ||
+    !campaign.escrow_contract_id
+  ) throw new ConflictException('Campaña sin escrow autorizado para recibir aportes');
+  return campaign;
+}
+
 function present(attempt: Attempt) {
   return {
     ...attempt,
@@ -69,7 +130,125 @@ export class DonationsService implements OnModuleInit, OnModuleDestroy {
 
   constructor(
     @Inject(IdentityDatabase) private readonly database: IdentityDatabase,
+    @Inject(TrustlessWork) private readonly tw: TrustlessWork,
   ) {}
+
+  async preview(user: string, campaignId: string, address: string) {
+    return this.database.transaction(async (db) => {
+      await active(db, user);
+      const { rows: [wallet] } = await db.query<{ id: string; address: string }>(
+        "select id, address from resq.wallets where user_id=$1 and address=$2 and network='testnet'",
+        [user, address],
+      );
+      if (!wallet) throw new NotFoundException('Verificá esta billetera desde Mi cuenta');
+      const campaign = await target(db, campaignId);
+      const balance = await donationBalance(wallet.address);
+      return {
+        ...balance,
+        walletId: wallet.id,
+        name: campaign.name,
+        organization: campaign.organization_name,
+        contractId: campaign.escrow_contract_id,
+      };
+    });
+  }
+
+  async prepare(user: string, input: { campaignId: string; walletId: string; amount: string }, key: string) {
+    return this.database.transaction(async (db) => {
+      await active(db, user);
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [user + key]);
+      const { rows: [existing] } = await db.query<CampaignContribution>(
+        `select id, campaign_id, wallet_id, amount, escrow_contract_id, status, tx_hash, unsigned_xdr, inner_hash
+           from resq.campaign_contributions where donor_user_id=$1 and idempotency_key=$2`,
+        [user, key],
+      );
+      if (existing) {
+        if (
+          existing.campaign_id !== input.campaignId ||
+          existing.wallet_id !== input.walletId ||
+          parseMoney(existing.amount) !== parseMoney(input.amount)
+        ) throw new ConflictException('La clave ya corresponde a otro intento');
+        return prepared(existing);
+      }
+      const wallet = await getWallet(db, user, input.walletId);
+      const campaign = await target(db, input.campaignId);
+      const contractId = campaign.escrow_contract_id;
+      const balance = await donationBalance(wallet.address);
+      if (balance.status === 'unavailable') throw new ServiceUnavailableException('Stellar no respondió');
+      if (balance.status !== 'ready' || !balance.usdcAvailable || parseMoney(balance.usdcAvailable) < parseMoney(input.amount))
+        throw new UnprocessableEntityException('Saldo USDC insuficiente o trustline sin habilitar');
+      let payload: ReturnType<typeof fundPayload>;
+      try {
+        payload = fundPayload({ contractId, signer: wallet.address, amount: input.amount });
+      } catch {
+        throw new UnprocessableEntityException('Monto o destino fuera de los límites del depósito');
+      }
+      let unsignedXdr: string;
+      try {
+        const prep = (await this.tw.prepareFund(payload)) as { unsignedXdr: string };
+        unsignedXdr = prep.unsignedXdr;
+      } catch {
+        throw new BadGatewayException('Trustless Work no pudo preparar el depósito');
+      }
+      let innerHash: string;
+      try {
+        ({ innerHash } = await preflightTestnetDeposit(unsignedXdr, { address: wallet.address, contractId, amount: input.amount }));
+      } catch {
+        throw new BadGatewayException('El XDR de Trustless Work no corresponde al depósito');
+      }
+      const { rows: [row] } = await db.query<CampaignContribution>(
+        `insert into resq.campaign_contributions (campaign_id, donor_user_id, wallet_id, amount,
+            escrow_contract_id, idempotency_key, unsigned_xdr, inner_hash, recorded_by)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$2)
+         returning id, campaign_id, wallet_id, amount, escrow_contract_id, status, tx_hash, unsigned_xdr, inner_hash`,
+        [input.campaignId, user, input.walletId, input.amount, contractId, key, unsignedXdr, innerHash],
+      );
+      return prepared(row);
+    });
+  }
+
+  async submit(user: string, input: { donationId: string }, signedXdr: string) {
+    const id = input.donationId;
+    const result = await this.database.transaction(async (db) => {
+      await active(db, user);
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [id]);
+      const { rows: [attempt] } = await db.query<CampaignContribution>(
+        `select id, campaign_id, wallet_id, amount, escrow_contract_id, status, tx_hash, inner_hash
+           from resq.campaign_contributions where id=$1 and donor_user_id=$2 and idempotency_key is not null`,
+        [id, user],
+      );
+      if (!attempt) throw new NotFoundException('Donativo no encontrado');
+      const wallet = await getWallet(db, user, attempt.wallet_id);
+      let signed: ReturnType<typeof inspectDepositEnvelope>;
+      try {
+        signed = inspectDepositEnvelope(signedXdr, {
+          address: wallet.address,
+          contractId: attempt.escrow_contract_id,
+          amount: attempt.amount,
+        });
+      } catch {
+        throw new BadRequestException('El XDR firmado no corresponde al depósito');
+      }
+      if (signed.innerHash !== attempt.inner_hash || (attempt.tx_hash && signed.hash !== attempt.tx_hash))
+        throw new ConflictException('El XDR firmado no coincide con el intento');
+      if (attempt.status === 'pending' && !attempt.tx_hash) {
+        const campaign = await target(db, attempt.campaign_id);
+        if (campaign.escrow_contract_id !== attempt.escrow_contract_id)
+          throw new ConflictException('Cambió el escrow de la campaña');
+        try {
+          await db.query('update resq.campaign_contributions set tx_hash=$2 where id=$1', [id, signed.hash]);
+        } catch (error) {
+          if ((error as { code?: string }).code === '23505')
+            throw new ConflictException('La operación ya pertenece a otro intento');
+          throw error;
+        }
+      }
+      const send = attempt.status === 'pending';
+      return { id, hash: signed.hash, send };
+    });
+    const relayAccepted = result.send ? await this.tw.relay(signedXdr) : null;
+    return { id: result.id, hash: result.hash, relayAccepted };
+  }
 
   onModuleInit() {
     if (process.env.DONATIONS_RECONCILIATION !== 'true') return;

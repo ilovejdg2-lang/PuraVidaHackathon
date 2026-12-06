@@ -17,7 +17,7 @@ import type {
   WalletChallenge,
 } from "@humanitarian-platform/shared";
 import { api } from "./api";
-import { USDC_ISSUER } from "../../src/escrow/validation";
+import { USDC_ISSUER } from "@humanitarian-platform/shared";
 
 type TestnetBalance = {
   address: string;
