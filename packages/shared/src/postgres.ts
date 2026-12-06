@@ -43,9 +43,24 @@ export function postgresConnectionOptions(
   };
 }
 
-/** Read `DATABASE_SSL_INSECURE=1` for preview/claim TLS. */
+/**
+ * Read `DATABASE_SSL_INSECURE=1` for preview/claim TLS.
+ *
+ * This flag disables server-certificate verification and is only acceptable for
+ * ephemeral preview/claim/login (e.g. Windows hosts without a system CA chain).
+ * It is **forbidden in production**: in `NODE_ENV=production` we refuse to honor
+ * it and throw, so a misconfigured deployment fails fast instead of silently
+ * connecting over unverified TLS.
+ */
 export function databaseSslInsecureFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-  return env.DATABASE_SSL_INSECURE === "1";
+  const insecure = env.DATABASE_SSL_INSECURE === "1";
+  if (insecure && env.NODE_ENV === "production") {
+    throw new Error(
+      "DATABASE_SSL_INSECURE must not be set when NODE_ENV=production; " +
+        "use DATABASE_SSL_CA for verified TLS instead.",
+    );
+  }
+  return insecure;
 }
