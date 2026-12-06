@@ -1,0 +1,14 @@
+# MegaLinter config (better-toolkits conventions)
+IGNORE_GITIGNORED_FILES: true
+FILTER_REGEX_EXCLUDE: '(node_modules|\.next|dist|\.git)/'
+
+ENABLE_LINTERS:
+  - TYPESCRIPT_OXLINT
+  - TYPESCRIPT_ESLINT
+  - BASH_SHELLCHECK
+  - MARKDOWN_MARKDOWNLINT
+  - YAML_YAMLLINT
+  - JSON_JSONLINT
+
+SHOW_ELAPSED_TIME: true
+PRINT_ALPACA: false
