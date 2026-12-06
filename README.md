@@ -196,3 +196,5 @@ pnpm build
 ## Contratos
 
 `contracts/donation-manager` es plantilla oficial (`hello`). `DonationManager` real = issue de equipo. Testing según [contract-testing](how-to/stellar/contract-testing) (unit → mocking/auth/events → integration → técnicas pesadas).
+
+**Comando (scripts):** `make contracts-test` (alias `cargo test --workspace`). El suite de contracts incluye unit tests de `hello` y un test de referencia con snapshot (`test_snapshots/reference/hello_snapshot.1.json`) que congela el comportamiento on-chain. Detalles en [engineering/local-contract-testing](docs/engineering/local-contract-testing.md).
