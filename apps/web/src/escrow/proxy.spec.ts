@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { forward } from './proxy';
 import { guard } from './guard';
 
@@ -81,20 +81,11 @@ describe('escrow proxy forward', () => {
 
 describe('escrow guard demo flow', () => {
   it('Given development environment, when guarding the demo flow, then it is allowed with a matching origin and key', () => {
-    const previousEnv = process.env.NODE_ENV;
-    const previousKey = process.env.TRUSTLESS_WORK_API_KEY;
-    try {
-      process.env.NODE_ENV = 'development';
-      process.env.TRUSTLESS_WORK_API_KEY = 'test-key';
-      const request = new Request('https://example.org/api/escrow/demo', {
-        headers: { origin: 'https://example.org' },
-      });
-      expect(guard(request, 'demo')).toBeUndefined();
-    } finally {
-      if (previousEnv === undefined) delete process.env.NODE_ENV;
-      else process.env.NODE_ENV = previousEnv;
-      if (previousKey === undefined) delete process.env.TRUSTLESS_WORK_API_KEY;
-      else process.env.TRUSTLESS_WORK_API_KEY = previousKey;
-    }
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('TRUSTLESS_WORK_API_KEY', 'test-key');
+    const request = new Request('https://example.org/api/escrow/demo', {
+      headers: { origin: 'https://example.org' },
+    });
+    expect(guard(request, 'demo')).toBeUndefined();
   });
 });

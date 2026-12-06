@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { CampaignApiError } from '../campaigns/api';
 import {
-  CampaignApiError,
   listCampaignNeeds,
   createMaterialPledge,
   listMyMaterialPledges,
