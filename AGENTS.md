@@ -66,18 +66,22 @@ Rules:
 - Never commit directly to `dev` or `main`; always via PR.
 - `dev` integrates work; `main` is updated from `dev` via a **merge commit** (never squash).
 - Worktrees live under `.agents/worktrees/*` (one per feature branch); `.agents/worktrees/` is gitignored in `main`.
+- **The main working tree stays on `dev` and clean**: it holds no uncommitted changes. All new work happens in a dedicated worktree at `.agents/worktrees/<slug>` (1 issue = 1 feature branch = 1 PR), branched fresh from `origin/dev`.
 - `/sweep-unstaged` treats `main`/`dev` as base branches (PR-coverage exempt).
 - **Always branch from fresh `dev`**: run `git fetch origin dev` first and branch from `origin/dev`, so work never starts from a stale base.
 - **Never work on a merged or stale branch**: if the current branch was already merged into `dev`, create a new feature branch from `dev` before doing more work.
 - **Delete branches after merge**: once a feature branch is merged, delete it both locally and remotely — except `main`/`dev`.
 
-Git hooks (`.githooks/`) enforce the two hard rules above. Activate them once per clone:
+Git hooks (`.githooks/`) enforce the hard rules above. Activate them once per clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-- `pre-commit` / `pre-push` abort if the current branch is `main`/`dev`, or if it is already merged into `origin/dev`.
+- `pre-commit` / `pre-push` abort if:
+  - the current branch is `main`/`dev` (never commit directly to trunk);
+  - the branch is already merged into `origin/dev` (never rework a landed change); or
+  - the operation runs in the **main working tree** (all feature work must happen in a dedicated worktree).
 - `post-merge` / `post-checkout` remind you to delete merged branches.
 
 ## Agent profiles and skills
