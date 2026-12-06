@@ -16,7 +16,7 @@ recreated by `bash .agents/scripts/sync-agent-rules.sh`.
    - `2>/dev/null`, `2> /dev/null`, `2>>/dev/null`
    - `>/dev/null`, `> /dev/null`, `>>/dev/null`
    - `&>/dev/null`, `>&/dev/null` (any whitespace variant)
-   - `curl … -o /dev/null` (use `-o $HOME/.cache/logs/<name>.body` or similar)
+   - `curl … -o /dev/null` (use `-o $HOME/.seacrets/logs/<name>.body` or similar)
 
 2. Folding stderr into stdout **without** a log sink:
    - Bare fold without writing to a file or `tee` to a file

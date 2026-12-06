@@ -19,4 +19,4 @@ streams to `/dev/null`, or fold with bare `2>&1` without a file/`tee` sink.
 pnpm worktree build artifacts: `make symlink-build` →
 `.agents/scripts/worktree-symlink-pnpm-build.sh`.
 
-Preferred sink: `cmd >"$HOME/.cache/logs/name.log" 2>&1` or `cmd 2>&1 | tee …`.
+Preferred sink: `cmd >"$HOME/.seacrets/logs/name.log" 2>&1` or `cmd 2>&1 | tee …`.

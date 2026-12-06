@@ -6,12 +6,12 @@
 #   bash .agents/scripts/podman-rust.sh stellar contract build
 #
 # Stellar CLI is installed once into XDG cache and bind-mounted at /opt/stellar-cli.
-# Logs: $HOME/.cache/logs/podman-rust-*.{out,err}
+# Logs: $HOME/.seacrets/logs/podman-rust-*.{out,err}
 set -euo pipefail
 
 SCRIPT="${BASH_SOURCE[0]}"
 ROOT="$(cd "$(dirname "$SCRIPT")/../.." && pwd)"
-LOG_DIR="$ROOT/.cache/logs"
+LOG_DIR="${HOME}/.seacrets/logs"
 mkdir -p "$LOG_DIR"
 
 RUST_IMAGE="${RUST_IMAGE:-docker.io/library/rust:1.85-bookworm}"
@@ -30,15 +30,12 @@ fi
 quoted="$(printf '%q ' "$@")"
 inner=$(cat <<EOF
 set -euo pipefail
-export PATH=/usr/local/cargo/bin:/opt/stellar-cli/bin:\$PATH
+export PATH=/opt/stellar-cli/bin:\$PATH
 export CARGO_HOME=/cargo-home
 rustup target add wasm32v1-none >\$CARGO_HOME/rustup-target.out 2>\$CARGO_HOME/rustup-target.err || true
 if [ ! -x /opt/stellar-cli/bin/stellar ]; then
   echo "installing stellar-cli ${STELLAR_VER} into cache…"
-  # stellar-cli 30 needs keyring/libdbus + hidapi (libudev/libusb).
-  apt-get update -qq && apt-get install -y --no-install-recommends \
-    libdbus-1-dev libudev-dev libusb-1.0-0-dev pkg-config
-  cargo install --locked stellar-cli --version ${STELLAR_VER} --root /opt/stellar-cli
+  cargo install --locked stellar-cli --version ${STELLAR_VER} --root /opt/stellar-cli --features opt
 fi
 stellar version >\$CARGO_HOME/stellar-ver.out 2>\$CARGO_HOME/stellar-ver.err || true
 head -n 5 \$CARGO_HOME/stellar-ver.out || true
