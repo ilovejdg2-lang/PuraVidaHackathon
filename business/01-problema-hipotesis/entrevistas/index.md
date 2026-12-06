@@ -26,7 +26,7 @@ Complementa la guía estructurada [`../02-entrevista-problema.md`](../02-entrevi
 | Archivo | Uso |
 | --- | --- |
 | [`cuestionario-entrevista-problema.md`](./cuestionario-entrevista-problema.md) | **Instrumento real listo** — 7 dimensiones Running Lean personalizadas + reglas de ejecución + mapeo a hipótesis + criterios de validación |
-| [`00-outreach-templates.md`](./00-outreach-templates.md) | Contactar prospects (template 1-5) |
+| [`00-outreach-templates.md`](./00-outreach-templates.md) | Contactar prospects (templates 1-6, incl. **referral con gift card**) |
 | [`00-script-entrevista.md`](./00-script-entrevista.md) | 5 core Alvarez (guía conversacional ágil) |
 | [`00-patrones.md`](./00-patrones.md) | Cross-interview patterns (actualizar en cada milestone) |
 | `entrevista-NN-[nombre]/notes.md` + `summary.md` | Una carpeta por entrevista ejecutada (V/I/AI + speech patterns 🟢/🟡) |
