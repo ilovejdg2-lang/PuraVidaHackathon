@@ -23,9 +23,19 @@ Architecture invariants (do not break):
   I/O in `packages/stellar` (or a future `packages/sdp-client`).
 - Contracts stay outside the pnpm graph; build with Stellar CLI.
 
-## Branching model (trunk-based)
+## Branching model (GitFlow-lite + trunk-based)
 
-The repo follows **trunk-based development** with two long-lived branches:
+The repo uses a **trunk-based model with GitFlow nuances**: two long-lived branches,
+`main` (release/stable) and `dev` (integration trunk). All work reaches `dev`
+**exclusively via PRs**.
+
+### Default flow (mandatory)
+
+1. Create a branch from **`dev`** (feature/hotfix).
+2. **Immediately** open a **blank draft PR** with base `dev`.
+3. Commit changes to that branch — the draft PR updates and **CI checks run from
+   the start** on every push.
+4. When ready: mark ready-to-review, review, and merge into `dev`.
 
 | Branch | Role | Merge type |
 | --- | --- | --- |
@@ -34,10 +44,11 @@ The repo follows **trunk-based development** with two long-lived branches:
 
 Rules:
 
-- Feature branches branch from `dev` and open PRs against **`dev`** (rebase merge).
+- Feature branches branch from `dev` and **open a draft PR immediately** against `dev` (rebase merge).
+- Never commit directly to `dev` or `main`; always via PR.
 - `dev` integrates work; `main` is updated from `dev` via a **merge commit** (never squash).
 - Worktrees live under `.agents/worktrees/*` (one per feature branch); `.agents/worktrees/` is gitignored in `main`.
-- The `/sweep-unstaged` command treats `main`/`dev` as base branches (PR-coverage exempt).
+- `/sweep-unstaged` treats `main`/`dev` as base branches (PR-coverage exempt).
 
 ## Agent profiles and skills
 
