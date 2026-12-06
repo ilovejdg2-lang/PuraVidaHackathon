@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
+import { CampaignsService } from '../campaigns/service.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
 
 type Campaign = { id: string; organization_id: string; escrow_contract_id: string | null; status: string };
@@ -18,7 +19,110 @@ export class CustodyService {
     @Inject(IdentityDatabase) private readonly database: IdentityDatabase,
     @Inject(IdentityService) private readonly identity: IdentityService,
     @Inject(TrustlessWork) private readonly tw: TrustlessWork,
+    @Inject(CampaignsService) private readonly campaigns: CampaignsService,
   ) {}
+
+  async prepareDeploy(user: string, id: string, roles: {
+    signer: string; admin: string; approver: string; releaseSigner: string;
+    disputeResolver: string; platform: string;
+  }) {
+    return this.database.transaction(async (db) => {
+      const { rows: [campaign] } = await db.query(`select id,organization_id,name,emergency_description,goal_amount,
+        escrow_contract_id,status from resq.campaigns where id=$1 for update`, [id]);
+      if (!campaign) throw new NotFoundException('Campaña no encontrada');
+      await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
+        { responsibleOrg: campaign.organization_id });
+      if (campaign.escrow_contract_id || !['draft', 'active'].includes(campaign.status))
+        throw new ConflictException('La campaña no admite otro escrow');
+      const designated = await db.query(`select 1 from resq.designations d
+        join resq.wallets w on w.id=d.wallet_id
+        join resq.memberships m on m.user_id=d.user_id and m.organization_id=d.organization_id
+        where d.organization_id=$1 and d.user_id=$2 and d.active and m.active and m.role='operator'
+          and w.network='testnet' and w.address=$3`, [campaign.organization_id, user, roles.signer]);
+      if (!designated.rows[0]) throw new ForbiddenException('Firmá con la billetera designada de la organización');
+      if (new Set(Object.values(roles)).size !== Object.values(roles).length)
+        throw new BadRequestException('Los roles del escrow deben usar billeteras distintas');
+      const existing = await db.query('select * from resq.campaign_escrow_deployments where campaign_id=$1', [id]);
+      if (existing.rows[0]) {
+        if (existing.rows[0].signer_address !== roles.signer || existing.rows[0].tx_hash)
+          throw new ConflictException('La creación ya fue enviada; comprobá su estado antes de reintentar');
+        return { unsignedXdr: existing.rows[0].unsigned_xdr as string,
+          txHash: existing.rows[0].prepared_hash as string, contractId: existing.rows[0].contract_id as string };
+      }
+      const value = parseMoney(String(campaign.goal_amount));
+      if (value <= 0n || value > BigInt(Number.MAX_SAFE_INTEGER))
+        throw new BadRequestException('Meta fuera del rango seguro para USDC');
+      const built = await this.tw.buildDeploy({
+        signer: roles.signer, engagementId: id, title: campaign.name,
+        description: campaign.emergency_description, amount: Number(campaign.goal_amount), platformFee: 0,
+        roles: { admin: roles.admin, serviceProviders: [roles.signer], receiver: roles.signer,
+          approvers: [roles.approver], releaseSigners: [roles.releaseSigner],
+          disputeResolvers: [roles.disputeResolver], platform: roles.platform },
+        milestones: [{ description: 'Entrega documentada y verificada', status: 'pending', approvalsTarget: 1 }],
+        trustline: { symbol: 'USDC', address: USDC_ISSUER },
+      });
+      await db.query(`insert into resq.campaign_escrow_deployments
+        (campaign_id,signer_address,approver_address,release_signer_address,contract_id,unsigned_xdr,prepared_hash)
+        values ($1,$2,$3,$4,$5,$6,$7)`,
+        [id, roles.signer, roles.approver, roles.releaseSigner, built.contractId, built.unsignedXdr, built.txHash]);
+      return built;
+    });
+  }
+
+  async submitDeploy(user: string, id: string, signedXdr: string) {
+    const receipt = await this.database.transaction(async (db) => {
+      const { rows: [campaign] } = await db.query('select organization_id from resq.campaigns where id=$1 for update', [id]);
+      if (!campaign) throw new NotFoundException('Campaña no encontrada');
+      await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
+        { responsibleOrg: campaign.organization_id });
+      const { rows: [intent] } = await db.query('select * from resq.campaign_escrow_deployments where campaign_id=$1 for update', [id]);
+      if (!intent) throw new NotFoundException('Creación de escrow no preparada');
+      if (intent.tx_hash) throw new ConflictException('Creación ya enviada; comprobá su estado');
+      await this.activeWallet(db, user, intent.signer_address);
+      if (!verifyPreparedTestnetTransaction(intent.unsigned_xdr, signedXdr, intent.signer_address, intent.prepared_hash))
+        throw new BadRequestException('La firma no corresponde al escrow preparado');
+      const result = await this.tw.submit(signedXdr);
+      if (result.txHash.toLowerCase() !== intent.prepared_hash.toLowerCase())
+        throw new ServiceUnavailableException('Hash de creación inesperado');
+      await db.query('update resq.campaign_escrow_deployments set tx_hash=$2,ledger=$3 where campaign_id=$1',
+        [id, result.txHash, result.ledger]);
+      return { ...result, contractId: intent.contract_id as string };
+    });
+    // Indexers can lag the ledger: a submitted deployment is never labelled ready prematurely.
+    try { return await this.reconcileDeploy(user, id); }
+    catch { return { ...receipt, status: 'submitted' as const }; }
+  }
+
+  async reconcileDeploy(user: string, id: string) {
+    const intent = await this.database.transaction(async (db) => {
+      const { rows: [campaign] } = await db.query('select organization_id,escrow_contract_id,goal_amount from resq.campaigns where id=$1', [id]);
+      if (!campaign) throw new NotFoundException('Campaña no encontrada');
+      await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
+        { responsibleOrg: campaign.organization_id });
+      const { rows: [row] } = await db.query('select * from resq.campaign_escrow_deployments where campaign_id=$1', [id]);
+      if (!row?.tx_hash) throw new ConflictException('El escrow todavía no fue enviado');
+      if (campaign.escrow_contract_id && campaign.escrow_contract_id !== row.contract_id)
+        throw new ConflictException('La campaña tiene otro escrow registrado');
+      return { ...row, goal_amount: String(campaign.goal_amount) };
+    });
+    if (!(await this.tw.transactionConfirmed(intent.tx_hash)))
+      throw new ConflictException('La transacción aún no está confirmada en Stellar');
+    const chain = await this.tw.state(intent.contract_id);
+    if (chain.contractId !== intent.contract_id || chain.engagementId !== id ||
+      chain.roles.receiver !== intent.signer_address || chain.trustline.symbol !== 'USDC' ||
+      chain.trustline.address !== USDC_ISSUER || chain.roles.approvers.length !== 1 ||
+      chain.roles.approvers[0] !== intent.approver_address || chain.roles.releaseSigners.length !== 1 ||
+      chain.roles.releaseSigners[0] !== intent.release_signer_address ||
+      parseMoney(String(chain.amount)) !== parseMoney(intent.goal_amount))
+      throw new ConflictException('El contrato no corresponde a esta campaña y su billetera');
+    await this.database.transaction(async (db) => {
+      await db.query(`update resq.campaign_escrow_deployments set confirmed_at=now()
+        where campaign_id=$1 and tx_hash=$2`, [id, intent.tx_hash]);
+    });
+    await this.campaigns.updateEscrow(user, id, 'ready', intent.contract_id, true);
+    return { status: 'ready' as const, contractId: intent.contract_id as string,
+      txHash: intent.tx_hash as string, ledger: Number(intent.ledger) };
+  }
 
   private async campaign(db: PoolClient, id: string, lock = false): Promise<Campaign> {
     const { rows } = await db.query(`select id,organization_id,escrow_contract_id,status

@@ -88,6 +88,14 @@ export class TrustlessWork {
     return parsed.data;
   }
 
+  async buildDeploy(payload: unknown) {
+    const schema = z.object({ unsignedXdr: z.string().min(100), txHash: z.string().regex(/^[a-fA-F0-9]{64}$/),
+      contractId: z.string().regex(/^C[A-Z2-7]{55}$/) });
+    const parsed = schema.safeParse(await this.request('/escrow/single-release/v2/deploy', payload));
+    if (!parsed.success) throw new BadGatewayException('Preparación de escrow inválida');
+    return parsed.data;
+  }
+
   async submit(signedXdr: string) {
     const schema = z.object({ txHash: z.string().regex(/^[a-fA-F0-9]{64}$/), ledger: z.number().int().positive() });
     const parsed = schema.safeParse(await this.request('/stellar/send-transaction', { signedXdr }));

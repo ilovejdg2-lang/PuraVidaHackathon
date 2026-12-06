@@ -8,7 +8,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
-    "test:escrow": "node --experimental-strip-types --test src/escrow/validation.test.mjs",
+    "test:escrow": "node --experimental-strip-types --test src/escrow/validation.test.mjs src/escrow/server.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

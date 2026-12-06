@@ -79,6 +79,35 @@ export class IdentityService {
   constructor(
     @Inject(IdentityDatabase) private readonly database: IdentityDatabase,
   ) {}
+  async createDemoOrganization(user: string, name: string) {
+    return this.database.transaction(async (db) => {
+      await activeProfile(db, user);
+      // Lock by identity before checking for an existing row, so two clicks cannot
+      // create two organizations even before the unique constraint is reached.
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [user]);
+      const { rows: [existing] } = await db.query(`select o.id,o.name,o.status,m.active,m.role
+        from resq.demo_organization_owners d
+        join resq.organizations o on o.id=d.organization_id
+        join resq.memberships m on m.organization_id=o.id and m.user_id=d.user_id
+        where d.user_id=$1`, [user]);
+      if (existing) {
+        if (existing.status !== 'verified' || !existing.active || existing.role !== 'operator')
+          throw new ConflictException('Tu organización de prueba ya existe pero no está habilitada');
+        return { id: existing.id as string, name: existing.name as string, created: false, demo: true };
+      }
+      const label = `[Demo Testnet] ${name}`;
+      const { rows: [organization] } = await db.query(`insert into resq.organizations(name,kind,status,is_demo)
+        values ($1,'ngo','verified',true) returning id,name`, [label]);
+      await db.query(`insert into resq.memberships(organization_id,user_id,role,active)
+        values ($1,$2,'operator',true)`, [organization.id, user]);
+      await db.query(`insert into resq.demo_organization_owners(user_id,organization_id) values ($1,$2)`,
+        [user, organization.id]);
+      await db.query(`insert into resq.audit(actor,action,subject,reason,detail)
+        values ($1,'demo.organization.create',$2,'Alta de prueba para Stellar Testnet',$3::jsonb)`,
+        [user, organization.id, JSON.stringify({ kind: 'ngo', isDemo: true })]);
+      return { id: organization.id as string, name: organization.name as string, created: true, demo: true };
+    });
+  }
   async me(user: string): Promise<ActorProfile> {
     return this.database.transaction(async (db) => {
       const profile = await activeProfile(db, user);
