@@ -4,26 +4,38 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { createRemoteJWKSet, jwtVerify, errors } from 'jose';
-import { z } from 'zod';
+import { jwtVerify } from 'jose';
 import { SessionSubject } from './session.port.js';
 import {
   SESSION_VERIFIER_CONFIG,
   type SessionVerifierConfig,
 } from './session.config.js';
 
+const bearer = /^Bearer (\S+)$/i;
+
 /**
- * Supabase auth adapter.
+ * Auth.js (NextAuth v5) adapter.
  *
  * Implements the SessionSubject port. The verifier config is injected (see
- * identity.module.ts) so this class is pure: no scattered process.env reads.
- * Swapping to another identity provider means adding a new adapter that also
- * implements SessionSubject — controllers and the port do not change.
+ * identity.module.ts) so this class is pure: no scattered process.env reads
+ * beyond the shared `AUTH_SECRET`.
+ *
+ * Decision (see `.agents/worktrees/authjs-v2/evidence-authjs-v2.md`):
+ * Auth.js defaults to an *encrypted* session token (JWE) on the cookie, which
+ * a stateless API cannot verify without the wrapping key. For this migration we
+ * configure Auth.js with a custom `encode`/`decode` pair that issues a plain
+ * signed JWT (HS256, shared `AUTH_SECRET`) — see `apps/web/src/auth/jwt.ts`.
+ * This service verifies that same token with `jose` using only `AUTH_SECRET`,
+ * so no remote JWKS fetch is needed and issuer/audience are not asserted (the
+ * applied token carries no `iss`/`aud` claims).
+ *
+ * The subject (`sub`) is the provider user id (e.g. a GitHub numeric id as a
+ * string). Profile ids in the DB are text keys, so we accept any non-empty
+ * subject; the UUID constraint that applied to Supabase `sub` claims no longer
+ * holds.
  */
 @Injectable()
-export class SupabaseSession extends SessionSubject {
-  private keys?: ReturnType<typeof createRemoteJWKSet>;
-
+export class AuthJsSession extends SessionSubject {
   constructor(
     @Inject(SESSION_VERIFIER_CONFIG) private readonly cfg: SessionVerifierConfig,
   ) {
@@ -31,40 +43,30 @@ export class SupabaseSession extends SessionSubject {
   }
 
   async subject(header?: string): Promise<string> {
-    // Extract the Bearer token, if present; missing/malformed ⇒ 401.
-    const token = /^Bearer (\S+)$/i.exec(header ?? '')?.[1];
+    const token = bearer.exec(header ?? '')?.[1];
     if (!token) throw new UnauthorizedException();
 
-    // No issuer configured ⇒ the service is not provisioned ⇒ 503.
-    if (!this.cfg.issuer)
-      throw new ServiceUnavailableException('Falta issuer de sesión');
-
-    // Lazy-load the remote JWKS once from the configured issuer.
-    this.keys ??= createRemoteJWKSet(
-      new URL(this.cfg.issuer + '/.well-known/jwks.json'),
-    );
+    const secret = process.env.AUTH_SECRET;
+    if (!secret) throw new ServiceUnavailableException('Falta AUTH_SECRET');
 
     try {
-      // Verify signature, issuer, audience and required claims from config.
-      const { payload } = await jwtVerify(token, this.keys, {
-        issuer: this.cfg.issuer,
-        audience: this.cfg.audience,
-        algorithms: this.cfg.algorithms,
-        requiredClaims: this.cfg.requiredClaims,
-      });
-      // Require a non-anonymous authenticated subject.
-      if (
-        !z.uuid().safeParse(payload.sub).success ||
-        payload.role !== 'authenticated' ||
-        payload.is_anonymous === true
-      )
-        throw new UnauthorizedException();
-      return payload.sub!;
-    } catch (error) {
-      // Network/keyset timeouts are infrastructure failures ⇒ 503; the rest
-      // (bad signature, expired, wrong audience, malformed) is auth failure.
-      if (error instanceof errors.JWKSTimeout || error instanceof TypeError)
-        throw new ServiceUnavailableException();
+      const { payload } = await jwtVerify(
+        token,
+        new TextEncoder().encode(secret),
+        {
+          algorithms: this.cfg.algorithms,
+          requiredClaims: this.cfg.requiredClaims,
+        },
+      );
+      const subject =
+        typeof payload.sub === 'string' && payload.sub.length > 0
+          ? payload.sub
+          : null;
+      if (!subject) throw new UnauthorizedException();
+      return subject;
+    } catch {
+      // Any verification failure (bad signature, expired, malformed) is an
+      // authentication failure — never a 5xx.
       throw new UnauthorizedException();
     }
   }
