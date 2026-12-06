@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
-import { Alert, Box, Button, Checkbox, Container, FormControlLabel, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Checkbox, Container, FormControl, FormControlLabel, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from "@mui/material";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
 import { SiteHeader } from "../../../../../src/components/SiteHeader";
-import { custodyAction, createEvidence, listDisbursements, uploadCustodyEvidence,
-  type CustodyBalances, type CustodyBuild, type CustodyResult, type Disbursement, type Evidence } from "../../../../../src/transparency/api";
+import { custodyAction, createEvidence, listDisbursements, listSuppliers, uploadCustodyEvidence,
+  type CustodyBalances, type CustodyBuild, type CustodyResult, type Disbursement, type Evidence, type Supplier } from "../../../../../src/transparency/api";
 
 export default function CustodyView() {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +18,8 @@ export default function CustodyView() {
   const [balances, setBalances] = useState<CustodyBalances | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [justification, setJustification] = useState("");
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [supplierOrgId, setSupplierOrgId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
@@ -32,10 +34,10 @@ export default function CustodyView() {
     const controller = new AbortController();
     void Promise.all([
       listDisbursements(id, controller.signal), custodyAction<Evidence[]>(token, id, "evidences"),
-      custodyAction<CustodyBalances>(token, id, "balances"),
-    ]).then(([releases, evidence, amounts]) => {
+      custodyAction<CustodyBalances>(token, id, "balances"), listSuppliers(controller.signal),
+    ]).then(([releases, evidence, amounts, supplierList]) => {
       if (controller.signal.aborted) return;
-      setItems(releases); setEvidences(evidence); setBalances(amounts);
+      setItems(releases); setEvidences(evidence); setBalances(amounts); setSuppliers(supplierList);
     }).catch((cause) => {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No se pudieron cargar los datos");
     });
@@ -101,13 +103,24 @@ export default function CustodyView() {
               event.preventDefault();
               if (!token) return;
               void run(async () => {
-                await custodyAction(token, id, "releases", { justification, evidenceIds: selected });
-                setJustification(""); setSelected([]); setNotice("Solicitud registrada; falta aprobación independiente.");
+                await custodyAction(token, id, "releases", { justification, evidenceIds: selected, supplierOrgId: supplierOrgId || undefined });
+                setJustification(""); setSelected([]); setSupplierOrgId(""); setNotice("Solicitud registrada; falta aprobación independiente.");
               });
             }}>
               <Typography variant="h6">2. Solicitar desembolso total</Typography>
               <TextField label="Justificación (mínimo 20 caracteres)" multiline minRows={3} required value={justification}
                 onChange={(e) => setJustification(e.target.value)} />
+              <FormControl fullWidth>
+                <InputLabel id="supplier-label">Destinatario (opcional)</InputLabel>
+                <Select labelId="supplier-label" label="Destinatario (opcional)" value={supplierOrgId}
+                  onChange={(e) => setSupplierOrgId(e.target.value)}>
+                  <MenuItem value="">Custodia de la organización (cuenta general)</MenuItem>
+                  {suppliers.map((supplier) => (
+                    <MenuItem key={supplier.id} value={supplier.id}>{supplier.name} · Proveedor verificado</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <Typography variant="body2">Si elegís un proveedor aprobado, se registra como destinatario del earmark. El pago on-chain sigue cayendo en la custodia; la aprobación de la organización lo habilita.</Typography>
               {evidences.filter((item) => !item.disbursementId && item.reviewStatus !== "rejected").map((item) => (
                 <FormControlLabel key={item.id} control={<Checkbox checked={selected.includes(item.id)}
                   onChange={(event) => setSelected((values) => event.target.checked ? [...values, item.id] : values.filter((v) => v !== item.id))} />}
@@ -123,6 +136,9 @@ export default function CustodyView() {
                 <Typography variant="h6">{item.amount} USDC · {item.status}</Typography>
                 <Typography>{item.justification}</Typography>
                 <Typography variant="body2">Beneficiario: {item.recipientLabel}</Typography>
+                {item.recipientOrgId && (
+                  <Typography variant="body2">Destinatario: proveedor aprobado · billetera {item.recipientWallet}. El pago on-chain llega a la custodia; este earmark documenta al proveedor.</Typography>
+                )}
                 {evidences.filter((evidence) => evidence.disbursementId === item.id).map((evidence) => (
                   <Typography key={evidence.id} variant="body2">Evidencia: {evidence.title} · {evidence.description}{" "}
                     {evidence.publicUrl && <a href={evidence.publicUrl} target="_blank" rel="noopener noreferrer">Ver documento/foto</a>}
