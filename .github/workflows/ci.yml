@@ -52,6 +52,9 @@ jobs:
       - name: Check contracts
         run: cargo check --workspace --all-targets
 
+      - name: Test contracts
+        run: cargo test --workspace
+
       - name: Build contracts
         run: stellar contract build
 
