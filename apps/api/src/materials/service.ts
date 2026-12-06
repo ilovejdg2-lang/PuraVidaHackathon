@@ -9,6 +9,7 @@ import {
 import {
   applyPartialReceive,
   availableForNewPledges,
+  deriveNeedLifecycle,
   formatQuantity,
   materialCoverage,
   pendingToReceive,
@@ -23,6 +24,7 @@ import type { PoolClient } from 'pg';
 import { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
 import { capabilities } from '../identity/policy.js';
+import { loadNeedFlowSignals, refreshNeedLifecycle, type NeedFlowSignals } from './lifecycle.js';
 import type { CreatePledgeBody, ReceivePledgeBody } from './validation.js';
 
 type NeedRow = {
@@ -112,6 +114,12 @@ export class MaterialsService {
     };
     // Contribution lines share availability with pledges. If the tracking
     // migration is not applied yet, campaign reads keep using pledges only.
+    //
+    // This is the SINGLE source of "committed / received" for a need, shared
+    // by both the live chip (presentNeed → materialCoverage) and the
+    // persisted cache (refreshNeedLifecycle → loadCommittedReceived). Keep
+    // this query in sync with loadCommittedReceived in lifecycle.ts so the
+    // two can never report different lifecycle stages.
     await db.query('SAVEPOINT material_contribution_lines');
     try {
       const { rows } = await db.query(
@@ -163,6 +171,7 @@ export class MaterialsService {
     row: NeedRow,
     pledges: PledgeAgg[],
     quantityDistributed = '0',
+    signals: NeedFlowSignals = { hasPurchasePending: false, hasTransitPending: false },
   ): CampaignNeedPublic {
     const coverage =
       row.kind === 'material' && row.quantity_requested
@@ -176,6 +185,16 @@ export class MaterialsService {
             })),
           })
         : null;
+    const lifecycle = coverage
+      ? deriveNeedLifecycle({
+          quantityRequested: coverage.requested,
+          quantityCommitted: coverage.committed,
+          quantityReceived: coverage.received,
+          quantityDistributed: coverage.distributed,
+          hasPurchasePending: signals.hasPurchasePending,
+          hasTransitPending: signals.hasTransitPending,
+        })
+      : null;
     return {
       id: row.id,
       campaignId: row.campaign_id,
@@ -193,6 +212,7 @@ export class MaterialsService {
       priority: row.priority,
       instructions: row.instructions,
       status: row.status,
+      lifecycleStatus: lifecycle,
       coverage,
     };
   }
@@ -218,8 +238,12 @@ export class MaterialsService {
     for (const row of rows as NeedRow[]) {
       const pledges =
         row.kind === 'material' ? await this.loadPledgeAggs(db, row.id) : [];
+      const signals =
+        row.kind === 'material'
+          ? await loadNeedFlowSignals(db, row.id)
+          : { hasPurchasePending: false, hasTransitPending: false };
       result.push(
-        this.presentNeed(row, pledges, distributed.get(row.id) ?? '0'),
+        this.presentNeed(row, pledges, distributed.get(row.id) ?? '0', signals),
       );
     }
     return result;
@@ -314,6 +338,7 @@ export class MaterialsService {
           'Compromiso registrado. Reserva la cantidad hasta entrega o cancelación.',
         ],
       );
+      await refreshNeedLifecycle(db, need.id);
       return this.getPledgeDetail(db, pledgeId, user, false);
     });
   }
@@ -366,6 +391,7 @@ export class MaterialsService {
           note?.trim() || 'Compromiso cancelado por el donante',
         ],
       );
+      await refreshNeedLifecycle(db, pledge.need_id as string);
       return this.getPledgeDetail(db, pledgeId, user, false);
     });
   }
@@ -397,6 +423,7 @@ export class MaterialsService {
         ) values ($1,$2,$3,'in_transit',$4)`,
         [pledgeId, user, from, 'Donante indica que el material está en camino al punto de entrega'],
       );
+      await refreshNeedLifecycle(db, pledge.need_id as string);
       return this.getPledgeDetail(db, pledgeId, user, false);
     });
   }
@@ -482,6 +509,7 @@ export class MaterialsService {
           ],
         );
       }
+      await refreshNeedLifecycle(db, pledge.need_id as string);
       return this.getPledgeDetail(db, pledgeId, user, true);
     });
   }
@@ -531,6 +559,7 @@ export class MaterialsService {
           note?.trim() || 'Organización rechaza el remanente pendiente',
         ],
       );
+      await refreshNeedLifecycle(db, pledge.need_id as string);
       return this.getPledgeDetail(db, pledgeId, user, true);
     });
   }

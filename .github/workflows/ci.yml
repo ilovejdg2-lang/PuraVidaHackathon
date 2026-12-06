@@ -29,6 +29,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Test Shared (Vitest)
+        run: pnpm --filter @humanitarian-platform/shared test
+
       - name: Test API (Vitest)
         run: pnpm --filter @humanitarian-platform/api test
 

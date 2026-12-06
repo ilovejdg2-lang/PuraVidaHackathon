@@ -6,6 +6,7 @@ import {
   assertPackagingPlan,
   assertPositiveQuantity,
   availableForNewPledges,
+  deriveNeedLifecycle,
   formatPublicCode,
   formatQuantity,
   isPublicCode,
@@ -329,5 +330,72 @@ describe("assertDistributable", () => {
         quantity: "7",
       }),
     ).toThrow("No se puede distribuir más de lo recibido");
+  });
+});
+
+describe("deriveNeedLifecycle", () => {
+  const base = {
+    quantityRequested: "100",
+    quantityCommitted: "0",
+    quantityReceived: "0",
+    quantityDistributed: "0",
+  };
+
+  it("Given no commitments, When deriving, Then it is pendiente", () => {
+    expect(deriveNeedLifecycle(base)).toBe("pendiente");
+  });
+
+  it("Given a partial commitment, When deriving, Then it is parcialmente cubierta", () => {
+    expect(deriveNeedLifecycle({ ...base, quantityCommitted: "40" })).toBe(
+      "parcialmente_cubierta",
+    );
+  });
+
+  it("Given full commitment, When deriving, Then it is cubierta", () => {
+    expect(deriveNeedLifecycle({ ...base, quantityCommitted: "100" })).toBe(
+      "cubierta",
+    );
+  });
+
+  it("Given an outstanding purchase, When deriving, Then it is en compra", () => {
+    expect(
+      deriveNeedLifecycle({
+        ...base,
+        quantityCommitted: "100",
+        hasPurchasePending: true,
+      }),
+    ).toBe("en_compra");
+  });
+
+  it("Given an outstanding in-transit flow, When deriving, Then it is en tránsito", () => {
+    expect(
+      deriveNeedLifecycle({
+        ...base,
+        quantityCommitted: "100",
+        hasTransitPending: true,
+      }),
+    ).toBe("en_transito");
+  });
+
+  it("Given everything received and handed over, When deriving, Then it is entregada", () => {
+    expect(
+      deriveNeedLifecycle({
+        ...base,
+        quantityCommitted: "100",
+        quantityReceived: "100",
+        quantityDistributed: "100",
+      }),
+    ).toBe("entregada");
+  });
+
+  it("Given everything received but not distributed, When deriving, Then it is cubierta", () => {
+    expect(
+      deriveNeedLifecycle({
+        ...base,
+        quantityCommitted: "100",
+        quantityReceived: "100",
+        quantityDistributed: "0",
+      }),
+    ).toBe("cubierta");
   });
 });

@@ -39,6 +39,7 @@ import type { PoolClient } from 'pg';
 import { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
 import { capabilities } from '../identity/policy.js';
+import { refreshNeedLifecycle } from './lifecycle.js';
 import type {
   CreateContributionBody,
   CreateDistributionBody,
@@ -153,6 +154,21 @@ export class TrackingService {
       'manageCampaign',
       { responsibleOrg: organizationId },
     );
+  }
+
+  private async refreshContributionNeeds(
+    db: PoolClient,
+    contributionId: string,
+  ) {
+    const { rows } = await db.query(
+      `select distinct need_id
+       from resq.material_contribution_lines
+       where contribution_id=$1`,
+      [contributionId],
+    );
+    for (const row of rows as Array<{ need_id: string }>) {
+      await refreshNeedLifecycle(db, row.need_id);
+    }
   }
 
   async enqueueSandboxCampaignMail(
@@ -397,6 +413,7 @@ export class TrackingService {
         toStatus: 'registered',
         note: 'Aporte registrado',
       });
+      await this.refreshContributionNeeds(db, contributionId);
       return this.detail(db, contributionId, true);
     });
   }
@@ -571,6 +588,7 @@ export class TrackingService {
         toStatus: next,
         note: 'El donante marcó los paquetes en tránsito. No es una ubicación GPS.',
       });
+      await this.refreshContributionNeeds(db, id);
       return this.detail(db, id, true);
     });
   }
@@ -625,6 +643,7 @@ export class TrackingService {
         toStatus: 'cancelled',
         note: note?.trim() || 'Aporte cancelado antes de etiquetar',
       });
+      await this.refreshContributionNeeds(db, id);
       return this.detail(db, id, true);
     });
   }
@@ -819,6 +838,7 @@ export class TrackingService {
         toStatus: next,
         note: body.note?.trim() || `Paquete ${code} recibido`,
       });
+      await this.refreshContributionNeeds(db, pkg.contribution_id as string);
       return this.detail(db, pkg.contribution_id as string, true);
     });
   }
@@ -920,6 +940,7 @@ export class TrackingService {
       if (body.contributionId) {
         await this.maybeDistributed(db, body.contributionId, user);
       }
+      await refreshNeedLifecycle(db, body.needId);
       const row = inserted.rows[0];
       return {
         id: row.id as string,
