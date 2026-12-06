@@ -23,6 +23,24 @@ Architecture invariants (do not break):
   I/O in `packages/stellar` (or a future `packages/sdp-client`).
 - Contracts stay outside the pnpm graph; build with Stellar CLI.
 
+## Git hooks (mandatory)
+
+The repo ships **versioned git hooks** under `.githooks/` (tracked, so they
+arrive with every clone). They enforce the GitFlow-lite + trunk-based rules of
+this repo (never commit/push directly to `main`/`dev`; never keep working on a
+branch already merged into `dev`). **Activation is mandatory and part of the
+standard repo flow** — not optional. Activate once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+What the hooks do:
+
+- `pre-commit` / `pre-push` abort if the current branch is `main`/`dev`, or if
+  it is already merged into `origin/dev` (see `.githooks/guard-merged-branch.sh`).
+- `post-merge` / `post-checkout` remind you to delete merged feature branches.
+
 ## Agent profiles and skills
 
 | Need | Location |
