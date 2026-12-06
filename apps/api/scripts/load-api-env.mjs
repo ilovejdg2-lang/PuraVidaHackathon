@@ -60,13 +60,21 @@ function applyFile(text) {
  * apps/api/.env (either override). Templates live in .env.<concern>.example.
  */
 export function loadApiEnv(extraFiles = []) {
+  // Callers sometimes pass a single path string; spreading a string would
+  // iterate characters and hit EISDIR on "." / path fragments.
+  const extras = Array.isArray(extraFiles)
+    ? extraFiles
+    : extraFiles
+      ? [extraFiles]
+      : [];
   const targets = [
     ...CONCERN_FILES.map((f) => path.join(ROOT, f)),
-    ...extraFiles,
+    ...extras,
     path.join(here, "../.env"),
   ];
   for (const filePath of targets) {
     if (!fs.existsSync(filePath)) continue;
+    if (!fs.statSync(filePath).isFile()) continue;
     applyFile(fs.readFileSync(filePath, "utf8"));
   }
 }
