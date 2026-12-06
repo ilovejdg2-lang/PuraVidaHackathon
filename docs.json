@@ -86,7 +86,8 @@
               "docs/adr/0001-clean-architecture-layers-cavos-minimal",
               "engineering/adapters",
               "engineering/findings/2026-12-05",
-              "engineering/local-contract-testing"
+              "engineering/local-contract-testing",
+              "engineering/git-workflow"
             ]
           },
           {

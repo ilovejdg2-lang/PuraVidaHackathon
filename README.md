@@ -114,6 +114,12 @@ La API conecta a Postgres vía `DATABASE_URL` (`packages/shared/src/postgres.ts`
 - Migraciones en `supabase/migrations/*.sql`; aplicar con `node apps/api/scripts/apply-neon-migrations.mjs`.
 - Templates de env: `infra/neon/.env.example`.
 
+## Flujo de trabajo Git (GitFlow-lite + trunk-based)
+
+- Ramas longevas: `main` (release) y `dev` (trunk de integración). Todo el trabajo llega a `dev` vía PRs; nunca commitear directo.
+- **Defecto obligatorio:** branch desde `dev` → abrir **draft PR en blanco** de inmediato → commitear ahí → CI corre desde el inicio → ready-to-review → merge a `dev`.
+- Detalle: [docs/engineering/git-workflow](docs/engineering/git-workflow).
+
 ## Despliegue
 
 Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + **Neon (DB)** + **Auth.js**. Detalle en [how-to/deployment.md](how-to/deployment.md); config en `infra/`.
