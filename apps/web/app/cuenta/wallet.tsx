@@ -248,9 +248,10 @@ function LinkWallet({
       </Typography>
       <Stack spacing={1} sx={{ "& > .MuiButton-root": { alignSelf: "flex-start" } }}>
         <Alert severity="info">
-          Sesión de la app (GitHub/Auth.js)
+          Sesión de la app (Auth.js: Google o GitHub)
           {appSessionEmail ? `: ${appSessionEmail}` : ""} — distinta de la
-          sesión Cavos que abre la bóveda para firmar.
+          sesión Cavos que abre la bóveda para firmar. Entrar con Google en
+          la app no conecta sola la billetera.
         </Alert>
         {authError && (
           <Alert severity="warning">

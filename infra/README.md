@@ -38,6 +38,7 @@ credenciales OAuth y secretos. El código de aplicación no conoce nada de esto.
 
 ## Nota Vercel rootDirectory
 
-Vercel espera `vercel.json` en el root directory del proyecto. Si se mueve a
-`infra/vercel/`, configurar `rootDirectory: infra/vercel` (o `apps/web`) en el
-dashboard/proyecto.
+Vercel espera `vercel.json` en el root directory del proyecto. El proyecto usa
+`rootDirectory: apps/web`, por lo que **`apps/web/vercel.json` es el SSOT**
+(única fuente de verdad). Las copias en la raíz y en `infra/vercel/` se
+eliminaron para evitar drift; no recrearlas.

@@ -3,7 +3,10 @@ import {
   ServiceUnavailableException,
   type OnModuleDestroy,
 } from '@nestjs/common';
-import { postgresConnectionOptions } from '@humanitarian-platform/shared';
+import {
+  databaseSslInsecureFromEnv,
+  postgresConnectionOptions,
+} from '@humanitarian-platform/shared';
 import { Pool, type PoolClient } from 'pg';
 @Injectable()
 export class IdentityDatabase implements OnModuleDestroy {
@@ -15,6 +18,7 @@ export class IdentityDatabase implements OnModuleDestroy {
       ...postgresConnectionOptions(
         process.env.DATABASE_URL,
         process.env.DATABASE_SSL_CA,
+        { insecure: databaseSslInsecureFromEnv() },
       ),
       connectionTimeoutMillis: 5000,
     });

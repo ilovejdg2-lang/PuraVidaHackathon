@@ -52,6 +52,14 @@
             ]
           },
           {
+            "group": "Despliegue",
+            "expanded": true,
+            "pages": [
+              "how-to/deployment",
+              "how-to/database/neon-postgres"
+            ]
+          },
+          {
             "group": "Base de datos / Neon",
             "expanded": true,
             "pages": ["how-to/database/neon-postgres"]

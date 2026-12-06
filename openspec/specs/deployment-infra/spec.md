@@ -14,6 +14,9 @@ El repositorio MUST contener `infra/` con configuración por plataforma (vercel/
 
 - **WHEN** se listan las subcarpetas de `infra/`
 - **THEN** SHALL existir `vercel.json`, `render.yaml` y README por plataforma
+- **AND** `vercel.json` del frontend SHALL ser el único archivo que Vercel lee:
+  `apps/web/vercel.json` (porque `rootDirectory` del proyecto es `apps/web`).
+  No se duplica en `infra/vercel/` ni en la raíz.
 
 ### Requirement: Secretos como plantillas
 

@@ -13,6 +13,23 @@ Configurar Google en Supabase Auth, la URL de callback que indique Supabase en G
 
 Exportar las variables en el proceso correspondiente. WALLET_DOMAIN identifica al sitio que solicita la vinculación, por ejemplo localhost:3000 en desarrollo. Las variables NEXT_PUBLIC se fijan al compilar Next. En la raíz, ejecutar `pnpm typecheck`, `pnpm build` y `pnpm dev`. Abrir /cuenta, entrar con Google y seleccionar Verificar billetera. La G-address se obtiene en cliente aunque Nest esté apagado. La verificación del vínculo requiere la API.
 
+## Cambio a sujetos UUID v5 (Auth.js)
+
+Auth.js (v5) mapea el id crudo del proveedor OAuth (p. ej. el id numérico de
+GitHub) a un UUID v5 estable (`authjsProfileId` en `packages/shared`) antes de
+insertar en `auth.users` + `resq.profiles`. Cada par `provider:subject` es una
+identidad distinta; el mismo correo en Google vs GitHub **no** fusiona perfiles.
+
+**Impacto de migración (deuda conocida):** los perfiles/sesiones existentes que
+fueron creados con el id numérico del proveedor como `profiles.id` quedan
+huérfanos tras este cambio — el nuevo login genera un UUID v5 distinto y crea un
+perfil nuevo en lugar de reenlazar el anterior. No se implementa re-mapeo
+automático (no hay una tabla de transición id-numérico → UUID); para bases de
+demostración se asume que se recrean perfiles. Si se necesita preservar perfiles
+existentes, se debe ejecutar un script manual de migración que recalcule
+`authjsProfileId(provider, providerUserId)` y actualice `resq.profiles.id` antes
+del primer login posterior al cambio.
+
 ## Identidades de la demo
 Crear cinco usuarios distintos en el proyecto de prueba y obtener sus UUID de auth.users. En la raíz ejecutar los comandos con el rol de aprovisionamiento. La cuenta de Nest no necesita estos permisos.
 

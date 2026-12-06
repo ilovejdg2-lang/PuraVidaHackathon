@@ -28,8 +28,19 @@ import { IdentityDatabase } from './database.js';
 import { capabilities, permits } from './policy.js';
 
 async function activeProfile(db: PoolClient, id: string) {
+  // Best-effort auth.users upsert for Neon stubs. On Supabase Auth.js this
+  // often fails (schema owned by supabase_admin); profiles FK is dropped in
+  // 202612060001_profiles_detach_auth_users.sql so profiles insert still works.
+  try {
+    await db.query(
+      `insert into auth.users(id) values ($1::uuid) on conflict (id) do nothing`,
+      [id],
+    );
+  } catch {
+    /* ignore — Auth.js subjects do not require auth.users when FK is detached */
+  }
   await db.query(
-    'insert into resq.profiles(id) values ($1) on conflict do nothing',
+    'insert into resq.profiles(id) values ($1::uuid) on conflict do nothing',
     [id],
   );
   const { rows } = await db.query(
