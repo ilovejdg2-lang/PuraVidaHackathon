@@ -75,4 +75,4 @@ infra/neon/opentofu/.terraform/
 .vercel
 
 # Agent/agent artifacts (cursor) — not tracked
-.cursor/agents/
+.cursor/agents/puravida-*
