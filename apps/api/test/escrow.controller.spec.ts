@@ -63,8 +63,9 @@ describe('EscrowController (HTTP, mocked service)', () => {
   });
 
   it('POST deploy rejects a missing field with 400', async () => {
-    const { title: _title, ...rest } = deployBody();
-    await request(app.getHttpServer()).post('/v1/escrow/deploy').send(rest).expect(400);
+    const body: Record<string, unknown> = { ...deployBody() };
+    delete body.title;
+    await request(app.getHttpServer()).post('/v1/escrow/deploy').send(body).expect(400);
     expect(escrow.deploy).not.toHaveBeenCalled();
   });
 
