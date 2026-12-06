@@ -73,3 +73,6 @@ infra/neon/opentofu/.terraform/
 
 # Vercel CLI link metadata (project id / org)
 .vercel
+
+# Agent/agent artifacts (cursor) — not tracked
+.cursor/agents/
