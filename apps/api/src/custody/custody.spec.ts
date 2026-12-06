@@ -1,10 +1,19 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PoolClient } from 'pg';
 import type { IdentityDatabase } from '../identity/database.js';
 import type { IdentityService } from '../identity/service.js';
 import type { CampaignsService } from '../campaigns/service.js';
 import { CustodyService } from './service.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
+
+const stellarMocks = vi.hoisted(() => ({
+  verifyPreparedTestnetTransaction: vi.fn(),
+}));
+
+vi.mock('@humanitarian-platform/stellar', async () => {
+  const actual = await vi.importActual('@humanitarian-platform/stellar');
+  return { ...actual, ...stellarMocks };
+});
 
 const org = 'org-1', campaignId = 'campaign-1', contractId = 'contract-1';
 const receiver = 'receiver-wallet', approver = 'approver-wallet', signer = 'release-wallet';
@@ -27,11 +36,16 @@ function setup(overrides: Record<string, unknown> = {}) {
   const database = { transaction: (fn: (client: PoolClient) => unknown) => fn(db as unknown as PoolClient) } as IdentityDatabase;
   const identity = { requireAccess: vi.fn() } as unknown as IdentityService;
   const tw = { state: vi.fn().mockResolvedValue(chain), financial: vi.fn().mockResolvedValue({ totalDeposited: '100', totalReleased: '0' }),
-    balance: vi.fn().mockResolvedValue('100.0000000'), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn() };
+    balance: vi.fn().mockResolvedValue('100.0000000'), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn(),
+    submit: vi.fn(), transactionConfirmed: vi.fn() };
   Object.assign(tw, overrides);
   const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
   return { service: new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns), db, tw, identity, campaigns };
 }
+
+beforeEach(() => {
+  stellarMocks.verifyPreparedTestnetTransaction.mockReset();
+});
 
 describe('Custody', () => {
   it('Given a user without the designated wallet, when preparing a deployment, then no TW transaction is built', async () => {
@@ -172,5 +186,80 @@ describe('Custody', () => {
     const { service } = setup();
     const result = await service.balances(campaignId);
     expect(result.disbursed).toBe('0');
+  });
+
+  it('Given a draft campaign with a designated wallet, when preparing a deployment, then it builds and records it', async () => {
+    const { service, db, tw } = setup({
+      buildDeploy: vi.fn().mockResolvedValue({
+        unsignedXdr: 'x'.repeat(120), txHash: 'a'.repeat(64), contractId,
+      }),
+    });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      if (sql.includes('from resq.designations d')) return { rows: [{ '?column?': 1 }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [] };
+      return { rows: [] };
+    });
+    const result = await service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    });
+    expect(result.contractId).toBe(contractId);
+    expect(tw.buildDeploy).toHaveBeenCalledOnce();
+    expect(db.query.mock.calls.some(([sql]) => sql.includes('insert into resq.campaign_escrow_deployments'))).toBe(true);
+  });
+
+  it('Given a signer wallet for a valid prepared deployment, when submitting, then it reconciles to ready', async () => {
+    stellarMocks.verifyPreparedTestnetTransaction.mockReturnValue(true);
+    const hash = 'a'.repeat(64);
+    const { service, db, campaigns } = setup({
+      submit: vi.fn().mockResolvedValue({ txHash: hash, ledger: 5 }),
+      transactionConfirmed: vi.fn().mockResolvedValue(true),
+    });
+    let deployReads = 0;
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ organization_id: org,
+        escrow_contract_id: contractId, goal_amount: '100' }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) {
+        deployReads += 1;
+        const txHash = deployReads > 1 ? hash : null;
+        return { rows: [{
+          signer_address: receiver, approver_address: approver, release_signer_address: signer,
+          unsigned_xdr: 'prepared', prepared_hash: hash, contract_id: contractId, tx_hash: txHash, ledger: 5,
+        }] };
+      }
+      if (sql.includes('from resq.wallets')) return { rows: [{ '?column?': 1 }] };
+      return { rows: [] };
+    });
+    const result = await service.submitDeploy('operator', campaignId, 'signed-xdr');
+    expect(result).toMatchObject({ status: 'ready', contractId });
+    expect(campaigns.updateEscrow).toHaveBeenCalledWith('operator', campaignId, 'ready', contractId, true);
+  });
+
+  it('Given all custody conditions hold, when requesting a release, then it records the disbursement', async () => {
+    const { service, db } = setup({ balance: vi.fn().mockResolvedValue('100.0000000') });
+    const result = await service.request('operator', campaignId, 'Documented delivery', ['evidence-1']);
+    expect(result).toMatchObject({ status: 'requested', receiver });
+    expect(db.query.mock.calls.some(([sql]) => sql.includes('insert into resq.campaign_disbursements'))).toBe(true);
+  });
+
+  it('Given a valid signed approval, when submitting approval, then it records it as submitted', async () => {
+    stellarMocks.verifyPreparedTestnetTransaction.mockReturnValue(true);
+    const hash = 'a'.repeat(64);
+    const { service, db, tw } = setup({
+      submit: vi.fn().mockResolvedValue({ txHash: hash, ledger: 7 }),
+    });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId }] };
+      if (sql.includes('from resq.wallets')) return { rows: [{ '?column?': 1 }] };
+      if (sql.includes('from resq.custody_approval_intents i') && sql.includes('join resq.campaign_disbursements')) {
+        return { rows: [{ approver_address: approver, unsigned_xdr: 'prepared', prepared_hash: hash,
+          tx_hash: null, status: 'requested', requested_by: 'operator' }] };
+      }
+      return { rows: [] };
+    });
+    const result = await service.submitApproval('verifier', campaignId, 'release-1', 'signed-xdr');
+    expect(result).toMatchObject({ id: 'release-1', status: 'submitted', ledger: 7 });
+    expect(tw.submit).toHaveBeenCalledWith('signed-xdr');
   });
 });
