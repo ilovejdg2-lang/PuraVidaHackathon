@@ -10,7 +10,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { SupabaseSession } from '../identity/session.js';
+import { SessionSubject } from '../identity/session.port.js';
 import { TransparencyService } from './service.js';
 import {
   confirmDisbursementBody,
@@ -35,7 +35,7 @@ export class TransparencyController {
   constructor(
     @Inject(TransparencyService)
     private readonly transparency: TransparencyService,
-    @Inject(SupabaseSession) private readonly session: SupabaseSession,
+    @Inject(SessionSubject) private readonly session: SessionSubject,
   ) {}
 
   @Get('campaigns/:id/transparency')

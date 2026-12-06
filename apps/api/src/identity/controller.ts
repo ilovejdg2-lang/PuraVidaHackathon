@@ -16,7 +16,7 @@ import {
 import { z } from 'zod';
 import { geoPrefsBody } from '../materials/validation.js';
 import { IdentityService } from './service.js';
-import { SupabaseSession } from './session.js';
+import { SessionSubject } from './session.port.js';
 
 const profileContactBody = z.strictObject({
   phone: z.string().trim().min(5).max(40),
@@ -69,7 +69,7 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 export class IdentityController {
   constructor(
     @Inject(IdentityService) private readonly identity: IdentityService,
-    @Inject(SupabaseSession) private readonly session: SupabaseSession,
+    @Inject(SessionSubject) private readonly session: SessionSubject,
   ) {}
   @Get('me') async me(@Headers('authorization') header?: string) {
     return this.identity.me(await this.session.subject(header));

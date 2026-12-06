@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { z } from 'zod';
-import { SupabaseSession } from '../identity/session.js';
+import { SessionSubject } from '../identity/session.port.js';
 import { DonationsService } from './service.js';
 
 function validate<T>(schema: z.ZodType<T>, input: unknown): T {
@@ -26,7 +26,7 @@ function validate<T>(schema: z.ZodType<T>, input: unknown): T {
 @Controller('v1')
 export class DonationsController {
   constructor(
-    @Inject(SupabaseSession) private readonly sessions: SupabaseSession,
+    @Inject(SessionSubject) private readonly sessions: SessionSubject,
     @Inject(DonationsService) private readonly donations: DonationsService,
   ) {}
 
