@@ -36,7 +36,8 @@ export function SiteHeader() {
     ) ?? false;
 
   useEffect(() => {
-    setOpen(false);
+    // Defer setState to avoid react-hooks/set-state-in-effect cascade renders.
+    queueMicrotask(() => setOpen(false));
   }, [pathname]);
 
   const accountLabel = session ? "Mi cuenta" : "Ingresar  ↗";

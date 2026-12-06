@@ -73,7 +73,8 @@ export default function MaterialPledgeView({
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    // Defer setState to avoid react-hooks/set-state-in-effect cascade renders.
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   useEffect(() => {

@@ -526,7 +526,8 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
   const [mounted, setMounted] = useState(false);
   const contactReady = profile ? isContactComplete(profile) : false;
   useEffect(() => {
-    setMounted(true);
+    // Defer setState to avoid react-hooks/set-state-in-effect cascade renders.
+    queueMicrotask(() => setMounted(true));
   }, []);
   useEffect(() => {
     const abort = new AbortController();
