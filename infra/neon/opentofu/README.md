@@ -9,10 +9,14 @@ partido maduro); es un scaffold funcional para la creación inicial.
 ```bash
 cd infra/neon/opentofu
 tofu init
-export NEON_API_KEY="nt_..."   # o -var neon_api_key=...
-tofu plan -var neutron_api_key="$NEON_API_KEY"
+export NEON_API_KEY="nt_..."   # requerido: el provider external la lee del entorno
+tofu plan -var neon_api_key="$NEON_API_KEY"
 tofu apply -var neon_api_key="$NEON_API_KEY"
 ```
+
+> El provider `external` no acepta un bloque `environment`; `NEON_API_KEY` debe
+> estar exportada en el entorno al correr `tofu plan/apply`. Con placeholder, el
+> `plan` falla al ejecutar `create_project.sh` (401/red) — esperado.
 
 ## Outputs
 
