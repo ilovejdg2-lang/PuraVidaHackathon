@@ -36,6 +36,12 @@ phase: 2
 
 ## Paso 3 — Catálogo (referencia rápida)
 
+> **Cómo leer este catálogo:** es una *tabla de referencia* del framework *Lean Customer
+> Development* (Alvarez, cap. 7). **No se rellena** — se lee para comparar los 6 tipos de MVP
+> y justificar la decisión del Paso 4. "Valida" indica qué supuesto de negocio prueba ese tipo
+> (el riesgo que elimina); "Inversión" es el costo relativo de montarlo. El tipo correcto
+> depende de qué supuesto resulte más riesgoso según las entrevistas de la Fase 7.
+
 | Tipo | Valida | Inversión |
 | --- | --- | --- |
 | Pre-Order | Disposición a pagar | Media |
@@ -44,6 +50,14 @@ phase: 2
 | Wizard of Oz | Comportamiento real | Media |
 | Single Use Case | Dirección/features | Media-baja |
 | Other People's Product | Demanda con canales | Bajísima |
+
+**Qué es cada tipo (breve):**
+- **Pre-Order:** la gente paga/se compromete antes de que exista el producto → valida si sacan la tarjeta.
+- **Audience Building:** construís audiencia (newsletter/comunidad) antes del producto → valida interés.
+- **Concierge:** entregás el servicio manualmente, persona a persona → valida demanda + logística.
+- **Wizard of Oz:** la interfaz parece completa pero el backend es manual → valida comportamiento real.
+- **Single Use Case:** lanzás UNA funcionalidad bien hecha, no el producto completo → valida dirección/features.
+- **Other People's Product:** usás un producto existente para probar demanda, sin construir lo propio → valida demanda con canales.
 
 ---
 
