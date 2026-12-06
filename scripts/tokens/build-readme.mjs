@@ -47,7 +47,13 @@ export function renderReadme(raw) {
       items.map(([key, value, source]) => [`\`${key}\``, `\`${hex(value)}\``, `\`${source}\``]),
     );
 
-  return `# Tokens de diseño
+  return `---
+rendering: static
+title: Tokens de diseño
+description: Fuente única de verdad (SSOT) — paleta CORA y forma del monorepo.
+---
+
+# Tokens de diseño
 
 \`tokens/tokens.json\` es la **fuente única de verdad (SSOT)** para color y forma del monorepo.
 La paleta activa es **CORA** (\`color.brand.*\`). Nada de lo que se muestra o se consume se
