@@ -23,33 +23,6 @@ Architecture invariants (do not break):
   I/O in `packages/stellar` (or a future `packages/sdp-client`).
 - Contracts stay outside the pnpm graph; build with Stellar CLI.
 
-## Branching model (GitFlow-lite + trunk-based)
-
-The repo uses a **trunk-based model with GitFlow nuances**: two long-lived branches,
-`main` (release/stable) and `dev` (integration trunk). All work reaches `dev`
-**exclusively via PRs**.
-
-### Default flow (mandatory)
-
-1. Create a branch from **`dev`** (feature/hotfix).
-2. **Immediately** open a **blank draft PR** with base `dev`.
-3. Commit changes to that branch — the draft PR updates and **CI checks run from
-   the start** on every push.
-4. When ready: mark ready-to-review, review, and merge into `dev`.
-
-| Branch | Role | Merge type |
-| --- | --- | --- |
-| `main` | Release/stable — only receives integration PRs from `dev` | merge commit |
-| `dev` | Integration trunk — all feature PRs target this branch | rebase |
-
-Rules:
-
-- Feature branches branch from `dev` and **open a draft PR immediately** against `dev` (rebase merge).
-- Never commit directly to `dev` or `main`; always via PR.
-- `dev` integrates work; `main` is updated from `dev` via a **merge commit** (never squash).
-- Worktrees live under `.agents/worktrees/*` (one per feature branch); `.agents/worktrees/` is gitignored in `main`.
-- `/sweep-unstaged` treats `main`/`dev` as base branches (PR-coverage exempt).
-
 ## Agent profiles and skills
 
 | Need | Location |
@@ -70,31 +43,6 @@ git clone --depth 1 https://github.com/stellar/stellar-dev-skill.git .agents/ven
 Prefer **Raven `search` / `execute`** for current docs, network limits, and
 playbooks. Prefer **local skills** for durable Rust/TS/Soroban conventions below.
 
-## Design tokens SSOT (color & shape)
-
-`tokens/tokens.json` (W3C format) is the **single source of truth** for color and
-shape in this monorepo. The active palette is **CORA** (`color.brand.*`).
-
-Every consumer must derive from the SSOT — never hardcode hex:
-
-| Consumer | Generated artifact | How |
-| --- | --- | --- |
-| Holocron/docs | `tokens/generated/holocron-tokens.css` | `pnpm tokens:build` |
-| MUI (`apps/web`) | `tokens/generated/mui-palette.json` → `apps/web/src/theme/generated/mui-palette.json` | `pnpm tokens:build` |
-| Site accent | `docs.json` → `colors` | must match resolved SSOT values |
-| Token docs | `tokens/README.md` | `scripts/tokens/build-readme.mjs` (via `pnpm tokens:build`) |
-
-Rules:
-
-- **Prohibited** to hardcode hex in components/theme/docs.
-- **Prohibited** to hand-edit files under `tokens/generated/`,
-  `apps/web/src/theme/generated/`, or the color/hex values in `tokens/README.md`.
-- To change a color/typography: update `tokens.json`, run `pnpm tokens:build`,
-  and commit the regenerated artifacts in the same PR.
-- Scripts: `scripts/tokens/build.mjs` (build), `scripts/tokens/build-readme.mjs`
-  (README), `scripts/tokens/check.mjs` (enforcement guard — runs in CI and via
-  `pnpm tokens:check`, wired into `prebuild`/`predev`).
-
 ## Commands
 
 Package manager is **pnpm** (`packageManager` in root `package.json`). Orchestration is **Turborepo**.
@@ -109,7 +57,7 @@ pnpm contracts:check
 pnpm contracts:build   # requires Stellar CLI; not plain cargo build --target wasm
 ```
 
-Never silence stderr to `/dev/null`. Prefer logs under `~/.cache/logs/` for agent probes.
+Never silence stderr to `/dev/null`. Prefer logs under `~/.seacrets/logs/` for agent probes.
 
 ## Code conventions — TypeScript (apps + packages)
 
@@ -159,26 +107,6 @@ match the target network — currently this repo pins **`soroban-sdk` 29**):
 5. When integrating SDP, treat it as an **org ops platform** (disbursements,
    receivers, payments) — not a replacement for on-chain donation contracts
    unless product scope says so. See agent notes on SDP below.
-
-## Materials module (off-chain)
-
-Bienes (agua, kits, etc.) live in Nest + Supabase — **not** via `@stellar/stellar-sdk`
-in apps. Do not fold material receive/distribute into Cavos / Trustless Work /
-Soroban paths.
-
-| Piece | Where |
-| --- | --- |
-| Migrations | `supabase/migrations/202612050003_material_needs.sql`, `202612050005_material_tracking.sql` |
-| Nest | `apps/api/src/materials/*` |
-| Shared helpers | `packages/shared` materials / QR label / geo-mail |
-| Web donor | `/campanas/[id]/aportar`, `/cuenta/donativos` (Materiales), `…/aportes/[id]`, `…/etiquetas` |
-| Web org | `/organizacion/campanas/[id]/materiales` |
-| Docs | `how-to/materials/*`, `api/materials.md` |
-| OpenSpec | change `material-tracking-chat-geo`; main spec `openspec/specs/material-tracking/` |
-| Dogfood notes | `.agents/evidence/material-tracking-20261205/` |
-
-Public codes: contribution `PV-…`, package `PK-…`. Geo notify prefs:
-`PATCH /v1/me/geo-prefs`; publish → `mail_outbox` sandbox only (no SMTP). No live GPS.
 
 ## Better profile (when invoked)
 

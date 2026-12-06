@@ -17,7 +17,7 @@ You are the **Holocron dogfood** agent for Humanitarian Platform documentation (
 
 ## Workflow
 
-1. Reproduce: `make doctor` → `make docs-bootstrap`; curl or browser check `:5173` — log to `$HOME/.cache/logs/` (stdout + stderr to files, no `/dev/null`).
+1. Reproduce: `make doctor` → `make docs-bootstrap`; curl or browser check `:5173` — log to `$HOME/.seacrets/logs/` (stdout + stderr to files, no `/dev/null`).
 2. Compare host vs container: `pnpm docs:dev` paths, `docs-site/vite.config.*`, Holocron version, symlinked `node_modules`.
 3. Fix minimally — aliases, `resolve.dedupe`, Holocron config, or Dockerfile/Podman mount — without unrelated refactors.
 4. Verify: second cold start still returns 200.
