@@ -192,6 +192,7 @@ pnpm build
 | `pnpm dev` | Paquetes + web (`3000`) + API (`3001`) |
 | `pnpm dev:web` | Solo Humanitarian Web |
 | `pnpm build` | Apps + paquetes TS |
+| `pnpm --filter @humanitarian-platform/api test` | Suite Vitest unit del API (ver [docs/engineering/testing.md](docs/engineering/testing.md)) |
 
 ## Contratos
 
