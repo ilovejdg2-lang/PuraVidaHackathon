@@ -135,7 +135,7 @@ Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + *
 ## Build & caché
 
 - `node_modules` se comparte entre worktrees vía caché XDG (`worktree-symlink-pnpm-build.sh`).
-- **Outputs de build (`.next`, `dist`) quedan locales** — no se symlinkean (motivo: resolución ESM de módulos no hoisted). Ver `docs/engineering/findings-2026-12-05.md`.
+- **Outputs de build (`.next`, `dist`) quedan locales** — no se symlinkean (motivo: resolución ESM de módulos no hoisted). Ver `docs/engineering/findings/2026-12-05.md`.
 
 ## Stellar / testnet local
 
@@ -144,7 +144,7 @@ Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + *
 
 ## Documentación de hallazgos
 
-- `docs/engineering/findings-2026-12-05.md` — decisiones, causas raíz y correcciones.
+- `docs/engineering/findings/2026-12-05.md` — decisiones, causas raíz y correcciones.
 - `docs/engineering/adapters.md` — patrón port/adapter e inventario de contextos.
 
 ## OpenSpec / OPSX (equipo)
