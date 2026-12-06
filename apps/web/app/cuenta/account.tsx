@@ -154,7 +154,8 @@ export default function Account({ googleAuthReady }: { googleAuthReady: boolean 
   }, [token, userId, revision]);
 
   useEffect(() => {
-    setMounted(true);
+    // Defer setState to avoid react-hooks/set-state-in-effect cascade renders.
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   useEffect(() => {
