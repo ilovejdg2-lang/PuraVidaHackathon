@@ -19,6 +19,98 @@ export type MaterialUnit = (typeof materialUnits)[number];
 export const needStatuses = ["active", "closed"] as const;
 export type NeedStatus = (typeof needStatuses)[number];
 
+/**
+ * Visible lifecycle of a material need, aligned with the product vision
+ * ("Propuesta Inicial"): pendiente → parcialmente cubierta → cubierta →
+ * en compra → en tránsito → entregada. Computed from the aggregate of
+ * pledges + contribution lines + distributions (see deriveNeedLifecycle).
+ */
+export const materialNeedLifecycleStatuses = [
+  "pendiente",
+  "parcialmente_cubierta",
+  "cubierta",
+  "en_compra",
+  "en_transito",
+  "entregada",
+] as const;
+export type MaterialNeedLifecycleStatus =
+  (typeof materialNeedLifecycleStatuses)[number];
+
+export const materialNeedLifecycleLabelsEs: Record<
+  MaterialNeedLifecycleStatus,
+  string
+> = {
+  pendiente: "Pendiente",
+  parcialmente_cubierta: "Parcialmente cubierta",
+  cubierta: "Cubierta",
+  en_compra: "En compra",
+  en_transito: "En tránsito",
+  entregada: "Entregada",
+};
+
+/**
+ * Derive the lifecycle of a material need from its aggregated state.
+ *
+ * Legacy pledge/contribution statuses are folded into the inputs:
+ * - `pending_delivery` / `registered` contribute to `quantityCommitted`;
+ * - `in_transit` contributes to `hasTransitPending`;
+ * - `partially_received` / `received` contribute to `quantityReceived`;
+ * - `cancelled` / `rechazado` are excluded from `quantityCommitted`;
+ * - purchase-mode contributions still pending contribute to `hasPurchasePending`.
+ */
+export function deriveNeedLifecycle(input: {
+  quantityRequested: string;
+  /** pledged − cancelled (active reservations), across pledges + lines. */
+  quantityCommitted: string;
+  /** accepted by the org on pledges + received on contribution lines. */
+  quantityReceived: string;
+  /** handed to beneficiaries. */
+  quantityDistributed: string;
+  /** any purchase-mode contribution with outstanding quantity for this need. */
+  hasPurchasePending?: boolean;
+  /** any dropoff contribution or pledge in transit with outstanding quantity. */
+  hasTransitPending?: boolean;
+}): MaterialNeedLifecycleStatus {
+  const requested = parseQuantity(input.quantityRequested);
+  const committed = parseQuantity(input.quantityCommitted);
+  const received = parseQuantity(input.quantityReceived);
+  const distributed = parseQuantity(input.quantityDistributed);
+  // Entregada: everything requested was received and handed over.
+  if (
+    requested > 0 &&
+    received + 0.00005 >= requested &&
+    distributed + 0.00005 >= received
+  ) {
+    return "entregada";
+  }
+  if (input.hasPurchasePending) return "en_compra";
+  if (input.hasTransitPending) return "en_transito";
+  if (committed + 0.00005 >= requested) return "cubierta";
+  if (committed > 0) return "parcialmente_cubierta";
+  return "pendiente";
+}
+
+/** Backward-compatible hint: legacy status → target lifecycle stage. */
+export function legacyStatusToLifecycleHint(
+  status: string,
+): MaterialNeedLifecycleStatus {
+  switch (status) {
+    case "in_transit":
+      return "en_transito";
+    case "received":
+    case "partially_received":
+    case "distributed":
+      return "cubierta";
+    case "pending_delivery":
+    case "registered":
+    case "packaged":
+      return "parcialmente_cubierta";
+    case "cancelled":
+    default:
+      return "pendiente";
+  }
+}
+
 export const materialPledgeStatuses = [
   "registered",
   "pending_delivery",
@@ -218,6 +310,8 @@ export interface CampaignNeedPublic {
   priority: number;
   instructions: string;
   status: NeedStatus;
+  /** Material-only lifecycle stage; null for economic needs. */
+  lifecycleStatus: MaterialNeedLifecycleStatus | null;
   coverage: {
     requested: QuantityString;
     committed: QuantityString;
