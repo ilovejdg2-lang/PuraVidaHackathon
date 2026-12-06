@@ -10,7 +10,6 @@ import {
   formatPublicCode,
   formatQuantity,
   isPublicCode,
-  legacyStatusToLifecycleHint,
   materialCoverage,
   normalizePublicCode,
   parseQuantity,
@@ -398,25 +397,5 @@ describe("deriveNeedLifecycle", () => {
         quantityDistributed: "0",
       }),
     ).toBe("cubierta");
-  });
-});
-
-describe("legacyStatusToLifecycleHint", () => {
-  it("Given a legacy in_transit status, Then it maps to en tránsito", () => {
-    expect(legacyStatusToLifecycleHint("in_transit")).toBe("en_transito");
-  });
-
-  it("Given a legacy received status, Then it maps to cubierta", () => {
-    expect(legacyStatusToLifecycleHint("received")).toBe("cubierta");
-  });
-
-  it("Given a legacy pending_delivery status, Then it maps to parcialmente cubierta", () => {
-    expect(legacyStatusToLifecycleHint("pending_delivery")).toBe(
-      "parcialmente_cubierta",
-    );
-  });
-
-  it("Given a cancelled status, Then it maps to pendiente", () => {
-    expect(legacyStatusToLifecycleHint("cancelled")).toBe("pendiente");
   });
 });

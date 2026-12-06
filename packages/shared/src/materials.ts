@@ -90,27 +90,6 @@ export function deriveNeedLifecycle(input: {
   return "pendiente";
 }
 
-/** Backward-compatible hint: legacy status → target lifecycle stage. */
-export function legacyStatusToLifecycleHint(
-  status: string,
-): MaterialNeedLifecycleStatus {
-  switch (status) {
-    case "in_transit":
-      return "en_transito";
-    case "received":
-    case "partially_received":
-    case "distributed":
-      return "cubierta";
-    case "pending_delivery":
-    case "registered":
-    case "packaged":
-      return "parcialmente_cubierta";
-    case "cancelled":
-    default:
-      return "pendiente";
-  }
-}
-
 export const materialPledgeStatuses = [
   "registered",
   "pending_delivery",
