@@ -59,6 +59,12 @@ OpenSpec: `material-tracking-chat-geo` · spec `openspec/specs/material-tracking
 - [Donativos económicos (Testnet)](../stellar/economic-donations) — USDC, reconciliación Nest.
 - [Escrow Trustless Work (Testnet)](../stellar/trustless-work-escrow) — piloto de creación y depósitos con Cavos y USDC de prueba.
 
+## Analytics y medición
+
+- [PostHog Cloud (setup, eventos, CAC)](../analytics/posthog) — telemetría de producto y cómo leer las métricas clave.
+- [Definición de métricas](../../business/02-solucion-validacion/14-metricas-de-impacto) — North Star, AARRR y on-chain.
+- [OKR](../../business/02-solucion-validacion/08-okr) — metas por fase.
+
 ## Playbooks
 
 Los procedimientos para decidir bajo incertidumbre (no solo listas de comandos) están en [playbooks/](../../playbooks/index). Si el equipo escribe uno nuevo, va ahí y se enlaza desde esa página índice.
