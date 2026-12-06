@@ -62,8 +62,8 @@ OpenSpec: `material-tracking-chat-geo` · spec `openspec/specs/material-tracking
 ## Analytics y medición
 
 - [PostHog Cloud (setup, eventos, CAC)](../analytics/posthog) — telemetría de producto y cómo leer las métricas clave.
-- [Definición de métricas](../../business/02-solucion-validacion/14-metricas-de-impacto) — North Star, AARRR y on-chain.
-- [OKR](../../business/02-solucion-validacion/08-okr) — metas por fase.
+- [Definición de métricas](../../business/02-solucion-validacion/14-metricas-de-impacto) — North Star, AARRR y on-chain (en elaboración, PR #35).
+- [OKR](../../business/02-solucion-validacion/08-okr) — metas por fase (en elaboración, PR #35).
 
 ## Playbooks
 
