@@ -23,4 +23,4 @@ La plataforma promete trazabilidad verificada del aporte y un modelo de confianz
 
 ## Impact
 
-No cambia el contrato público de API ni el comportamiento de negocio. Añade un provider en el lado cliente de `apps/web` y eventos en componentes. PostHog Cloud se configura por variable de entorno (`NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`). La instrumentación es aditiva y no afecta tests existentes (mock del provider en tests).
+No cambia el contrato público de API ni el comportamiento de negocio. Añade inicialización de PostHog en `apps/web/instrumentation-client.ts` y eventos en componentes. PostHog Cloud se configura por variable de entorno (`NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST`). La instrumentación es aditiva y no afecta tests existentes (mock de `posthog-js` en tests).
