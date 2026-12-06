@@ -49,6 +49,7 @@ import {
   movementTypeLabel,
   syncStatusLabel,
 } from "../../src/transparency/labels";
+import { analytics } from "../../src/lib/analytics";
 
 export default function TransparencyView() {
   const params = useSearchParams();
@@ -64,6 +65,10 @@ export default function TransparencyView() {
   const [disbursements, setDisbursements] = useState<Disbursement[]>([]);
   const [evidences, setEvidences] = useState<Evidence[]>([]);
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    analytics.transparenciaView();
+  }, []);
 
   const movementKey = useMemo(
     () => JSON.stringify({ campaignId, type, status, page }),
