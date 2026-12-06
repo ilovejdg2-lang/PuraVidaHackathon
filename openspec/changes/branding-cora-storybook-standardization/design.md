@@ -23,7 +23,7 @@
 - **Interaction testing** con `@storybook/test` (play functions) + test runner (Playwright) en CI; e2e con Playwright (codegen para locators resilientes; MCP/CLI para sesiones). Los **Playwright Test Agents** (planner/generator/healer) se pueden usar para generar y mantener specs e2e.
 - **Enforcement**: hook/CI que bloquea stories con `title:` que no matchea el path (taxonomía). Preparar la config; el hook es decisión del equipo.
 - **Branding CORA en docs**: `docs.json` pasa a `name: "CORA"` con description alineada. El mark del colibrí se incorpora vía `SidebarBanner` (con `imageUrl`) al quedar conectado el site, o con `logo` en `docs.json` una vez el asset esté en el `public/` del site de docs.
-- **Git workflow enforcement**: hooks en `.githooks/` (sin husky; es la vía más simple sobre el repo) invocando `.githooks/guard-merged-branch.sh`. Se activan con `git config core.hooksPath .githooks` (documentado en `AGENTS.md`). `pre-commit`/`pre-push` abortan en `main`/`dev` o en ramas ancestro de `origin/dev`; `post-merge`/`post-checkout` solo recuerdan limpieza (no bloquean).
+- **Git workflow enforcement**: hooks en `.githooks/` (sin husky; es la vía más simple sobre el repo) invocando `.githooks/guard-merged-branch.sh`. Se activan con `git config core.hooksPath .githooks` (documentado en `AGENTS.md`). `pre-commit`/`pre-push` abortan en `main`/`dev`, en ramas ancestro de `origin/dev`, o cuando se opera desde el working tree principal (todo el trabajo de features debe hacerse en worktrees dedicados `.agents/worktrees/<slug>`); `post-merge`/`post-checkout` solo recuerdan limpieza (no bloquean).
 
 ## Risks / Trade-offs
 
