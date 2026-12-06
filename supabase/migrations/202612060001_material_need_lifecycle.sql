@@ -6,9 +6,9 @@ begin;
 --
 -- This column is a denormalized cache of the derived stage. The API
 -- recomputes it from the aggregates (pledges + contribution lines +
--- distributions) on every read and refreshes it after each material
--- mutation, so it is safe as a filter/index even when legacy rows exist
--- (they default to 'pendiente' and are updated on first read).
+-- distributions) and refreshes it after each material mutation, so it is
+-- safe as a filter/index even when legacy rows exist (they default to
+-- 'pendiente' and are refreshed on the next mutation that touches them).
 
 alter table resq.campaign_needs
   add column if not exists lifecycle_status text not null default 'pendiente'
