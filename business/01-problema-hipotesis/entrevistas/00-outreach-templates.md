@@ -153,3 +153,41 @@ agradecimiento (y a la persona referida también le va una).
 - [x] **WhatsApp** (mensajes directos)
 - [x] **Instagram / TikTok** (perfiles de ONG locales y coordinadores)
 - [x] Referidos post-entrevista (Template 6)
+
+---
+
+## Plan de reclutamiento — lista de prospects (OT-1)
+
+> **Objetivo mañana:** contactar ≥5 prospects del segmento **operadores de albergue / ONG**.
+> Usar el Template correspondiente por canal. Registrar cada prospect aquí.
+
+### Meta por canal
+
+| Canal | Cantidad a contactar | Template |
+| --- | --- | --- |
+| Conexiones personales | 2–3 | T1 (introducción) o mensaje directo |
+| LinkedIn | 3–5 | T2 (DM) |
+| Comunidades / foros | 2–3 | T1 |
+| WhatsApp | 2–3 | mensaje directo (T1 adaptado) |
+| Instagram / TikTok | 2–3 | DM (T2 adaptado) |
+| Cold email / ONG | 2–4 | T1 |
+| **Total** | **≥5 calificados** | — |
+
+### Tabla de prospects (llenar antes/durante el contacto)
+
+| # | Nombre | Organización / rol | Canal | Estado (contactado / agendado / hecho) | Notas |
+| --- | --- | --- | --- | --- | --- |
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+
+### Criterios de calificación (para el screener)
+- Coordinó/participó en ayuda humanitaria en los últimos 12 meses.
+- Rol: operador de albergue, ONG, coordinador de entregas, o donante con experiencia.
+- Disponibilidad 20–30 min.
+
+### Seguimiento
+- Si no responde en 5–7 días → Template 4 (follow-up).
+- Tras la entrevista → Template 5 (thank you + foot-in-the-door) y Template 6 (referral con gift card).
