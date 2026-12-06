@@ -202,7 +202,7 @@ export function HomeLanding() {
         </Box>
         <Box
           component="img"
-          src="/brand/hummingbird-orange.png"
+          src="/brand/hummingbird-orange.svg"
           alt="Mascota de CORA, colibrí naranja"
           width={142}
           height={105}
@@ -429,7 +429,7 @@ export function HomeLanding() {
         </Box>
         <Box
           component="img"
-          src="/brand/hummingbird-orange.png"
+          src="/brand/hummingbird-orange.svg"
           alt=""
           width={392}
           height={275}

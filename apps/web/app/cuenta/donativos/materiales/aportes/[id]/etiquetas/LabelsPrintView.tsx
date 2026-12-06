@@ -137,7 +137,7 @@ export default function LabelsPrintView({
             }}
           >
             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-              <Box component="img" src="/brand/hummingbird-black.png" alt="" sx={{ width: 28, height: 28 }} />
+              <Box component="img" src="/brand/hummingbird-black.svg" alt="" sx={{ width: 28, height: 28 }} />
               <Typography sx={{ fontFamily: "var(--font-anton), Impact, sans-serif", fontSize: 28 }}>
                 CORA
               </Typography>

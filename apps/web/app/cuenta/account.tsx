@@ -245,7 +245,7 @@ export default function Account({ googleAuthReady }: { googleAuthReady: boolean 
           }}
         >
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-            <Box component="img" src="/brand/hummingbird-black.png" alt="" sx={{ width: 42, height: 42 }} />
+            <Box component="img" src="/brand/hummingbird-black.svg" alt="" sx={{ width: 42, height: 42 }} />
             <Typography sx={{ fontFamily: "var(--font-anton), Impact, sans-serif", fontSize: 28, letterSpacing: 0.4 }}>
               CORA
             </Typography>
@@ -264,7 +264,7 @@ export default function Account({ googleAuthReady }: { googleAuthReady: boolean 
           </Typography>
           <Box
             component="img"
-            src="/brand/hummingbird-orange.png"
+            src="/brand/hummingbird-orange.svg"
             alt=""
             sx={{
               width: { xs: 120, md: 180 },
