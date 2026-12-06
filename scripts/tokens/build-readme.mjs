@@ -95,23 +95,17 @@ el \`hex\` o \`rgba\` indicado. El script \`build-readme.mjs\` regenera estos bl
 
 ---
 
-## Escala base (\`color.*\` en \`tokens.json\`)
+## Marca CORA (\`color.brand.*\`)
 
-Referencia W3C directa en el SSOT (no pasa por \`semantic\`).
-
-${colorRow("Grises (rampa conservada)", grayItems)}
-
-${colorRow("Neutros", [
-  { name: "white", value: raw.color.white.$value },
-  { name: "black", value: raw.color.black.$value },
-])}
-
-### Marca CORA (\`color.brand.*\`)
+La paleta activa del monorepo es **CORA**. Se define directamente en el SSOT bajo
+\`color.brand.*\` y alimenta todos los semánticos de abajo (\`semantic.light.*\` /
+\`semantic.dark.*\`): nada de lo que se muestra o consume se escribe a mano.
 
 ${colorRow("Paleta CORA", brandItems)}
 
-El script \`scripts/tokens/build.mjs\` usa \`semantic.light.*\` para \`primary\` / \`secondary\` en
-MUI, y \`color.gray.500\` para \`text.disabled\`. La paleta CORA alimenta los semánticos de abajo.
+La paleta CORA alimenta los semánticos Holocron y el tema MUI activo (\`brandedTheme.ts\`).
+Los semánticos resueltos se despliegan más abajo; la escala de grises queda como referencia
+W3C secundaria más adelante.
 
 ---
 
@@ -131,6 +125,23 @@ ${colorRow("Semánticos · claro", lightItems)}
 ${semanticTable(dark)}
 
 ${colorRow("Semánticos · oscuro", darkItems)}
+
+---
+
+## Escala de grises (\`color.gray.*\`)
+
+Referencia W3C directa en el SSOT (no pasa por \`semantic\`). Rampa conservada por
+compatibilidad (\`primary\`/\`secondary\` extremos, \`text.disabled\`).
+
+${colorRow("Grises (rampa conservada)", grayItems)}
+
+${colorRow("Neutros", [
+  { name: "white", value: raw.color.white.$value },
+  { name: "black", value: raw.color.black.$value },
+])}
+
+El script \`scripts/tokens/build.mjs\` usa \`color.gray.*\` para los tonos \`light\` / \`dark\` de
+\`primary\` y \`secondary\` en MUI, y \`color.gray.500\` para \`text.disabled\`.
 
 ---
 
