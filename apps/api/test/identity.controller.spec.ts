@@ -4,7 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { IdentityController } from '../src/identity/controller.js';
 import { IdentityService } from '../src/identity/service.js';
-import { G_ADDRESS, USER_ID, sessionProvider } from './controller-test-helpers.js';
+import { G_ADDRESS, OTHER_USER_ID, USER_ID, sessionProvider } from './controller-test-helpers.js';
 
 describe('IdentityController (HTTP, mocked services/session)', () => {
   let app: INestApplication;
@@ -59,6 +59,31 @@ describe('IdentityController (HTTP, mocked services/session)', () => {
       .expect((res) => expect(res.body).toMatchObject({ id: USER_ID }));
     expect(identity.me).toHaveBeenCalledWith(USER_ID);
   });
+
+  it.each([USER_ID, OTHER_USER_ID])(
+    'GET /v1/me propagates the resolved session subject %s',
+    async (subject) => {
+      identity.me.mockReset();
+      const subModule = await Test.createTestingModule({
+        controllers: [IdentityController],
+        providers: [
+          sessionProvider('ok', subject),
+          { provide: IdentityService, useValue: identity },
+        ],
+      }).compile();
+      const subApp = subModule.createNestApplication();
+      await subApp.init();
+      try {
+        await request(subApp.getHttpServer())
+          .get('/v1/me')
+          .set('Authorization', auth)
+          .expect(200);
+        expect(identity.me).toHaveBeenCalledWith(subject);
+      } finally {
+        await subApp.close();
+      }
+    },
+  );
 
   it('GET /v1/me returns 401 without authorization', async () => {
     await request(app.getHttpServer()).get('/v1/me').expect(401);
