@@ -55,20 +55,27 @@ jobs:
       - name: Build contracts
         run: stellar contract build
 
-  quality-gates:
-    name: Quality gates
+  linter:
+    name: MegaLinter
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install shellcheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - uses: pnpm/action-setup@v4
 
-      - name: Shell / stderr guards
-        run: make lint-shell
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
 
-      - name: Markdown lint
-        run: npx --yes markdownlint-cli2 "docs/**/*.md" "how-to/**/*.md" "README.md" "AGENTS.md"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: MegaLinter
+        uses: oxsecurity/megalinter@v8
+        env:
+          VALIDATE_ALL_CODEBASE: true
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: OpenSpec validate
         run: npx --yes openspec validate --all
