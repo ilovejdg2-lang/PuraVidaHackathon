@@ -14,7 +14,6 @@ import {
 
 describe('DonationsController (HTTP, mocked services/session)', () => {
   let app: INestApplication;
-  let user: string;
   let campaignId: string;
   let walletId: string;
   let donationId: string;
@@ -39,7 +38,6 @@ describe('DonationsController (HTTP, mocked services/session)', () => {
   }
 
   beforeEach(async () => {
-    user = randomUUID();
     campaignId = randomUUID();
     walletId = randomUUID();
     donationId = randomUUID();

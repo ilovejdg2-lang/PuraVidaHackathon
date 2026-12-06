@@ -3,11 +3,19 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// scripts -> api -> apps -> root
+const ROOT = path.resolve(here, "../../..");
 
-/** Load apps/api/.env including multiline DATABASE_SSL_CA PEM. */
-export function loadApiEnv(filePath = path.join(here, "../.env")) {
-  if (!fs.existsSync(filePath)) return;
-  const text = fs.readFileSync(filePath, "utf8");
+// Orden de carga: cada archivo puede sobreescribir el anterior.
+const CONCERN_FILES = [
+  ".env.db", // Database
+  ".env.auth", // Auth
+  ".env.integrations", // Integrations
+  ".env.app", // App / Web
+];
+
+/** Parse a single .env text and apply into process.env (multiline PEM aware). */
+function applyFile(text) {
   let pendingKey = null;
   let pending = [];
   for (const raw of text.split(/\r?\n/)) {
@@ -44,5 +52,21 @@ export function loadApiEnv(filePath = path.join(here, "../.env")) {
       val = val.slice(1, -1);
     }
     process.env[key] = val.replace(/\\n/g, "\n");
+  }
+}
+
+/**
+ * Load per-concern env files (.env.db, .env.auth, ...) and finally
+ * apps/api/.env (either override). Templates live in .env.<concern>.example.
+ */
+export function loadApiEnv(extraFiles = []) {
+  const targets = [
+    ...CONCERN_FILES.map((f) => path.join(ROOT, f)),
+    ...extraFiles,
+    path.join(here, "../.env"),
+  ];
+  for (const filePath of targets) {
+    if (!fs.existsSync(filePath)) continue;
+    applyFile(fs.readFileSync(filePath, "utf8"));
   }
 }
