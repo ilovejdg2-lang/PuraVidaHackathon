@@ -39,11 +39,25 @@ Referencia de técnicas: [how-to/stellar/contract-testing](../how-to/stellar/con
 - **Causa raíz:** la feature `opt` no existe en `stellar-cli` v30 (se eliminó/renombró).
 - **Fix:** quitar `--features opt` del script `podman-rust.sh`.
 
-### 3. Estado actual del contrato
+### 3. Estado actual del contrato y cobertura de tests
 - `contracts/donation-manager` es plantilla mínima (`hello` + `test.rs`).
-- El conj de tests unitarios hoy es mínimo; las técnicas pesadas (fork, fuzzing,
-  differential, mutation, coverage, ledger snapshots) quedan para cuando el contrato
-  `DonationManager` real tenga lógica (roles, desembolsos, eventos).
+- **Cobertura unit actual** (`src/test.rs`, `soroban_sdk` testutils, `Env`):
+  - `test_hello_greets_the_user` — `hello("Dev")` → `["Hello", "Dev"]`.
+  - `test_hello_with_empty_string_preserves_two_element_shape` — caso límite
+    `hello("")` conserva la forma `["Hello", ""]`.
+  - `test_hello_echoes_input_verbatim` — el segundo elemento se eco verbatim
+    (incluye no-ASCII/espaciado, no se mangla).
+  - `hello_reference_snapshot` — test de referencia que congela el estado
+    post-invocación (ledger, auth, events) en
+    `test_snapshots/reference/hello_snapshot.1.json`; si la lógica o el layout
+    de storage derivan, el test falla con diff en vez de cambiar en silencio.
+- La plantilla hoy **no tiene `__constructor`**: los tests registran el contrato
+  con su estado default (`env.register(Contract, ())`).
+- Los tests de comportamiento desactivan `capture_snapshot_at_drop` para no
+  ensuciar `test_snapshots/`; solo el test de referencia congela snapshot.
+- Las técnicas pesadas (fork, fuzzing, differential, mutation, coverage) quedan
+  para cuando el contrato `DonationManager` real tenga lógica (roles,
+  desembolsos, eventos).
 - Orden sugerido al implementar: unit por función pública → auth/events → mocks solo
   donde haya dependencia externa → integración con red local (`make stellar-up`) y
   `packages/stellar` → técnicas pesadas solo si `make contracts-test` no cubre el caso.
