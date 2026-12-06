@@ -1,4 +1,10 @@
-## ADDED Requirements
+# deployment-infra Specification
+
+## Purpose
+
+La configuración de plataformas y el provisionamiento viven en `infra/`, con topología Vercel + Render + Neon + Auth.js, secretos como plantillas, database branching de Neon y scaffold OpenTofu.
+
+## Requirements
 
 ### Requirement: Capa infra por plataforma
 
@@ -29,7 +35,7 @@ La topología Vercel + Render + Neon + Auth.js MUST estar documentada.
 
 ### Requirement: Helper de database branching de Neon
 
-Debe existir un helper de database branching de Neon usando el CLI `neonctl`.
+El sistema MUST proveer un helper de database branching de Neon usando el CLI `neonctl`.
 
 #### Scenario: Comandos de branch
 
@@ -38,7 +44,7 @@ Debe existir un helper de database branching de Neon usando el CLI `neonctl`.
 
 ### Requirement: Scaffold OpenTofu de Neon
 
-Debe existir un scaffold OpenTofu para provisionar el proyecto Neon.
+El sistema MUST proveer un scaffold OpenTofu para provisionar el proyecto Neon.
 
 #### Scenario: Plan de tofu
 

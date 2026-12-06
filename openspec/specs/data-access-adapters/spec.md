@@ -1,4 +1,10 @@
-## ADDED Requirements
+# data-access-adapters Specification
+
+## Purpose
+
+El dominio NestJS depende de puertos de acceso a datos (interfaces) y no de `pg` en crudo; las features nativas de Postgres quedan encapsuladas en el adapter.
+
+## Requirements
 
 ### Requirement: Dominio dependiente de puerto
 

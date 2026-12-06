@@ -1,4 +1,10 @@
-## ADDED Requirements
+# escrow-api-decoupling Specification
+
+## Purpose
+
+El API NestJS es dueño de los datos y el flujo de escrow/donaciones; el frontend `apps/web` queda como UI + proxies delgados, sin lógica de acceso a datos ni dependencias de `pg`/Stellar.
+
+## Requirements
 
 ### Requirement: Endpoints de donación y escrow en el API
 

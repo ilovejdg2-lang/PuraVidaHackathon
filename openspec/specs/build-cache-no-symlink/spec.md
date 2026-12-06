@@ -1,4 +1,10 @@
-## ADDED Requirements
+# build-cache-no-symlink Specification
+
+## Purpose
+
+El caché de build comparte únicamente `node_modules`; los outputs de build (`apps/web/.next`, `apps/api/dist`) se generan localmente para evitar fallos de resolución ESM por reubicación fuera del árbol.
+
+## Requirements
 
 ### Requirement: Solo node_modules compartido
 
