@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { LATAM_COUNTRIES } from "@humanitarian-platform/shared";
+import { CORA_LOADING, CoraLoading } from "../../src/components/CoraLoading";
 import { SiteHeader } from "../../src/components/SiteHeader";
 import { useSessionProfile } from "../../src/auth/useSessionProfile";
 import {
@@ -273,7 +274,7 @@ export default function MapPage() {
 
           </Box>
         <Box sx={{ gridArea: "list" }} aria-live="polite">
-            {loading && <Typography role="status">Cargando mapa…</Typography>}
+            {loading && <CoraLoading message={CORA_LOADING.map} />}
             {error && (
               <Alert
                 severity="error"

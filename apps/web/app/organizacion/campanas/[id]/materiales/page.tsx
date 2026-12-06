@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CORA_LOADING, CoraLoadingFallback } from "../../../../../src/components/CoraLoading";
 import OrgMaterialsView from "./OrgMaterialsView";
 
 async function PageInner({ params }: { params: Promise<{ id: string }> }) {
@@ -12,7 +13,7 @@ export default function OrgMaterialsPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Cargando materiales…</p>}>
+    <Suspense fallback={<CoraLoadingFallback message={CORA_LOADING.info} />}>
       <PageInner params={params} />
     </Suspense>
   );

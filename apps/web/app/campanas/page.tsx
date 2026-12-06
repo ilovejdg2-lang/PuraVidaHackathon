@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import type { CampaignSummary } from "@humanitarian-platform/shared";
+import { CORA_LOADING, CoraLoading } from "../../src/components/CoraLoading";
 import { SiteHeader } from "../../src/components/SiteHeader";
 import { statusLabel } from "../../src/campaigns/labels";
 import {
@@ -227,7 +228,7 @@ export default function CampaignsPage() {
         </Box>
 
         <Box sx={{ mt: 4 }}>
-          {loading && <Typography role="status">Cargando campañas…</Typography>}
+          {loading && <CoraLoading message={CORA_LOADING.campaigns} />}
           {error && (
             <Alert
               severity="error"

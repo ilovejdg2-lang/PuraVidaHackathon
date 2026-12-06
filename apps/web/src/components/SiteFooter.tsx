@@ -1,5 +1,6 @@
 import { Box, Button } from "@mui/material";
 import Link from "next/link";
+import { birdQuietSx } from "../home/landingMotion";
 
 /** Landing footer from frame 5:14. Other routes keep their current layout. */
 export function SiteFooter() {
@@ -30,7 +31,7 @@ export function SiteFooter() {
               alt=""
               width={58}
               height={40}
-              sx={{ display: "block", width: 58, height: 40, objectFit: "contain" }}
+              sx={{ display: "block", width: 58, height: 40, objectFit: "contain", ...birdQuietSx }}
             />
             <Box
               component="span"

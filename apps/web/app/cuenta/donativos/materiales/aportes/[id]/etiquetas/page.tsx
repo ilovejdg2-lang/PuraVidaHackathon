@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CORA_LOADING, CoraLoadingFallback } from "../../../../../../../src/components/CoraLoading";
 import LabelsPrintView from "./LabelsPrintView";
 
 async function Labels({ params }: { params: Promise<{ id: string }> }) {
@@ -12,7 +13,7 @@ export default function LabelsPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Cargando etiquetas…</p>}>
+    <Suspense fallback={<CoraLoadingFallback message={CORA_LOADING.info} />}>
       <Labels params={params} />
     </Suspense>
   );

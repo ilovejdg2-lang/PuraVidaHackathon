@@ -4,6 +4,7 @@ import { Alert, Box, Button, Typography } from "@mui/material";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense } from "react";
+import { CORA_LOADING, CoraLoading } from "../../../../src/components/CoraLoading";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
 import { RequireSession } from "../../../../src/auth/RequireSession";
@@ -26,7 +27,7 @@ function NewCampaignContent() {
           }}
         />
       ) : (
-        <Typography role="status">Cargando perfil…</Typography>
+        <CoraLoading message={CORA_LOADING.info} />
       )}
     </RequireSession>
   );
@@ -52,7 +53,7 @@ export default function NewCampaignPage() {
           activo y escrow preparado.
         </Alert>
         <Box sx={{ mt: 3 }}>
-          <Suspense fallback={<Typography role="status">Cargando…</Typography>}>
+          <Suspense fallback={<CoraLoading message={CORA_LOADING.info} />}>
             <NewCampaignContent />
           </Suspense>
         </Box>

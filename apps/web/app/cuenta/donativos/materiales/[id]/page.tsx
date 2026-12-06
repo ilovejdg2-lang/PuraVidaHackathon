@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CORA_LOADING, CoraLoadingFallback } from "../../../../../src/components/CoraLoading";
 import MaterialTrackingView from "./MaterialTrackingView";
 
 async function Tracking({ params }: { params: Promise<{ id: string }> }) {
@@ -12,7 +13,7 @@ export default function MaterialTrackingPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Cargando seguimiento…</p>}>
+    <Suspense fallback={<CoraLoadingFallback message={CORA_LOADING.info} />}>
       <Tracking params={params} />
     </Suspense>
   );
