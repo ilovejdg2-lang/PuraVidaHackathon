@@ -10,7 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useId, useState, type ReactNode } from "react";
-import type { Session } from "@supabase/supabase-js";
+import type { Session } from "next-auth";
 import { stellarExplorerTxUrl } from "@humanitarian-platform/shared";
 import type {
   ActorProfile,
@@ -248,14 +248,14 @@ function LinkWallet({
       </Typography>
       <Stack spacing={1} sx={{ "& > .MuiButton-root": { alignSelf: "flex-start" } }}>
         <Alert severity="info">
-          Sesión de la app (Google/Supabase)
+          Sesión de la app (GitHub/Auth.js)
           {appSessionEmail ? `: ${appSessionEmail}` : ""} — distinta de la
           sesión Cavos que abre la bóveda para firmar.
         </Alert>
         {authError && (
           <Alert severity="warning">
             Cavos no pudo abrir la bóveda. Si ves «sign in to open this
-            wallet», la app no debe enviar el JWT de Supabase a Cavos hasta
+            wallet», la app no debe enviar el JWT de Auth.js a Cavos hasta
             registrar ese emisor en el panel de Cavos. Usá «Abrir Cavos» para
             la sesión de billetera. Detalle: {authError}
           </Alert>

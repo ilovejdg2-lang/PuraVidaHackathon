@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
+import { useSession, signIn, signOut } from "next-auth/react";
 import {
   Alert,
   Box,
@@ -22,7 +22,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ContactProfileForm } from "../../src/auth/ContactProfileForm";
 import { GeoPrefsForm } from "./GeoPrefsForm";
-import { supabaseBrowser as supabase } from "../../src/auth/supabaseBrowser";
 import { api } from "./api";
 import dynamic from "next/dynamic";
 const Wallet = dynamic(() => import("./wallet"), { ssr: false });
@@ -43,11 +42,11 @@ function profileErrorMessage(error: unknown): {
     message === "La API respondió 401";
   if (reauth) {
     return {
-      user: "Tu sesión venció o no es válida. Volvé a iniciar sesión con Google.",
+      user: "Tu sesión venció o no es válida. Volvé a iniciar sesión.",
       reauth: true,
     };
   }
-  if (/503|unavailable|Falta Supabase/i.test(message)) {
+  if (/503|unavailable|Falta AUTH_SECRET/i.test(message)) {
     return {
       user: "El servicio de identidad no está disponible. Reintentá en unos segundos.",
       reauth: false,
@@ -69,8 +68,10 @@ export default function Account() {
   const router = useRouter();
   const search = useSearchParams();
   const next = safeNext(search.get("next"));
-  const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(false);
+  const { data: session, status } = useSession();
+  const ready = status !== "loading";
+  const token = session?.authToken ?? null;
+  const userId = session?.user?.id ?? null;
   const [notice, setNotice] = useState("");
   const [needsReauth, setNeedsReauth] = useState(false);
   const [profile, setProfile] = useState<ActorProfile | null>(null);
@@ -79,31 +80,13 @@ export default function Account() {
   const [creatingDemoOrganization, setCreatingDemoOrganization] = useState(false);
   const [revision, refresh] = useState(0);
   const activeProfile =
-    session && profile?.id === session.user.id ? profile : null;
+    session && profile?.id === userId ? profile : null;
 
   useEffect(() => {
-    if (!supabase) return;
-    let listening = true;
-    let receivedEvent = false;
-    const subscription = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      receivedEvent = true;
-      setSession(nextSession);
-      setReady(true);
-    });
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!listening || receivedEvent) return;
-      setSession(data.session);
-      setReady(true);
-      if (error) setNotice(error.message);
-    });
-    return () => {
-      listening = false;
-      subscription.data.subscription.unsubscribe();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!session) return;
+    if (!token || !userId) {
+      setProfile(null);
+      return;
+    }
     const abort = new AbortController();
     let settled = false;
     queueMicrotask(() => {
@@ -114,12 +97,6 @@ export default function Account() {
     });
     void (async () => {
       try {
-        const fresh = await supabase!.auth.getSession();
-        const token =
-          fresh.data.session?.access_token &&
-          fresh.data.session.user.id === session.user.id
-            ? fresh.data.session.access_token
-            : session.access_token;
         const nextProfile = await api<ActorProfile>(
           "me",
           token,
@@ -127,7 +104,7 @@ export default function Account() {
           abort.signal,
         );
         if (abort.signal.aborted) return;
-        if (nextProfile.id !== session.user.id) {
+        if (nextProfile.id !== userId) {
           throw new Error("El perfil no coincide con la sesión activa");
         }
         setProfile(nextProfile);
@@ -150,7 +127,7 @@ export default function Account() {
         /* fetch aborted; next effect owns loading state */
       }
     };
-  }, [session, revision]);
+  }, [token, userId, revision]);
 
   useEffect(() => {
     if (!ready || !session || !next) return;
@@ -162,38 +139,27 @@ export default function Account() {
       location.origin +
       "/cuenta" +
       (next ? `?next=${encodeURIComponent(next)}` : "");
-    const result = await supabase!.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo },
-    });
-    if (result.error) setNotice(result.error.message);
+    await signIn("github", { redirectTo });
   }
 
   async function logout() {
-    const result = await supabase!.auth.signOut({ scope: "local" });
-    setNotice(result.error?.message || "Sesión de aplicación cerrada.");
-    setProfile(null);
-    setSession(null);
-    setNeedsReauth(false);
-    setProfileLoading(false);
     try {
       sessionStorage.clear();
     } catch {
       /* ignore */
     }
+    await signOut({ callbackUrl: "/cuenta" });
   }
 
   async function createDemoOrganization() {
-    if (!session || !supabase || creatingDemoOrganization) return;
+    if (!token || !session || creatingDemoOrganization) return;
     setCreatingDemoOrganization(true);
     setNotice("");
     try {
-      const current = (await supabase.auth.getSession()).data.session;
-      if (!current || current.user.id !== session.user.id) throw new Error("Volvé a iniciar sesión con Google.");
       const organization = await api<{ id: string; name: string }>(
-        "me/demo-organization", current.access_token, { name: demoOrganizationName.trim() },
+        "me/demo-organization", token, { name: demoOrganizationName.trim() },
       );
-      const nextProfile = await api<ActorProfile>("me", current.access_token);
+      const nextProfile = await api<ActorProfile>("me", token);
       setProfile(nextProfile);
       setNotice(`Organización de prueba lista: ${organization.name}. Ya podés crear una campaña.`);
     } catch (error) {
@@ -264,13 +230,11 @@ export default function Account() {
             {notice}
           </Alert>
         )}
-        {!supabase ? (
-          <p>Falta configurar el acceso de Supabase.</p>
-        ) : !ready ? (
+        {!ready ? (
           <p>Consultando sesión…</p>
         ) : !session ? (
           <Button variant="contained" onClick={login}>
-            Entrar con Google
+            Entrar con GitHub
           </Button>
         ) : (
           <>
@@ -381,7 +345,7 @@ export default function Account() {
                   </Typography>
                   <Divider sx={{ my: 3 }} />
                   <ContactProfileForm
-                    token={session.access_token}
+                    token={token!}
                     profile={activeProfile}
                     onSaved={(saved) => {
                       setProfile(saved);
@@ -396,10 +360,8 @@ export default function Account() {
                     <Wallet
                       session={session}
                       getToken={async () => {
-                        const current = (await supabase?.auth.getSession())?.data.session;
-                        if (!current || current.user.id !== session.user.id)
-                          throw new Error("La sesión ha cambiado");
-                        return current.access_token;
+                        if (!token) throw new Error("La sesión ha cambiado");
+                        return token;
                       }}
                     />
                   ) : (
@@ -409,7 +371,7 @@ export default function Account() {
                 {activeProfile && (
                   <Paper component="section" variant="outlined" sx={accountPanelSx}>
                     <GeoPrefsForm
-                      token={session.access_token}
+                      token={token!}
                       profile={activeProfile}
                       onSaved={(saved) => {
                         setProfile(saved);

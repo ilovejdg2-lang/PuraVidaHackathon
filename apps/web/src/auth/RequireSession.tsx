@@ -17,15 +17,12 @@ export function RequireSession({
   children: React.ReactNode;
   message?: string;
 }) {
-  const { supabase, session, ready } = useSessionProfile();
+  const { session, ready } = useSessionProfile();
   const pathname = usePathname();
   const search = useSearchParams();
   const query = search.toString();
   const next = safeNext(pathname + (query ? `?${query}` : ""));
 
-  if (!supabase) {
-    return <Alert severity="warning">Falta configurar Supabase.</Alert>;
-  }
   if (!ready) {
     return <Typography role="status">Restaurando sesión…</Typography>;
   }

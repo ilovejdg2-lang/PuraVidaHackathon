@@ -3,37 +3,48 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { createRemoteJWKSet, jwtVerify, errors } from 'jose';
-import { z } from 'zod';
+import { jwtVerify } from 'jose';
+
+const bearer = /^Bearer (\S+)$/i;
+
+/**
+ * Verifies Auth.js (NextAuth v5) JWT sessions for every authenticated route.
+ *
+ * Decision (see `.agents/worktrees/authjs-github/evidence-authjs-github.md`):
+ * Auth.js defaults to an *encrypted* session token (JWE) on the cookie, which
+ * a stateless API cannot verify without the wrapping key. For this migration we
+ * configure Auth.js with a custom `encode`/`decode` pair that issues a plain
+ * signed JWT (HS256, shared `AUTH_SECRET`) — see `apps/web/src/auth/jwt.ts`.
+ * This service verifies that same token with `jose` using only `AUTH_SECRET`,
+ * so no remote JWKS fetch is needed.
+ *
+ * The subject (`sub`) is the provider user id (e.g. a GitHub numeric id as a
+ * string). Profile ids in the DB are text keys, so we accept any non-empty
+ * subject; the UUID constraint that applied to Supabase `sub` claims no longer
+ * holds.
+ */
 @Injectable()
-export class SupabaseSession {
-  private keys?: ReturnType<typeof createRemoteJWKSet>;
+export class AuthJsSession {
   async subject(header?: string): Promise<string> {
-    const token = /^Bearer (\S+)$/i.exec(header ?? '')?.[1];
+    const token = bearer.exec(header ?? '')?.[1];
     if (!token) throw new UnauthorizedException();
-    if (!process.env.SUPABASE_URL)
-      throw new ServiceUnavailableException('Falta Supabase');
-    const issuer = new URL('/auth/v1', process.env.SUPABASE_URL).href;
-    this.keys ??= createRemoteJWKSet(
-      new URL(issuer + '/.well-known/jwks.json'),
-    );
+    const secret = process.env.AUTH_SECRET;
+    if (!secret) throw new ServiceUnavailableException('Falta AUTH_SECRET');
     try {
-      const { payload } = await jwtVerify(token, this.keys, {
-        issuer,
-        audience: 'authenticated',
-        algorithms: ['ES256'],
-        requiredClaims: ['sub', 'exp'],
-      });
-      if (
-        !z.uuid().safeParse(payload.sub).success ||
-        payload.role !== 'authenticated' ||
-        payload.is_anonymous === true
-      )
-        throw new UnauthorizedException();
-      return payload.sub!;
-    } catch (error) {
-      if (error instanceof errors.JWKSTimeout || error instanceof TypeError)
-        throw new ServiceUnavailableException();
+      const { payload } = await jwtVerify(
+        token,
+        new TextEncoder().encode(secret),
+        { algorithms: ['HS256'], requiredClaims: ['sub', 'exp'] },
+      );
+      const subject =
+        typeof payload.sub === 'string' && payload.sub.length > 0
+          ? payload.sub
+          : null;
+      if (!subject) throw new UnauthorizedException();
+      return subject;
+    } catch {
+      // Any verification failure (bad signature, expired, malformed) is an
+      // authentication failure — never a 5xx.
       throw new UnauthorizedException();
     }
   }

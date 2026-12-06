@@ -1,51 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
+import { useSession } from "next-auth/react";
 import type { ActorProfile } from "@humanitarian-platform/shared";
 import { api } from "../../app/cuenta/api";
-import { supabaseBrowser as supabase } from "./supabaseBrowser";
 
+/**
+ * Public contract preserved for consumers: returns `session`, `token`,
+ * `ready`, `refresh`, `profile` (plus `notice`). Backed by Auth.js v5 instead
+ * of Supabase auth; `token` is the signed Auth.js JWT used as `Bearer` for the
+ * REST API.
+ */
 export function useSessionProfile() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(!supabase);
+  const { data: session, status } = useSession();
+  const ready = status !== "loading";
   const [profile, setProfile] = useState<ActorProfile | null>(null);
   const [notice, setNotice] = useState("");
   const [revision, refresh] = useState(0);
 
-  useEffect(() => {
-    if (!supabase) return;
-    let listening = true;
-    let receivedEvent = false;
-    const subscription = supabase.auth.onAuthStateChange((_event, next) => {
-      receivedEvent = true;
-      setSession(next);
-      setReady(true);
-    });
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!listening || receivedEvent) return;
-      setSession(data.session);
-      setReady(true);
-      if (error) setNotice(error.message);
-    });
-    return () => {
-      listening = false;
-      subscription.data.subscription.unsubscribe();
-    };
-  }, []);
+  const token = session?.authToken ?? null;
+  const userId = session?.user?.id ?? null;
 
   useEffect(() => {
-    if (!session) return;
+    if (!token || !userId) {
+      setProfile(null);
+      return;
+    }
     const abort = new AbortController();
     void (async () => {
       try {
-        const fresh = supabase
-          ? await supabase.auth.getSession()
-          : { data: { session } };
-        const token =
-          fresh.data.session?.user.id === session.user.id
-            ? (fresh.data.session?.access_token ?? session.access_token)
-            : session.access_token;
         const next = await api<ActorProfile>(
           "me",
           token,
@@ -53,7 +36,7 @@ export function useSessionProfile() {
           abort.signal,
         );
         if (abort.signal.aborted) return;
-        if (next.id !== session.user.id) {
+        if (next.id !== userId) {
           throw new Error("Perfil distinto a la sesión");
         }
         setProfile(next);
@@ -70,16 +53,15 @@ export function useSessionProfile() {
       }
     })();
     return () => abort.abort();
-  }, [session, revision]);
+  }, [token, userId, revision]);
 
   return {
-    supabase,
     session,
     ready,
     profile: session ? profile : null,
     notice,
     setNotice,
     refresh: () => refresh((value) => value + 1),
-    token: session?.access_token ?? null,
+    token,
   };
 }

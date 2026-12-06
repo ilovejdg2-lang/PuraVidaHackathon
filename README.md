@@ -100,7 +100,7 @@ Códigos públicos: aporte `PV-…`, paquete/etiqueta `PK-…`. Correo por zona 
 
 ## Base de datos (Neon / Postgres)
 
-La API conecta a Postgres vía `DATABASE_URL` (`packages/shared/src/postgres.ts`). Puede apuntar a la DB alojada en Supabase o a **Neon**. El auth sigue en Supabase (temporal) y requiere `SUPABASE_URL`.
+La API conecta a Postgres vía `DATABASE_URL` (`packages/shared/src/postgres.ts`). Puede apuntar a la DB alojada en Supabase o a **Neon**. El auth es **Auth.js v5** (GitHub primero); `SUPABASE_URL` solo queda para el almacenamiento de evidencias de custodia.
 
 - Cómo preparar Neon y aplicar migraciones: [how-to/database/neon-postgres](how-to/database/neon-postgres).
 - Migraciones en `supabase/migrations/*.sql`; aplicar con `node apps/api/scripts/apply-neon-migrations.mjs`.

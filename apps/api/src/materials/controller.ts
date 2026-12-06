@@ -10,7 +10,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { SupabaseSession } from '../identity/session.js';
+import { AuthJsSession } from '../identity/session.js';
 import { MaterialsService } from './service.js';
 import { TrackingService } from './tracking.service.js';
 import {
@@ -39,7 +39,7 @@ export class MaterialsController {
   constructor(
     @Inject(MaterialsService) private readonly materials: MaterialsService,
     @Inject(TrackingService) private readonly tracking: TrackingService,
-    @Inject(SupabaseSession) private readonly session: SupabaseSession,
+    @Inject(AuthJsSession) private readonly session: AuthJsSession,
   ) {}
 
   @Get('campaigns/:id/needs')
