@@ -2,17 +2,17 @@
 
 ### Requirement: Integración de PostHog en el lado cliente
 
-El sistema MUST inicializar `posthog-js` en el cliente de `apps/web` mediante un provider React, leyendo `NEXT_PUBLIC_POSTHOG_KEY` y `NEXT_PUBLIC_POSTHOG_HOST`.
+El sistema MUST inicializar `posthog-js` en el cliente de `apps/web` mediante el `instrumentation-client.ts` de Next.js, leyendo `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` y `NEXT_PUBLIC_POSTHOG_HOST`.
 
-#### Scenario: Key ausente
+#### Scenario: Token ausente
 
-- **WHEN** `NEXT_PUBLIC_POSTHOG_KEY` no está definida
-- **THEN** el provider SHALL desactivarse sin capturar eventos y sin romper la app
+- **WHEN** `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` no está definida
+- **THEN** la inicialización SHALL desactivarse sin capturar eventos y sin romper la app
 
-#### Scenario: Key presente
+#### Scenario: Token presente
 
-- **WHEN** `NEXT_PUBLIC_POSTHOG_KEY` está definida
-- **THEN** el provider SHALL inicializar PostHog y capturar eventos de página por defecto
+- **WHEN** `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` está definida
+- **THEN** la inicialización SHALL arrancar PostHog (con autocapture) y capturar eventos de página por defecto
 
 ### Requirement: Identificación de usuario autenticado
 
