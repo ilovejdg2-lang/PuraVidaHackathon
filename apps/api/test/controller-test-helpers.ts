@@ -2,7 +2,7 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { SupabaseSession } from '../src/identity/session.js';
+import { SessionSubject } from '../src/identity/session.port.js';
 
 /** Fixed subject the fake session returns for any well-formed Bearer token. */
 export const USER_ID = '3f2d9c41-7a6e-4b5f-8c1d-2e3a4b5c6d7e';
@@ -10,7 +10,7 @@ export const USER_ID = '3f2d9c41-7a6e-4b5f-8c1d-2e3a4b5c6d7e';
 export type SessionMode = 'ok' | 'unavailable';
 
 /**
- * A SupabaseSession double. `ok` resolves the fixed USER_ID for any Bearer
+ * A SessionSubject double. `ok` resolves the fixed USER_ID for any Bearer
  * token and rejects missing/malformed tokens with 401; `unavailable` throws
  * 503 to exercise the service-unavailable path.
  */
@@ -29,7 +29,7 @@ export function fakeSession(mode: SessionMode = 'ok') {
 }
 
 export function sessionProvider(mode: SessionMode = 'ok') {
-  return { provide: SupabaseSession, useValue: fakeSession(mode) };
+  return { provide: SessionSubject, useValue: fakeSession(mode) };
 }
 
 /** Valid classic Stellar public address for tests. */

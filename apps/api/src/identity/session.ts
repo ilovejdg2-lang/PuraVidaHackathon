@@ -5,8 +5,9 @@ import {
 } from '@nestjs/common';
 import { createRemoteJWKSet, jwtVerify, errors } from 'jose';
 import { z } from 'zod';
+import { SessionSubject } from './session.port.js';
 @Injectable()
-export class SupabaseSession {
+export class SupabaseSession extends SessionSubject {
   private keys?: ReturnType<typeof createRemoteJWKSet>;
   async subject(header?: string): Promise<string> {
     const token = /^Bearer (\S+)$/i.exec(header ?? '')?.[1];

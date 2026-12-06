@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { z } from 'zod';
 import { CampaignsService } from './service.js';
-import { SupabaseSession } from '../identity/session.js';
+import { SessionSubject } from '../identity/session.port.js';
 import {
   createCampaignBody,
   escrowBody,
@@ -36,7 +36,7 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 export class CampaignsController {
   constructor(
     @Inject(CampaignsService) private readonly campaigns: CampaignsService,
-    @Inject(SupabaseSession) private readonly session: SupabaseSession,
+    @Inject(SessionSubject) private readonly session: SessionSubject,
   ) {}
 
   @Get('campaigns')
