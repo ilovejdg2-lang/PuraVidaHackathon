@@ -347,24 +347,17 @@ export default function MapPage() {
           </Box>
 
         <Box sx={{ gridArea: "map" }}>
-          {!loading && !error ? (
-            <EmergenciesMap
-              items={mapped}
-              selectedId={selectedId}
-              focusCountry={country || null}
-              onSelect={setSelectedId}
-            />
-          ) : (
-            <Box
-              sx={{
-                minHeight: { xs: 280, lg: 551 },
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "#CED9D5",
-              }}
-              role="status"
-            />
-          )}
+          <EmergenciesMap
+            items={loading || error ? [] : mapped}
+            selectedId={selectedId}
+            focusCountry={country || null}
+            onSelect={setSelectedId}
+          />
+          {error ? (
+            <Typography sx={{ mt: 1, color: "text.secondary", fontSize: 13 }}>
+              El mapa base sigue disponible. Los marcadores aparecen cuando el listado de campañas responde.
+            </Typography>
+          ) : null}
         </Box>
       </Box>
     </Box>
