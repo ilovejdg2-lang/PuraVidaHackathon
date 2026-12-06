@@ -25,16 +25,14 @@ variable "region_id" {
 }
 
 # Crea un proyecto Neon vía la REST API (branches/databases se crean después).
+# NEON_API_KEY se pasa vía el entorno del proceso (el provider external no admite
+# un bloque "environment"): exportar antes de tofu apply/plan.
 data "external" "neon_project" {
   program = ["bash", "${path.module}/create_project.sh"]
 
   query = {
     name      = var.project_name
     region_id = var.region_id
-  }
-
-  environment = {
-    NEON_API_KEY = var.neon_api_key
   }
 }
 
