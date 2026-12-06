@@ -13,6 +13,21 @@ credenciales OAuth y secretos. El código de aplicación no conoce nada de esto.
 | Auth.js | `infra/auth/` | `.env.example` (AUTH_SECRET, proveedores) |
 | Google Cloud / OAuth | `infra/gcp/` | proyecto GCP, consent screen, redirects |
 
+## Herramientas y CLIs
+
+| Tool | Versión | Para qué |
+| --- | --- | --- |
+| `node` | 24.9.0 | runtime |
+| `pnpm` | 11.1.2 | package manager |
+| `stellar` | 30.0.1 | contratos / testnet |
+| `neonctl` | 9.15.0 | Neon (branching, conexión) |
+| `tofu` (OpenTofu) | ≥ 1.6 | provisionamiento Neon (`infra/neon/opentofu/`) |
+| `podman` | rootless | dogfood/local containers |
+| `gh` | — | PRs GitHub |
+| `openspec` | ≥ 1.10 | OpenSpec |
+| `curl` / `python3` | — | script de tofu (Neon API) |
+| `psql` | — | opcional: inspección SQL |
+
 ## Flujo de secretos
 
 - Los valores reales **no** se commitean; solo templates (`*.env.example`).

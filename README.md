@@ -6,12 +6,20 @@ Esta entrega deja **tokens grayscale SSOT** (`tokens/tokens.json` → Holocron +
 
 ## Requisitos previos
 
+Local development y despliegue:
+
 - Node.js `24.9.0` (ver `.nvmrc`)
 - pnpm `11.1.2`
 - Rust stable + target `wasm32v1-none`
-- Stellar CLI `25.1.0` local (`~/.cargo/bin/stellar`); el contenedor Rust usa `30.0.1` (`stellar contract build`)
+- **Stellar CLI `30.0.1`** local (`~/.cargo/bin/stellar`); el contenedor Rust usa la misma versión (`stellar contract build`)
+- **Neon CLI `neonctl 9.15.0`** (database branching / conexiones)
+- **OpenTofu (`tofu`) ≥ 1.6** (provisionamiento Neon en `infra/neon/opentofu/`)
 - OpenSpec CLI `≥ 1.10` (`openspec`) para propose/apply en este repo
 - Podman rootless (dogfood local; ver `Makefile`)
+- GitHub CLI (`gh`) para PRs
+- Utilidades: `curl`, `python3` (script de tofu), `psql` (opcional)
+
+Herramientas de despliegue y versiones actuales en `infra/README.md`.
 
 ## Estructura (nombres de producto)
 

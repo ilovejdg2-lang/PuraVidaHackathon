@@ -1,5 +1,15 @@
 # Despliegue — topología
 
+## Herramientas / CLIs
+
+| Tool | Uso |
+| --- | --- |
+| `gh` | abrir/mergear PRs |
+| `vercel` (opcional) | inspeccionar previews/env |
+| `tofu` (OpenTofu) | provisionar Neon (`infra/neon/opentofu/`) |
+| `neonctl` | branching, connection-string |
+| `stellar` | testnet/contratos |
+
 Este documento describe la topología objetivo tras desacoplar frontend/backend.
 
 ## Topología
