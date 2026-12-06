@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [dev, main]
   pull_request:
 
 jobs:
@@ -46,6 +47,17 @@ jobs:
         with:
           targets: wasm32v1-none
 
+      - name: Cache cargo/target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/git
+            ~/.cargo/registry
+            contracts/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('contracts/Cargo.lock', 'contracts/**/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
       - name: Install Stellar CLI
         run: |
           curl -fsSL -o stellar-cli.tar.gz "https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz"
@@ -79,6 +91,14 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Cache MegaLinter
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/megalinter
+          key: ${{ runner.os }}-megalinter-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-megalinter-
 
       - name: MegaLinter
         uses: oxsecurity/megalinter@v8
