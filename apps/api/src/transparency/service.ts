@@ -336,7 +336,8 @@ export class TransparencyService {
     return this.database.transaction(async (db) => {
       await this.publicCampaign(db, campaignId);
       const { rows } = await db.query(
-        `select id, amount::text, asset_code, status, recipient_label, justification,
+        `select id, amount::text, asset_code, status, recipient_label, recipient_org_id,
+                recipient_wallet, justification,
                 review_note, network, tx_hash, operation_index, demo,
                 requested_at, reviewed_at, submitted_at, confirmed_at
          from resq.campaign_disbursements
@@ -350,6 +351,8 @@ export class TransparencyService {
         assetCode: row.asset_code,
         status: row.status as DisbursementStatus,
         recipientLabel: row.recipient_label,
+        recipientOrgId: row.recipient_org_id,
+        recipientWallet: row.recipient_wallet,
         justification: row.justification,
         reviewNote: row.review_note,
         network: row.network,
