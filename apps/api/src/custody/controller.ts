@@ -8,6 +8,9 @@ const uuid = z.uuid();
 const requestBody = z.strictObject({
   justification: z.string().trim().min(20).max(4000),
   evidenceIds: z.array(uuid).min(1).max(20).refine((ids) => new Set(ids).size === ids.length),
+  // Opción 1 (issue #28): organización de proveedor aprobado como destinatario del
+  // earmark. Opcional; si se omite, el destinatario es la custodia de la organización.
+  supplierOrgId: z.uuid().optional(),
 });
 const walletBody = z.strictObject({ address: z.string().regex(/^G[A-Z2-7]{55}$/) });
 const signedBody = z.strictObject({ signedXdr: z.base64().min(100).max(20000) });
@@ -99,7 +102,7 @@ export class CustodyController {
   ) {
     const user = await this.session.subject(header);
     const input = parse(requestBody, body);
-    return this.custody.request(user, parse(uuid, id), input.justification, input.evidenceIds);
+    return this.custody.request(user, parse(uuid, id), input.justification, input.evidenceIds, input.supplierOrgId);
   }
 
   @Post('releases/:releaseId/review') async review(
