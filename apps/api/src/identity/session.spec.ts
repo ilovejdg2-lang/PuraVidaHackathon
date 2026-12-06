@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { SupabaseSession } from './session.js';
+import type { SessionVerifierConfig } from './session.config.js';
 
 const ISSUER = 'https://example.supabase.co/auth/v1';
 const SUB = '3f2d9c41-7a6e-4b5f-8c1d-2e3a4b5c6d7e';
@@ -29,6 +30,18 @@ async function signToken() {
     .setAudience('authenticated')
     .setExpirationTime('1h')
     .sign(keys.privateKey);
+}
+
+function cfg(
+  overrides: Partial<SessionVerifierConfig> = {},
+): SessionVerifierConfig {
+  return {
+    issuer: ISSUER,
+    audience: 'authenticated',
+    algorithms: ['ES256'],
+    requiredClaims: ['sub', 'exp'],
+    ...overrides,
+  };
 }
 
 function stubJwksFetch() {
@@ -59,20 +72,19 @@ describe('SupabaseSession (adapter real)', () => {
   });
 
   it('rejects a missing authorization header with 401', async () => {
-    const session = new SupabaseSession();
+    const session = new SupabaseSession(cfg());
     await expect(session.subject()).rejects.toThrow(UnauthorizedException);
   });
 
   it('rejects a malformed token with 401', async () => {
-    const session = new SupabaseSession();
+    const session = new SupabaseSession(cfg());
     await expect(session.subject('Bearer not-a-jwt')).rejects.toThrow(
       UnauthorizedException,
     );
   });
 
-  it('throws 503 when SUPABASE_URL is unset', async () => {
-    delete process.env.SUPABASE_URL;
-    const session = new SupabaseSession();
+  it('throws 503 when no issuer is configured', async () => {
+    const session = new SupabaseSession(cfg({ issuer: '' }));
     await expect(session.subject(`Bearer ${await signToken()}`)).rejects.toThrow(
       ServiceUnavailableException,
     );
@@ -85,7 +97,7 @@ describe('SupabaseSession (adapter real)', () => {
         throw new TypeError('network error');
       }),
     );
-    const session = new SupabaseSession();
+    const session = new SupabaseSession(cfg());
     await expect(session.subject(`Bearer ${await signToken()}`)).rejects.toThrow(
       ServiceUnavailableException,
     );
@@ -102,7 +114,7 @@ describe('SupabaseSession (adapter real)', () => {
         .setAudience('authenticated')
         .setExpirationTime('1h')
         .sign(keys.privateKey);
-      const session = new SupabaseSession();
+      const session = new SupabaseSession(cfg());
       await expect(session.subject(`Bearer ${token}`)).resolves.toBe(subject);
     },
   );
@@ -116,7 +128,7 @@ describe('SupabaseSession (adapter real)', () => {
       .setAudience('authenticated')
       .setExpirationTime('1h')
       .sign(keys.privateKey);
-    const session = new SupabaseSession();
+    const session = new SupabaseSession(cfg());
     await expect(session.subject(`Bearer ${token}`)).rejects.toThrow(
       UnauthorizedException,
     );
