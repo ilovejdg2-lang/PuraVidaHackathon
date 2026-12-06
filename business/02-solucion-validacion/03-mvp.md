@@ -19,18 +19,7 @@ source: business/Propuesta Inicial.docx
 7. **Stellar** (movimientos) + **Trustless Work** (escrow por hitos) + **Cavos** (billetera / login simple).
 8. Evidencia de entrega + aprobación de org responsable.
 
-## Corte ya en producto (hackathon)
-
-Además del borrador de arriba, el monorepo ya entrega un slice **materiales** off-chain:
-
-- Necesidades duales (económica + material) en campaña.
-- Aporte multi-ítem (`PV-…`), paquetes/etiquetas (`PK-…`), recepción org, distribución y chat.
-- Preferencias de aviso por zona con `mail_outbox` sandbox (sin SMTP; sin GPS en vivo).
-
-How-to: [Donativos materiales](../../how-to/materials/index). El flujo USDC / Cavos / Trustless Work sigue aparte.
-
 ## Fuera de MVP
 
 - Sustituir autoridades o sistemas humanitarios existentes.
 - Cobertura multi-país completa el día 1 (empezar por 1 corredor / 1 tipo de desastre).
-- SMTP real y tracking GPS del paquete.

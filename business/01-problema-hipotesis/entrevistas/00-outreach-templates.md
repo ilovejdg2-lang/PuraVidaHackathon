@@ -9,8 +9,8 @@ source: business/Propuesta Inicial.docx
 
 # Plantillas de outreach — Humanitarian Platform
 
-> Segmento inicial (decidido 2026-12-06): **operadores de albergues / ONG** que coordinaron ayuda en un desastre reciente en LATAM. Segundo: **donantes**; luego proveedores y autoridad.
-> Incentivo (OT-3): resumen de findings + acceso temprano al producto + café/gift card si les gustó.
+> Segmento inicial sugerido: **operadores de albergues / ONG** que coordinaron ayuda en un desastre reciente en LATAM; segundo: **donantes** que dieron dinero o suministros.
+> Incentivo placeholder: resumen de findings + agradecimiento (ajustar OT-3 en diálogo).
 
 ---
 
@@ -110,84 +110,11 @@ cuando cerremos esta ronda.
 
 ---
 
-## Template 6 — Referral con gift card (reduce CAC temprano)
+## Canales (completar OT-2)
 
-> Uso: tras la entrevista, agradecer y **ofrecer una gift card a cambio de una referencia que
-> complete una entrevista calificada**. Esto convierte al entrevistado en un canal de
-> adquisición barato (por confianza, no por ads). La gift card se da por **referencia efectiva**
-> (el referido completa la entrevista), no solo por el referidor "decir un nombre".
-
-```
-Hola [Nombre],
-
-Gracias de nuevo por la entrevista, fue muy útil.
-
-Si conocés a otra persona que haya operado un albergue, coordinado entregas o
-respondido a un desastre reciente, me encantaría presentarle lo mismo. Si esa
-persona completa la conversación, te envío una gift card de [monto] como
-agradecimiento (y a la persona referida también le va una).
-
-¿Me presentás a alguien?
-```
-
-### Cómo se mide en el CAC temprano
-
-- Métrica: **costo por entrevista calificada** (proxy de CAC mientras no hay compras).
-- Fórmula: `CAC_referido = costo_gift_card / (referidos_que_completaron_entrevista)`.
-- Como un solo referidor puede traer varios, y la conversión por confianza es alta, este costo
-  suele quedar **muy por debajo** del de cold email u otros canales pagos.
-- Registro: en cada `entrevista-NN-<segmento>/summary.md`, anotar si la persona trajo una
-  referencia y si esa referencia completó (para alimentar la métrica).
-- **Importante:** la gift card por **entrevista** es un costo de research (no reduce CAC); la
-  gift card por **referencia efectiva** sí reduce CAC. Usar solo la segunda para esta métrica.
-
----
-
-## Canales (OT-2 — completados 2026-12-06)
-
-- [x] Conexiones personales
-- [x] LinkedIn
-- [x] Comunidades (Slack/Discord humanitario / Stellar)
-- [x] Eventos / hackathon
-- [x] Cold email
-- [x] **WhatsApp** (mensajes directos)
-- [x] **Instagram / TikTok** (perfiles de ONG locales y coordinadores)
-- [x] Referidos post-entrevista (Template 6)
-
----
-
-## Plan de reclutamiento — lista de prospects (OT-1)
-
-> **Objetivo mañana:** contactar ≥5 prospects del segmento **operadores de albergue / ONG**.
-> Usar el Template correspondiente por canal. Registrar cada prospect aquí.
-
-### Meta por canal
-
-| Canal | Cantidad a contactar | Template |
-| --- | --- | --- |
-| Conexiones personales | 2–3 | T1 (introducción) o mensaje directo |
-| LinkedIn | 3–5 | T2 (DM) |
-| Comunidades / foros | 2–3 | T1 |
-| WhatsApp | 2–3 | mensaje directo (T1 adaptado) |
-| Instagram / TikTok | 2–3 | DM (T2 adaptado) |
-| Cold email / ONG | 2–4 | T1 |
-| **Total** | **≥5 calificados** | — |
-
-### Tabla de prospects (llenar antes/durante el contacto)
-
-| # | Nombre | Organización / rol | Canal | Estado (contactado / agendado / hecho) | Notas |
-| --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
-
-### Criterios de calificación (para el screener)
-- Coordinó/participó en ayuda humanitaria en los últimos 12 meses.
-- Rol: operador de albergue, ONG, coordinador de entregas, o donante con experiencia.
-- Disponibilidad 20–30 min.
-
-### Seguimiento
-- Si no responde en 5–7 días → Template 4 (follow-up).
-- Tras la entrevista → Template 5 (thank you + foot-in-the-door) y Template 6 (referral con gift card).
+- [ ] Conexiones personales
+- [ ] LinkedIn
+- [ ] Comunidades (Slack/Discord humanitario / Stellar)
+- [ ] Eventos / hackathon
+- [ ] Cold email
+- [ ] Referidos post-entrevista

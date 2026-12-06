@@ -1,34 +1,20 @@
 ---
 rendering: static
 title: Actividades clave
-description: Desarrollo, coordinación, compliance, soporte — expandido.
-status: draft
-skill: business-brain
-phase: 2
-focus: bmc
+description: Entregable del espacio 02 — Solución y validación — pendiente de completar (hackathon).
 ---
 
 # Actividades clave
 
-> Expandido. Pendiente de validación.
+> **Estado:** pendiente. Plantilla del espacio **02 — Solución y validación** para Humanitarian Platform.
 
-## Core (crean valor directo)
-- **Curar y validar emergencias:** una institución/entidad autorizada declara o valida la emergencia → se habilita la página/evento.
-- **Levantar reportes de necesidades:** comunidades reportan daños/necesidades; la organización los consolida y publica solicitudes.
-- **Operar el raise on-chain:** campañas, aportes vinculados a necesidad, verificación Stellar (RPC), estados visibles.
-- **Ejecutar el flujo de cumplimiento (fase 2):** escrow por hitos, compra a proveedor aprobado, entrega documentada con evidencia, aprobación de la organización, liberación.
+## Propósito
 
-## Soporte / habilitadoras
-- **Validación de organizaciones y proveedores:** alta/verificación (status `verified`/`pending`/`suspended`), categorías de proveedor.
-- **Gestión de inventarios y suministros:** materiales, paquetes, recepción, distribución, chat donante↔org.
-- **Soporte y onboarding** a donantes y organizaciones.
-- **Transparencia/rendición:** métricas de impacto, explorador de transacciones, reportes.
+Completar este entregable con evidencia del equipo (entrevistas, cifras, decisiones). No sustituye el índice del espacio.
 
-## Cumplimiento
-- **Política de evidencia y aprobación** antes de liberar fondos.
-- **Privacidad de datos** (PII, contactos) y correo sandbox.
-- **Registro y auditoría on-chain.**
+## Próximos pasos
 
-## Prioridad por fase
-- Fase 1: validación de emergencias, raise on-chain, verificación, estados.
-- Fase 2: cumplimiento con escrow, pago a proveedor, SDP, distribución de fondos.
+1. Redactar el contenido con datos reales del proyecto.
+2. Enlazar desde el índice del espacio cuando esté listo para revisión.
+3. Actualizar la tabla **Estado de avance** en [Business Brain](../index) (o `../../index` según profundidad).
+

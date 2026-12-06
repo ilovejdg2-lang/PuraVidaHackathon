@@ -1,26 +1,18 @@
 ---
 rendering: static
 title: Resumen de la API
-description: Nest local — identidad, campañas, materiales, custodia y transparencia (Testnet).
+description: Borde HTTP Nest para health checks y orquestación SDP (fase 2).
 status: draft
 ---
 
 # Resumen de la API
 
-`apps/api` es el **middleware TypeScript** del monorepo: identidad, campañas, **materiales** (bienes off-chain), custodia/donativos económicos y transparencia. Autenticación de servicio y secretos de borde **no** van al navegador. El proxy SDP / desembolsos sigue siendo fase posterior; el módulo de materiales ya está en Nest.
+`apps/api` es el **middleware TypeScript** del monorepo: autenticación de servicio, límites de tasa y proxy hacia SDP Stellar **sin** exponer secretos al navegador. La UI en `apps/web` habla con Horizon/Soroban directamente en fase 1; esta API crece en **fase 2 (desembolsos)**.
 
 | Entorno | URL base (desarrollo) |
 | --- | --- |
-| Nest local | `http://127.0.0.1:3001` |
+| Nest local | `http://localhost:3000` |
 
-Guías humanas (además del OpenAPI):
+El contrato canónico para esta pestaña es `openapi/openapi.json`. Cuando Nest publique un spec generado desde decorators, ese archivo debe reemplazar o fusionarse con el stub del repo.
 
-- [Campañas](./campaigns)
-- [Materiales](./materials) — `PV-…` / `PK-…`, recepción, chat, geo sandbox
-- [Transparencia](./transparency)
-- [Identidad](./identity)
-- [Custodia](./custody)
-
-El contrato canónico generado para la pestaña OpenAPI es `openapi/openapi.json` (aún centrado en donativos USDC; las rutas de materiales están documentadas en [materials](./materials) hasta fusionar el stub).
-
-Las páginas OpenAPI del sidebar se generan desde ese JSON: método, path, parámetros, cuerpos y respuestas, con el panel *Try it* de Holocron.
+Las páginas siguientes del sidebar se **generan desde OpenAPI**: método, path, parámetros, cuerpos y respuestas, con el panel *Try it* de Holocron.
