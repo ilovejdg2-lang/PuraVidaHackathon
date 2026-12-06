@@ -1,33 +1,23 @@
-# Pruebas del API (Vitest)
+# Pruebas (Vitest)
 
-La API NestJS se prueba con **Vitest** (`apps/api`). El suite es unitario:
-nada de red real, Postgres, Stellar, Trustless Work ni Supabase. Cubre dos capas:
+El monorepo se prueba con **Vitest**. El suite es unitario: nada de red real,
+Postgres, Stellar, Trustless Work ni Supabase. Cubre:
 
-- **Servicios** (`apps/api/src/**/*.spec.ts`): colaboradores mockeados (base de
-  datos, `IdentityService`, `TrustlessWork`, `@humanitarian-platform/stellar`/`shared`).
-- **Controladores / HTTP** (`apps/api/test/**/*.controller.spec.ts`): `supertest`
-  contra una app Nest en memoria, mockeando `SupabaseSession` y los services.
+- **API — servicios** (`apps/api/src/**/*.spec.ts`): colaboradores mockeados.
+- **API — controladores / HTTP** (`apps/api/test/**/*.controller.spec.ts`).
+- **packages/shared** (`packages/shared/test/**/*.spec.ts`).
 
-## Comandos
+## API — servicios
+
+Cada servicio de `apps/api/src` tiene su suite `*.spec.ts` junto al código. Los
+tests siguen la convención Given/When/Then en la descripción.
 
 ```bash
-# Correr todas las pruebas del API
 pnpm --filter @humanitarian-platform/api test
-
-# Watch mode
 pnpm --filter @humanitarian-platform/api test:watch
-
-# Cobertura (v8)
 pnpm --filter @humanitarian-platform/api test:cov
-
-# Typecheck del API (parte del gate)
 pnpm --filter @humanitarian-platform/api typecheck
 ```
-
-## Cobertura por servicio
-
-Cada servicio de `apps/api/src` tiene su suite `*.spec.ts` colocado junto al
-código. Los tests siguen la convención Given/When/Then en la descripción.
 
 | Servicio / contexto | Archivo de tests | Qué cubre |
 | --- | --- | --- |
@@ -43,40 +33,33 @@ código. Los tests siguen la convención Given/When/Then en la descripción.
 | `transparency` helpers | `transparency/transparency.spec.ts` | métricas, transiciones, links de explorer |
 | `campaigns` | `campaigns/campaigns.spec.ts` | campañas |
 
-## Convenciones de mock
+### Convenciones de mock
 
-- **Base de datos**: se reemplaza `IdentityDatabase.transaction` por un `fn(db)`
-  donde `db` es un objeto `{ query: vi.fn() }` que despacha por contenido SQL.
+- **Base de datos**: `IdentityDatabase.transaction` se reemplaza por un `fn(db)`
+  donde `db` es `{ query: vi.fn() }` que despacha por contenido SQL.
 - **Stellar**: `@humanitarian-platform/stellar` se mockea con `vi.mock` +
   `vi.hoisted` (p. ej. `donationBalance`, `inspectDepositEnvelope`,
   `verifyPreparedTestnetTransaction`, `verifyCavosMessage`).
-- **Trustless Work**: se instancia un `TrustlessWork` falso con
-  `tw.state / balance / buildDeploy / buildRelease / buildApproval / submit /
-  relay / transactionConfirmed / existsCampaign`.
-- **Supabase / evidencias**: el `fetch` global se puede stubbear con
-  `vi.stubGlobal('fetch', ...)` cuando el test lo requiere.
-- Los helpers puros de `@humanitarian-platform/shared` (`formatMoney`,
-  `parseMoney`, `fundPayload`, `deployPayload`, ...) se usan reales.
+- **Trustless Work**: `TrustlessWork` falso con `tw.state / balance /
+  buildDeploy / buildRelease / buildApproval / submit / relay /
+  transactionConfirmed / existsCampaign`.
+- **Auth / sesión**: se mockea el guard de sesión (`SupabaseSession` hoy;
+  migración a Auth.js) y `fetch` global con `vi.stubGlobal` para evidencias.
+  La base de datos es **Neon** (Postgres); no se usa Supabase como DB.
+- Los helpers puros de `@humanitarian-platform/shared` se usan reales.
 
-## Testing de controladores / HTTP (capa API)
+## API — controladores / HTTP
 
-Pruebas de **controladores y capa HTTP** de la API NestJS. Se ejercitan los
-endpoints `v1` con `supertest` contra una app Nest en memoria
-(`@nestjs/testing`), **mockeando** `SupabaseSession` y los services de dominio.
-Con esto se validan: códigos de estado, esquemas de respuesta, validación de
-entrada (zod) y los códigos de error de la capa HTTP — sin depender de Postgres
-ni de la red de Stellar.
+Se ejercitan los endpoints `v1` con `supertest` contra una app Nest en memoria
+(`@nestjs/testing`), mockeando `SupabaseSession` y los services. Valida códigos,
+esquemas, zod y errores HTTP — sin Postgres ni red Stellar.
 
-### Ubicación y ejecución
+```bash
+pnpm --filter @humanitarian-platform/api test
+pnpm --filter @humanitarian-platform/api typecheck
+```
 
-- Archivos: `apps/api/test/**/*.controller.spec.ts` (+ helper compartido
-  `apps/api/test/controller-test-helpers.ts`).
-- Runner: `pnpm --filter @humanitarian-platform/api test` (Vitest). Tipeado:
-  `pnpm --filter @humanitarian-platform/api typecheck`.
-- Cada suite construye un módulo Nest mínimo (`controllers` + mocks de
-  providers), iniciando la app con `createNestApplication()`.
-
-### Qué se cubre
+- Archivos: `apps/api/test/**/*.controller.spec.ts` + `controller-test-helpers.ts`.
 
 | Controlador | Endpoints / rutas cubiertas |
 | --- | --- |
@@ -87,22 +70,38 @@ ni de la red de Stellar.
 | `TransparencyController` | `GET campaigns/:id/transparency`, `GET campaigns/:id/movements` (?page), `GET campaigns/:id/disbursements`, `GET campaigns/:id/evidences`, `POST campaigns/:id/disbursements`, `POST …/disbursements/:id/status`, `POST …/disbursements/:id/confirm`, `POST campaigns/:id/evidences`. |
 | `IdentityController` | `GET me`, `PATCH me/profile`, `PATCH me/geo-prefs`, `GET organizations`, `GET suppliers`, `POST me/demo-organization`, `POST admin/changes`, `POST me/wallets/challenges`, `POST me/wallets/verify`, `POST me/organizations/:id/designation`. |
 
-### Códigos de error cubiertos
+Códigos cubiertos: **400** (zod), **401** (Authorization/token), **409**
+(conflictos), **503** (servicio de sesión no disponible).
 
-- **400** — validación zod (cuerpo/param/query/header inválido, IDs no uuid,
-  XDR corto, content-type no soportado, enum inválido).
-- **401** — falta Authorization / token malformado (mock de `SupabaseSession`).
-- **409** — conflictos de dominio (p.ej. escrow ya existente).
-- **503** — Supabase no disponible (`SessionMode 'unavailable'`).
+## packages/shared
 
-### Cómo se verifica
+```bash
+pnpm --filter @humanitarian-platform/shared test
+pnpm --filter @humanitarian-platform/shared test:watch
+pnpm --filter @humanitarian-platform/shared build
+pnpm --filter @humanitarian-platform/shared typecheck
+pnpm --filter @humanitarian-platform/shared lint
+```
 
-1. `pnpm --filter @humanitarian-platform/api test` → verde.
-2. `pnpm --filter @humanitarian-platform/api typecheck` → verde.
+El build (`tsc -p tsconfig.json`) solo compila `src/`; los tests no se emiten a
+`dist/` y no afectan el empaquetado.
+
+| Módulo | Funciones / entidades cubiertas |
+| --- | --- |
+| `money.ts` | `parseMoney`, `formatMoney`, `assertPositiveMoney`, `addMoney`, `subMoney`, `maxMoney`, `minMoney`, `moneyCmp`, `progressBasisPoints`, `progressPercentLabel`, `remainingToGoal` |
+| `trustless-work.ts` | `address`, `amount`, `deployPayload`, `fundPayload`, `USDC_ISSUER` |
+| `qr-label.ts` | `qrMatrix` (matriz 21×21, normalización, finder patterns, validación) |
+| `materials.ts` | `parseQuantity`, `formatQuantity`, `assertPositiveQuantity`, `pendingToReceive`, `availableForNewPledges`, `materialCoverage`, `applyPartialReceive`, códigos públicos, `assertContributionLines`, `assertPackagingPlan`, `applyPackageAccept`, `assertDistributable` |
+| `geo-mail.ts` | `profileWantsCampaignMail` |
+| `latam-geo.ts` | catálogo/LATAM, `CR_CANTONS`, `isLatamCountryCode`, `latamCountryName`, `latamCountryBounds`, `findCrCanton`, `isContactComplete`, `campaignAllowsDonorCountry` |
+| `transparency.ts` | `buildTransparencyMetrics`, `assertCustodyAllowsDisbursement`, `remainingCustodyAfter`, `canTransitionDisbursement` |
+| `campaigns.ts` | `canTransitionCampaignStatus`, `isPublicCampaignStatus`, `acceptsDonations`, `donationBlockReason`, `escrowOperatorNextStep`, `buildCampaignProgress` |
+
+Convenciones: tests BDD-legibles (Given/When/Then), caminos felices + invariantes
+(escalas, alfabetos, transiciones), sin catches silenciosos.
 
 ## Gate
 
-- `pnpm test` (turbo) corre toda la suite del API. El gate de CI exige:
-  - `pnpm --filter @humanitarian-platform/api test` verde.
-  - `pnpm --filter @humanitarian-platform/api typecheck` verde.
-  - `pnpm --filter @humanitarian-platform/api lint` verde.
+- API: `pnpm --filter @humanitarian-platform/api test` + `typecheck` + `lint`.
+- Shared: `pnpm --filter @humanitarian-platform/shared test` + `build` + `typecheck` + `lint`.
+- CI corre `test` de API y de web (`test:escrow`) + MegaLinter.
