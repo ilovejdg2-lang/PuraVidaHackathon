@@ -69,3 +69,7 @@ Thumbs.db
 
 # OpenTofu local cache
 infra/neon/opentofu/.terraform/
+.neon
+
+# Vercel CLI link metadata (project id / org)
+.vercel

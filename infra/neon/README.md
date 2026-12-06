@@ -7,12 +7,27 @@
   ```
 - Ver `how-to/database/neon-postgres.md`.
 
-## Caveat
+## Auth.js + Neon
 
-`202612030001_identity.sql` referencia `auth.users(id)`. En Neon limpio ese esquema
-`auth` no existe. Mientras el auth esté en Supabase, provisionar el esquema `auth` en
-el destino o conservar la identidad donde exista.
+- Stub `auth.users` / grants: migraciones `202612020001_*`, `202612030002_*`.
+- En bases legado Supabase (schema `auth` owned by `supabase_admin`),
+  `202612060001_profiles_detach_auth_users.sql` suelta el FK para que Auth.js
+  pueda insertar perfiles sin permisos de owner en `auth`.
+- En Neon claim/preview limpio el stub es suficiente y `auth` lo posee el owner.
+
+## Roles
+
+| Uso | Rol típico |
+| --- | --- |
+| Migraciones / seed | owner (`neondb_owner`) |
+| Runtime Nest | `resq_app` (DML; sin owner) |
+
+```bash
+node apps/api/scripts/provision-preview-app-role.mjs
+# escribe .agents/logs/neon-app-url.env (gitignored)
+```
 
 ## Env
 
-Ver `.env.example` (copiar y completar con valores reales — no commitearlos).
+Ver `infra/neon/.env.example` (copiar y completar con valores reales — no commitearlos).
+No guardes connection strings con password en Git, PRs ni capturas.

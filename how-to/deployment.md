@@ -33,16 +33,26 @@ Nunca pongas `DATABASE_*`, `AUTH_SECRET` ni API keys en `NEXT_PUBLIC_*`.
 
 ## Neon
 
-1. Crear/reusar proyecto Neon (branch `dev` / `main` si aplica).
-2. Copiar connection string a `DATABASE_URL`.
-3. Aplicar migraciones (incluye stub `auth.users` para Neon):
+1. Crear/reusar proyecto Neon (branch `dev` / preview). Para previews temporales sin cuenta Neon firmada se puede usar `neon claim create` (expira ~72h; no es producción).
+2. Diferenciar URLs:
+   - **Migración / provision**: rol owner (`neondb_owner` o equivalente) → `DATABASE_URL` / `PROVISION_DATABASE_URL`.
+   - **Runtime API**: rol de aplicación (`resq_app`) con DML en `resq`/`auth`, sin privilegios de owner. Ver `node apps/api/scripts/provision-preview-app-role.mjs`.
+3. En hosts sin CA del sistema (p. ej. claim en Windows), `DATABASE_SSL_INSECURE=1` solo en preview. Preferir `DATABASE_SSL_CA` en entornos reales.
+4. Aplicar migraciones (incluye stub `auth.users` y detach opcional del FK a Auth.js):
 
 ```bash
 pnpm db:migrate
 # o: node apps/api/scripts/apply-neon-migrations.mjs
+# desde un env file gitignored: node apps/api/scripts/apply-migrations-from-envfile.mjs .env.local
 ```
 
 Auth.js mapea el id de GitHub a UUID v5 (`authjsProfileId`) antes de insertar en `auth.users` + `resq.profiles`.
+
+Seed idempotente (preview/Testnet):
+
+```bash
+pnpm db:seed
+```
 
 ## Vercel
 
