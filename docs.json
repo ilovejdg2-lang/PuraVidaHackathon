@@ -1,11 +1,11 @@
 {
   "$schema": "https://holocron.so/docs.json",
   "name": "Humanitarian Platform",
-  "description": "Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens grayscale SSOT.",
+  "description": "Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens SSOT — paleta CORA.",
   "colors": {
-    "primary": "#424242",
-    "light": "#9e9e9e",
-    "dark": "#212121"
+    "primary": "#FF6743",
+    "light": "#EFEFE7",
+    "dark": "#191919"
   },
   "appearance": {
     "default": "system"
@@ -60,6 +60,14 @@
             ]
           },
           {
+            "group": "Analytics",
+            "expanded": true,
+            "pages": [
+              "how-to/analytics/index",
+              "how-to/analytics/posthog"
+            ]
+          },
+          {
             "group": "Base de datos / Neon",
             "expanded": true,
             "pages": ["how-to/database/neon-postgres"]
@@ -92,11 +100,11 @@
             "pages": [
               "engineering/architecture/key-concepts",
               "docs/adr/0001-clean-architecture-layers-cavos-minimal",
-              "engineering/adapters",
-              "engineering/findings/2026-12-05",
-              "engineering/local-contract-testing",
-              "engineering/git-workflow",
-              "engineering/patterns"
+              "docs/engineering/adapters",
+              "docs/engineering/findings/2026-12-05",
+              "docs/engineering/local-contract-testing",
+              "docs/engineering/git-workflow",
+              "docs/engineering/patterns"
             ]
           },
           {
@@ -152,6 +160,8 @@
               "business/01-problema-hipotesis/06-investigacion-mercado",
               "business/01-problema-hipotesis/07-lluvia-supuestos",
               "business/01-problema-hipotesis/entrevistas/index",
+              "business/01-problema-hipotesis/entrevistas/01-plan-ejecucion-entrevistas",
+              "business/01-problema-hipotesis/entrevistas/cuestionario-entrevista-problema",
               "business/01-problema-hipotesis/entrevistas/00-outreach-templates",
               "business/01-problema-hipotesis/entrevistas/00-script-entrevista",
               "business/01-problema-hipotesis/entrevistas/00-patrones"
@@ -179,6 +189,7 @@
               "business/02-solucion-validacion/14-metricas-de-impacto",
               "business/02-solucion-validacion/15-relaciones-con-clientes",
               "business/02-solucion-validacion/16-entrevista-solucion",
+              "business/02-solucion-validacion/15a-scorecard-validacion-hipotesis",
               "business/02-solucion-validacion/17-experimento-mvp",
               "business/02-solucion-validacion/18-arquitectura-capas-monorepo"
             ]

@@ -247,5 +247,5 @@ Registrar el nivel de compromiso REAL obtenido (no el verbal aspiracional):
 Tras ≥5 entrevistas de solución, evaluar con [`15a-scorecard-validacion-hipotesis.md`](./15a-scorecard-validacion-hipotesis):
 - **VALIDADA** (≥70% de los 4 criterios) → avanzar a Fase 8 (MVP) con earlyvangelists target.
 - **PARCIALMENTE VALIDADA** (40–69%) → refinar ICP/hipótesis + re-validar (≥5 más).
-- **INVALIDADA** (<40%) → pivot: volver a Lluvia de Supuestos.
-- **INDETERMINADA** (N<5) → más entrevistas.
+- **INVALIDADA** (&lt;40%) → pivot: volver a Lluvia de Supuestos.
+- **INDETERMINADA** (N&lt;5) → más entrevistas.
