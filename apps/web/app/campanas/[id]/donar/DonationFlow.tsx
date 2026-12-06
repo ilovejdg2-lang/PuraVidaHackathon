@@ -20,7 +20,6 @@ import {
 import { AccountWalletProvider } from "../../../cuenta/wallet";
 import { api } from "../../../cuenta/api";
 import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
-import { SignInButtons } from "../../../../src/auth/SignInButtons";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
 import { getCampaign } from "../../../../src/campaigns/api";
