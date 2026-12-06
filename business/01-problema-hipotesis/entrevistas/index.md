@@ -25,6 +25,7 @@ Complementa la guía estructurada [`../02-entrevista-problema.md`](../02-entrevi
 
 | Archivo | Uso |
 | --- | --- |
+| [`01-plan-ejecucion-entrevistas.md`](./01-plan-ejecucion-entrevistas.md) | **Plan operativo (domingo)** — bloques de tiempo, orden de canales, ciclo por entrevista, puertas |
 | [`cuestionario-entrevista-problema.md`](./cuestionario-entrevista-problema.md) | **Instrumento real listo** — 7 dimensiones Running Lean personalizadas + reglas de ejecución + mapeo a hipótesis + criterios de validación |
 | [`00-outreach-templates.md`](./00-outreach-templates.md) | Contactar prospects (templates 1-6, incl. **referral con gift card**) |
 | [`00-script-entrevista.md`](./00-script-entrevista.md) | 5 core Alvarez (guía conversacional ágil) |
@@ -33,7 +34,9 @@ Complementa la guía estructurada [`../02-entrevista-problema.md`](../02-entrevi
 
 ## Cómo ejecutar (mañana)
 
-1. Contactar ≥5 prospects (template 1-5 de `00-outreach-templates.md`).
+Seguir el **[plan de ejecución](./01-plan-ejecucion-entrevistas)** (bloques de tiempo, orden de canales, ciclo por entrevista). Resumen:
+
+1. Contactar ≥5 prospects (templates 1-6 de `00-outreach-templates.md`; ver tabla de prospects).
 2. Por entrevista: crear `entrevista-NN-<segmento>/` copiando `entrevista-01-_plantilla` y llenar `notes.md` + `summary.md`.
 3. Tras cada milestone, actualizar `00-patrones.md` y este estado de puertas.
 4. Decidir Puerta 1 al llegar a 2 entrevistas; validar hipótesis (4 criterios Alvarez) al llegar a 15-20.
