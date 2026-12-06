@@ -1,0 +1,28 @@
+# Render Blueprint — API (NestJS) + Postgres (usar Neon como managed)
+# El frontend Next.js vive en Vercel (previews); este servicio es solo el backend.
+services:
+  - type: web
+    name: puravida-api
+    runtime: node
+    plan: starter
+    rootDir: apps/api
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/api build
+    startCommand: node dist/main
+    healthCheckPath: /v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: DATABASE_URL
+        sync: false # valor apunta a Neon (Postgres); se setea en Render
+      - key: DATABASE_SSL_CA
+        sync: false
+      - key: SUPABASE_URL
+        sync: false # temporal: auth aún en Supabase
+      - key: AUTH_SECRET
+        sync: false # compartido con Vercel (Auth.js)
+      - key: TRUSTLESS_WORK_API_KEY
+        sync: false
+      - key: WEB_ORIGIN
+        value: https://puravida.vercel.app
