@@ -19,6 +19,11 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
  * Neon/Postgres. The same email on Google vs GitHub does **not** merge
  * profiles — each provider:subject pair is a distinct identity.
  *
+ * Known debt: profiles created before this UUID mapping used the raw provider
+ * id (numeric, for GitHub) as `profiles.id` and are orphaned by the change —
+ * no automatic re-map exists yet. See api/identity.md "Cambio a sujetos
+ * UUID v5 (Auth.js)".
+ *
  * Providers are included only when both `AUTH_*_ID` and `AUTH_*_SECRET` are
  * set. Cavos wallet login stays independent (see CavosSessionProvider).
  */
