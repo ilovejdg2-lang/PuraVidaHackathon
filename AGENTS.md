@@ -70,6 +70,31 @@ git clone --depth 1 https://github.com/stellar/stellar-dev-skill.git .agents/ven
 Prefer **Raven `search` / `execute`** for current docs, network limits, and
 playbooks. Prefer **local skills** for durable Rust/TS/Soroban conventions below.
 
+## Design tokens SSOT (color & shape)
+
+`tokens/tokens.json` (W3C format) is the **single source of truth** for color and
+shape in this monorepo. The active palette is **CORA** (`color.brand.*`).
+
+Every consumer must derive from the SSOT — never hardcode hex:
+
+| Consumer | Generated artifact | How |
+| --- | --- | --- |
+| Holocron/docs | `tokens/generated/holocron-tokens.css` | `pnpm tokens:build` |
+| MUI (`apps/web`) | `tokens/generated/mui-palette.json` → `apps/web/src/theme/generated/mui-palette.json` | `pnpm tokens:build` |
+| Site accent | `docs.json` → `colors` | must match resolved SSOT values |
+| Token docs | `tokens/README.md` | `scripts/tokens/build-readme.mjs` (via `pnpm tokens:build`) |
+
+Rules:
+
+- **Prohibited** to hardcode hex in components/theme/docs.
+- **Prohibited** to hand-edit files under `tokens/generated/`,
+  `apps/web/src/theme/generated/`, or the color/hex values in `tokens/README.md`.
+- To change a color/typography: update `tokens.json`, run `pnpm tokens:build`,
+  and commit the regenerated artifacts in the same PR.
+- Scripts: `scripts/tokens/build.mjs` (build), `scripts/tokens/build-readme.mjs`
+  (README), `scripts/tokens/check.mjs` (enforcement guard — runs in CI and via
+  `pnpm tokens:check`, wired into `prebuild`/`predev`).
+
 ## Commands
 
 Package manager is **pnpm** (`packageManager` in root `package.json`). Orchestration is **Turborepo**.
