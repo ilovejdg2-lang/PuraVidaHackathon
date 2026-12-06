@@ -126,17 +126,50 @@ _____Contratamos personal/dinero
 - [ ] Otro: ___
 </details>
 
-#### Pricing (validar disposición a pagar)
+#### Pricing — método Van Westendorp (PSM completo)
 
-Presentar las 3 opciones y registrar reacción:
+> El **Price Sensitivity Meter (PSM)** usa **4 anclajes** del entrevistado. Con la intersección
+> de las curvas acumuladas se obtienen el **punto de precio óptimo (OPP)** y el **rango de
+> precios aceptable**. Responder en **número** (₡ o % de fee según la opción de referencia).
 
-- **Opción 1 — fee 0%**: sin costo para la ONG; el donante asume el costo de red (Stellar).
-  ¿Asequible? ¿Lo usaría?
-- **Opción 2 — fee 1–3%**: sobre aportes canalizados. ¿Asequible? ¿Lo aceptaría?
-- **Opción 3 — B2B mensual**: plan por suscripción a redes/gobiernos (post-hackathon). ¿Asequible?
+**Definir la unidad de referencia ANTES de preguntar** (elegir una según el segmento):
+- Segmento ONG/operador: **fee como % por aporte canalizado** (p.ej. "2% del aporte").
+- Segmento donante: **costo por transacción/red** (p.ej. "0.0001 XLM ≈ centavos").
+- Segmento autoridad/gobierno: **plan mensual B2B** (p.ej. "$150/mes").
+
+**Las 4 preguntas PSM (redacción estándar):**
 
 <details>
-<summary><strong>¿Cuál modelo de precio preferís?</strong> <em>Selección Única</em></summary>
+<summary><strong>P1 — ¿A qué precio considerarías que esto es tan caro que NO lo comprarías?</strong> <em>Número</em></summary>
+
+₡_______ (o % fee: _______%)
+</details>
+
+<details>
+<summary><strong>P2 — ¿A qué precio considerarías que esto es TAN BARATO que dudarías de su calidad?</strong> <em>Número</em></summary>
+
+₡_______ (o % fee: _______%)
+</details>
+
+<details>
+<summary><strong>P3 — ¿A qué precio empezaría a ser CARO, pero AÚN lo comprarías?</strong> <em>Número</em></summary>
+
+₡_______ (o % fee: _______%)
+</details>
+
+<details>
+<summary><strong>P4 — ¿A qué precio lo considerarías una GANGA (un muy buen precio)?</strong> <em>Número</em></summary>
+
+₡_______ (o % fee: _______%)
+</details>
+
+**Modelo de referencia (para contextualizar, no para leer como pregunta):**
+- Opción 1: fee 0% (costo de red lo asume el donante).
+- Opción 2: fee 1–3% sobre aportes canalizados.
+- Opción 3: plan B2B mensual ($100–200/mes).
+
+<details>
+<summary><strong>¿Cuál modelo de precio preferís (independiente del monto)?</strong> <em>Selección Única</em></summary>
 
 _____Opción 1: fee 0%
 _____Opción 2: fee 1–3%
@@ -144,11 +177,10 @@ _____Opción 3: B2B mensual
 _____Ninguna — precio demasiado alto
 </details>
 
-<details>
-<summary><strong>¿Hay un precio al que dirías "esto es tan barato que dudo de la calidad"? ¿Y uno al que dirías "demasiado caro"?</strong> <em>Dos respuestas cortas</em></summary>
-
-Demasiado barato: ₡_______ · Demasiado caro: ₡_______
-</details>
+> **Nota de análisis (cuando haya datos):** acumular las 4 respuestas de todas las entrevistas,
+> graficar las curvas de no-compra (P1) y de duda-de-calidad (P2); su **intersección** = OPP.
+> La intersección de P3 (caro-pero-compra) y P4 (ganga) delimita el **rango de precios aceptable**.
+> Si la dispersión es alta, segmentar por rol (ONG vs donante vs autoridad).
 
 ---
 
