@@ -68,10 +68,13 @@ Resolver con una de estas opciones:
 2. Dominio estable de previews (subdominio fijo) y solo él en el allowlist.
 3. En previews, sesión fake (UI only) sin OAuth.
 
-## `vercel.json` y `render.yaml`
+## `infra/` (provisionamiento)
 
-- `vercel.json` (raíz): `framework: nextjs`, build con pnpm.
-- `render.yaml` (raíz): blueprint del servicio API (NestJS) + env vars; `DATABASE_URL` apunta a Neon.
+Toda la config de plataformas vive en `infra/` (Clean Architecture):
+
+- `infra/vercel/vercel.json` — frontend Next.js (`framework: nextjs`, build con pnpm).
+- `infra/render/render.yaml` — blueprint del servicio API (NestJS); `DATABASE_URL` apunta a Neon.
+- `infra/neon/`, `infra/auth/`, `infra/gcp/` — README + `.env.example` por plataforma.
 
 ## /dogfood local
 
