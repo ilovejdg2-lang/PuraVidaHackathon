@@ -65,6 +65,7 @@ Rules:
 - Feature branches branch from `dev` and **open a draft PR immediately** against `dev` (rebase merge).
 - Never commit directly to `dev` or `main`; always via PR.
 - `dev` integrates work; `main` is updated from `dev` via a **merge commit** (never squash).
+- **Integrating `dev` into `main` requires explicit human-in-the-loop approval.** Never run the `dev → main` integration unprompted, and never leave it pending as an open task without the reviewer's explicit authorization.
 - Worktrees live under `.agents/worktrees/*` (one per feature branch); `.agents/worktrees/` is gitignored in `main`.
 - **The main working tree stays on `dev` and clean**: it holds no uncommitted changes. All new work happens in a dedicated worktree at `.agents/worktrees/<slug>` (1 issue = 1 feature branch = 1 PR), branched fresh from `origin/dev`.
 - `/sweep-unstaged` treats `main`/`dev` as base branches (PR-coverage exempt).
