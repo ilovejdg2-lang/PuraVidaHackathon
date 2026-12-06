@@ -30,12 +30,12 @@ fi
 quoted="$(printf '%q ' "$@")"
 inner=$(cat <<EOF
 set -euo pipefail
-export PATH=/opt/stellar-cli/bin:\$PATH
+export PATH=/usr/local/cargo/bin:/opt/stellar-cli/bin:\$PATH
 export CARGO_HOME=/cargo-home
 rustup target add wasm32v1-none >\$CARGO_HOME/rustup-target.out 2>\$CARGO_HOME/rustup-target.err || true
 if [ ! -x /opt/stellar-cli/bin/stellar ]; then
   echo "installing stellar-cli ${STELLAR_VER} into cache…"
-  cargo install --locked stellar-cli --version ${STELLAR_VER} --root /opt/stellar-cli --features opt
+  cargo install --locked stellar-cli --version ${STELLAR_VER} --root /opt/stellar-cli
 fi
 stellar version >\$CARGO_HOME/stellar-ver.out 2>\$CARGO_HOME/stellar-ver.err || true
 head -n 5 \$CARGO_HOME/stellar-ver.out || true
