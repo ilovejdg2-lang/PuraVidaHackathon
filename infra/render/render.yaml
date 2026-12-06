@@ -1,28 +1,31 @@
-# Render Blueprint — API (NestJS) + Postgres (usar Neon como managed)
-# El frontend Next.js vive en Vercel (previews); este servicio es solo el backend.
+# Render Blueprint — NestJS API (web service) + Neon Postgres
+# Frontend Next.js lives on Vercel. Do not put Nest on Vercel serverless.
 services:
   - type: web
     name: puravida-api
     runtime: node
-    plan: starter
-    rootDir: apps/api
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/api build
-    startCommand: node dist/main
+    plan: free
+    # Monorepo root so workspace packages resolve (shared + stellar).
+    rootDir: .
+    buildCommand: corepack enable && corepack prepare pnpm@11.1.2 --activate && pnpm install --frozen-lockfile && pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/stellar build && pnpm --filter @humanitarian-platform/api build
+    startCommand: node apps/api/dist/main.js
     healthCheckPath: /v1/health
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
-        value: 3001
+        value: "3001"
       - key: DATABASE_URL
-        sync: false # valor apunta a Neon (Postgres); se setea en Render
+        sync: false
       - key: DATABASE_SSL_CA
         sync: false
-      - key: SUPABASE_URL
-        sync: false # temporal: auth aún en Supabase
       - key: AUTH_SECRET
-        sync: false # compartido con Vercel (Auth.js)
-      - key: TRUSTLESS_WORK_API_KEY
         sync: false
       - key: WEB_ORIGIN
-        value: https://puravida.vercel.app
+        sync: false
+      - key: TRUSTLESS_WORK_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
