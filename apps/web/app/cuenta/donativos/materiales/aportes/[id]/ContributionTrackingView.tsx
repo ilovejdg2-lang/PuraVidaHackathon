@@ -5,12 +5,12 @@ import {
   Alert,
   Box,
   Button,
-  Container,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type {
   MaterialChatThread,
   MaterialContributionDetail,
@@ -32,6 +32,7 @@ export default function ContributionTrackingView({
   contributionId: string;
 }) {
   const { ready, session, token } = useSessionProfile();
+  const pathname = usePathname();
   const [item, setItem] = useState<MaterialContributionDetail | null>(null);
   const [chat, setChat] = useState<MaterialChatThread | null>(null);
   const [message, setMessage] = useState("");
@@ -87,167 +88,209 @@ export default function ContributionTrackingView({
       (line) => Number(line.quantity) - Number(line.quantityPackaged) > 0,
     ) ?? [];
 
+  const labelsHref =
+    "/cuenta/donativos/materiales/aportes/" +
+    encodeURIComponent(item?.id ?? contributionId) +
+    "/etiquetas";
+
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+    <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", overflowX: "hidden" }}>
       <SiteHeader />
-      <Container maxWidth="sm" sx={{ py: 4 }}>
-        <Stack spacing={2}>
-          <Typography variant="h4" component="h1">
-            Seguimiento del aporte
+      <Box sx={{ px: { xs: 2, lg: "58px" }, py: { xs: 3, lg: 5 }, maxWidth: 1280, mx: "auto" }}>
+        <Typography sx={{ color: "secondary.main", fontWeight: 600, fontSize: 13, letterSpacing: 0.6 }}>
+          MI CUENTA
+        </Typography>
+        <Typography variant="h1" sx={{ mt: 1, fontSize: { xs: 36, sm: 48, md: 56 } }}>
+          DETALLE DEL APORTE
+        </Typography>
+        {item && (
+          <Typography sx={{ mt: 1, color: "text.secondary", fontSize: 17, overflowWrap: "anywhere" }}>
+            {item.publicCode} · {item.campaignName}
           </Typography>
-          {!ready && <Typography>Consultando sesión…</Typography>}
+        )}
+        <Box sx={{ mt: 3 }}>
+          {!ready && <Typography role="status">Consultando sesión…</Typography>}
           {ready && !session && (
-            <Button component={Link} href="/cuenta" variant="contained">
+            <Button
+              component={Link}
+              href={"/cuenta?next=" + encodeURIComponent(pathname)}
+              variant="contained"
+              color="primary"
+              sx={{ minHeight: 49 }}
+            >
               Entrar en Mi cuenta
             </Button>
           )}
-          {error && <Alert severity="error">{error}</Alert>}
+          {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
           {item && (
             <>
-              <Typography>
-                Código {item.publicCode} · {pledgeStatusLabel(item.status)}
-              </Typography>
-              <Typography color="text.secondary">
-                {item.campaignName}
-                {item.point ? ` · ${item.point.name}` : ""}
-              </Typography>
               {item.demo && (
-                <Alert severity="info">
+                <Alert severity="info" sx={{ mb: 2 }}>
                   Campaña ilustrativa (demo). El estado no es una ubicación GPS.
                 </Alert>
               )}
-              <Stack component="ul" spacing={1} sx={{ pl: 3 }}>
-                {item.lines.map((line) => (
-                  <li key={line.id}>
-                    <Typography>
-                      {line.itemLabel}: {line.quantity} {unitLabel(line.unit)} ·
-                      etiquetado {line.quantityPackaged} · recibido{" "}
-                      {line.quantityReceived}
-                    </Typography>
-                  </li>
-                ))}
-              </Stack>
-              <Stack component="ol" spacing={1} sx={{ pl: 3 }}>
-                {item.events.map((event) => (
-                  <li key={event.id}>
-                    <Typography variant="body2">
-                      {new Date(event.occurredAt).toLocaleString("es-CR")} ·{" "}
-                      {event.note}
-                    </Typography>
-                  </li>
-                ))}
-              </Stack>
-              {unpackaged.length > 0 && token && (
-                <Button
-                  variant="contained"
-                  disabled={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      await createMaterialPackages(token, item.id, {
-                        packages: [
-                          {
-                            contents: unpackaged.map((line) => ({
-                              lineId: line.id,
-                              quantity: String(
-                                Math.round(
-                                  (Number(line.quantity) -
-                                    Number(line.quantityPackaged)) *
-                                    10000,
-                                ) / 10000,
-                              ),
-                            })),
-                          },
-                        ],
-                      });
-                    })
-                  }
-                >
-                  Etiquetar lo pendiente en un paquete
-                </Button>
-              )}
-              {item.packages.length > 0 && (
-                <Alert severity="info">
-                  Cada paquete tiene un número (ej.{" "}
-                  <Box component="span" sx={{ fontFamily: "monospace" }}>
-                    {item.packages[0]?.publicCode}
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" },
+                  gap: 2,
+                  alignItems: "start",
+                }}
+              >
+                <Box sx={{ bgcolor: "background.default", border: 1, borderColor: "divider", p: { xs: 2, md: 3 }, minWidth: 0 }}>
+                  <Typography variant="h3" component="h2" sx={{ fontSize: 23 }}>SEGUIMIENTO</Typography>
+                  <Typography sx={{ mt: 2, fontWeight: 600 }}>Estado</Typography>
+                  <Box sx={{ mt: 1, bgcolor: "background.paper", border: 1, borderColor: "divider", px: 1.5, py: 1 }}>
+                    {pledgeStatusLabel(item.status)}
                   </Box>
-                  ). Pegá el QR o escribí ese número en el paquete — con una de
-                  las dos alcanza para que la organización lo reciba.
+                  <Typography sx={{ mt: 2, fontWeight: 600 }}>Entrega</Typography>
+                  <Typography sx={{ mt: 0.5 }}>
+                    {item.point ? `${item.point.name}${item.point.address ? ` · ${item.point.address}` : ""}` : "Sin punto de recepción"}
+                  </Typography>
+                  <Stack component="ul" spacing={1} sx={{ mt: 2, pl: 2.5 }}>
+                    {item.lines.map((line) => (
+                      <Typography component="li" key={line.id}>
+                        {line.itemLabel}: {line.quantity} {unitLabel(line.unit)} · etiquetado {line.quantityPackaged} · recibido {line.quantityReceived}
+                      </Typography>
+                    ))}
+                  </Stack>
+                  {item.packages.length > 0 && (
+                    <Stack spacing={0.5} sx={{ mt: 2 }}>
+                      {item.packages.map((pkg) => (
+                        <Typography key={pkg.id} sx={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>
+                          {pkg.publicCode}
+                        </Typography>
+                      ))}
+                    </Stack>
+                  )}
+                  <Stack component="ol" spacing={1} sx={{ mt: 2, pl: 2.5 }}>
+                    {item.events.map((event) => (
+                      <Typography component="li" key={event.id} variant="body2">
+                        {new Date(event.occurredAt).toLocaleString("es-CR")} · {event.note}
+                      </Typography>
+                    ))}
+                  </Stack>
+                  {item.packages.length > 0 && (
+                    <Button component={Link} href={labelsHref} sx={{ mt: 2, px: 0 }}>
+                      Ver etiquetas →
+                    </Button>
+                  )}
+                </Box>
+                <Box sx={{ bgcolor: "background.default", border: 1, borderColor: "divider", p: { xs: 2, md: 3 }, minWidth: 0 }}>
+                  <Typography variant="h3" component="h2" sx={{ fontSize: 23 }}>MENSAJES</Typography>
+                  {(chat?.messages.length ?? 0) === 0 && (
+                    <Typography sx={{ mt: 2, color: "text.secondary" }}>Aún no hay mensajes.</Typography>
+                  )}
+                  <Stack component="ul" spacing={1.5} sx={{ mt: 2, pl: 2.5 }}>
+                    {(chat?.messages ?? []).map((entry) => (
+                      <Box component="li" key={entry.id}>
+                        <Typography variant="body2" color="text.secondary">
+                          {entry.mine ? "Vos" : "Organización"} · {new Date(entry.createdAt).toLocaleString("es-CR")}
+                        </Typography>
+                        <Typography>{entry.body}</Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                  {token && (
+                    <Stack
+                      component="form"
+                      spacing={1}
+                      sx={{ mt: 2 }}
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const text = message.trim();
+                        if (!text) return;
+                        void run(async () => {
+                          await postContributionChat(token, item.id, text);
+                          setMessage("");
+                        });
+                      }}
+                    >
+                      <TextField
+                        label="Mensaje"
+                        value={message}
+                        onChange={(event) => setMessage(event.target.value)}
+                        placeholder="Escribí a la organización"
+                        multiline
+                        minRows={2}
+                        fullWidth
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: 0,
+                            bgcolor: "background.paper",
+                            "& fieldset": { borderRadius: 0 },
+                          },
+                        }}
+                      />
+                      <Button type="submit" variant="contained" color="primary" disabled={busy || !message.trim()} sx={{ minHeight: 49, alignSelf: "flex-start" }}>
+                        Enviar
+                      </Button>
+                    </Stack>
+                  )}
+                </Box>
+              </Box>
+              {item.packages.length > 0 && (
+                <Alert severity="info" sx={{ mt: 2 }}>
+                  Cada paquete tiene un número (ej.{" "}
+                  <Box component="span" sx={{ fontFamily: "monospace" }}>{item.packages[0]?.publicCode}</Box>
+                  ). Pegá el QR o escribí ese número en el paquete. Con una de las dos alcanza para que la organización lo reciba.
                 </Alert>
               )}
-              {item.packages.length > 0 && (
-                <Button
-                  component={Link}
-                  href={
-                    "/cuenta/donativos/materiales/aportes/" +
-                    encodeURIComponent(item.id) +
-                    "/etiquetas"
-                  }
-                  variant="contained"
-                >
-                  Ver etiquetas (QR o número)
-                </Button>
-              )}
-              {item.packages.length > 0 &&
-                !["received", "distributed", "cancelled"].includes(item.status) && (
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 3 }}>
+                {unpackaged.length > 0 && token && (
+                  <Button
+                    variant="outlined"
+                    disabled={busy}
+                    onClick={() =>
+                      void run(async () => {
+                        await createMaterialPackages(token, item.id, {
+                          packages: [
+                            {
+                              contents: unpackaged.map((line) => ({
+                                lineId: line.id,
+                                quantity: String(
+                                  Math.round(
+                                    (Number(line.quantity) - Number(line.quantityPackaged)) * 10000,
+                                  ) / 10000,
+                                ),
+                              })),
+                            },
+                          ],
+                        });
+                      })
+                    }
+                    sx={{ minHeight: 49 }}
+                  >
+                    Etiquetar lo pendiente en un paquete
+                  </Button>
+                )}
+                {item.packages.length > 0 && (
+                  <Button component={Link} href={labelsHref} variant="contained" color="primary" sx={{ minHeight: 49 }}>
+                    Ver etiquetas →
+                  </Button>
+                )}
+                {item.packages.length > 0 && !["received", "distributed", "cancelled"].includes(item.status) && (
                   <Button
                     disabled={busy}
+                    variant="outlined"
                     onClick={() =>
                       void run(async () => {
                         await markContributionInTransit(token!, item.id);
                       })
                     }
+                    sx={{ minHeight: 49 }}
                   >
                     Marcar en tránsito
                   </Button>
                 )}
-              <Typography variant="h6" component="h2">
-                Mensajes con la organización
-              </Typography>
-              <Stack component="ul" spacing={1} sx={{ pl: 3 }}>
-                {(chat?.messages ?? []).map((entry) => (
-                  <li key={entry.id}>
-                    <Typography variant="body2">
-                      {entry.mine ? "Vos" : "Organización"} ·{" "}
-                      {new Date(entry.createdAt).toLocaleString("es-CR")}
-                    </Typography>
-                    <Typography>{entry.body}</Typography>
-                  </li>
-                ))}
+                <Button component={Link} href="/cuenta/donativos?tab=materiales" variant="outlined" sx={{ minHeight: 49 }}>
+                  Volver a mis donativos →
+                </Button>
               </Stack>
-              {token && (
-                <Stack
-                  component="form"
-                  spacing={1}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const text = message.trim();
-                    if (!text) return;
-                    void run(async () => {
-                      await postContributionChat(token, item.id, text);
-                      setMessage("");
-                    });
-                  }}
-                >
-                  <TextField
-                    label="Mensaje"
-                    value={message}
-                    onChange={(event) => setMessage(event.target.value)}
-                    multiline
-                    minRows={2}
-                  />
-                  <Button type="submit" variant="contained" disabled={busy || !message.trim()}>
-                    Enviar
-                  </Button>
-                </Stack>
-              )}
-              <Button component={Link} href="/cuenta/donativos?tab=materiales">
-                Volver al historial
-              </Button>
             </>
           )}
-        </Stack>
-      </Container>
+        </Box>
+      </Box>
     </Box>
   );
 }

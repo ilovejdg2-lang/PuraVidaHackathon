@@ -278,9 +278,42 @@ export function CampaignForm({
     );
   }
 
+  const fieldSx = {
+    "& .MuiOutlinedInput-root": {
+      borderRadius: 0,
+      bgcolor: "background.paper",
+      "& fieldset": { borderRadius: 0, borderColor: "divider" },
+      "&:hover fieldset": { borderColor: "text.primary" },
+      "&.Mui-focused fieldset": { borderColor: "primary.main", borderWidth: 1 },
+    },
+  } as const;
+  const panelSx = {
+    bgcolor: "background.default",
+    border: 1,
+    borderColor: "divider",
+    p: { xs: 2, md: 3 },
+    minWidth: 0,
+  } as const;
+
   return (
-    <Box component="form" onSubmit={handleSubmit} noValidate>
-      <Stack spacing={3}>
+    <Box
+      component="form"
+      onSubmit={handleSubmit}
+      noValidate
+      sx={{ "& .MuiFormControl-root": fieldSx, "& .MuiTextField-root": fieldSx }}
+    >
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" },
+          gap: 2,
+          alignItems: "start",
+        }}
+      >
+      <Stack spacing={2} sx={panelSx}>
+        <Typography variant="h3" component="h2" sx={{ fontSize: { xs: 20, md: 23 } }}>
+          INFORMACIÓN DE LA EMERGENCIA
+        </Typography>
         {!initial && (
           <FormControl fullWidth error={Boolean(errors.organizationId)}>
             <InputLabel id="campaign-org">Organización responsable</InputLabel>
@@ -311,10 +344,6 @@ export function CampaignForm({
           </FormControl>
         )}
 
-        <Box>
-          <Typography variant="h6" gutterBottom>
-            Identificación
-          </Typography>
           <Stack spacing={2}>
             <TextField
               label="Nombre de la campaña"
@@ -497,14 +526,6 @@ export function CampaignForm({
                 }));
               }}
             />
-          </Stack>
-        </Box>
-
-        <Box>
-          <Typography variant="h6" gutterBottom>
-            Emergencia y destino
-          </Typography>
-          <Stack spacing={2}>
             <TextField
               label="Descripción de la emergencia"
               value={values.emergencyDescription}
@@ -518,6 +539,13 @@ export function CampaignForm({
               multiline
               minRows={4}
             />
+          </Stack>
+      </Stack>
+      <Stack spacing={2} sx={panelSx}>
+        <Typography variant="h3" component="h2" sx={{ fontSize: { xs: 20, md: 23 } }}>
+          OBJETIVO Y POBLACIÓN
+        </Typography>
+        <Stack spacing={2}>
             <TextField
               label="Objetivo y destino previsto de los fondos"
               value={values.fundPurpose}
@@ -533,13 +561,6 @@ export function CampaignForm({
               minRows={3}
             />
           </Stack>
-        </Box>
-
-        <Box>
-          <Typography variant="h6" gutterBottom>
-            Población beneficiaria
-          </Typography>
-          <Stack spacing={2}>
             <TextField
               label="Descripción de la población beneficiaria"
               value={values.beneficiaryDescription}
@@ -588,13 +609,6 @@ export function CampaignForm({
                 )}
               </FormControl>
             </Stack>
-          </Stack>
-        </Box>
-
-        <Box>
-          <Typography variant="h6" gutterBottom>
-            Meta económica
-          </Typography>
           <TextField
             label="Meta en USDC"
             value={values.goalAmount}
@@ -607,19 +621,26 @@ export function CampaignForm({
             fullWidth
             required
           />
-        </Box>
+      </Stack>
+      </Box>
 
-        {formError && <Alert severity="error">{formError}</Alert>}
+        {formError && <Alert severity="error" sx={{ mt: 2 }}>{formError}</Alert>}
 
         <Button
           type="submit"
           variant="contained"
+          color="primary"
           disabled={busy}
-          sx={{ minHeight: 44, alignSelf: "flex-start" }}
+          sx={{
+            mt: 3,
+            minHeight: 49,
+            alignSelf: "flex-start",
+            transition: "background-color 240ms ease, color 240ms ease",
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          }}
         >
-          {busy ? "Guardando…" : submitLabel}
+          {busy ? "Guardando…" : `${submitLabel}  →`}
         </Button>
-      </Stack>
     </Box>
   );
 }
