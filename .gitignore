@@ -66,3 +66,6 @@ Thumbs.db
 
 # Build/log cache (repo-local)
 .cache/
+
+# OpenTofu local cache
+infra/neon/opentofu/.terraform/
