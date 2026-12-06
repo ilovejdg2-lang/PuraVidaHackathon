@@ -26,8 +26,6 @@ Punto de entrada a los módulos del canvas. La [vista integrada](./01-lienzo-bmc
 | Impacto | [14](./14-metricas-de-impacto) |
 | Relaciones | [15](./15-relaciones-con-clientes) |
 
-Validación posterior al canvas: [entrevista de solución](./16-entrevista-solucion) · [scorecard de validación](./15a-scorecard-validacion-hipotesis) · [experimento MVP](./17-experimento-mvp) · [capas monorepo](./18-arquitectura-capas-monorepo).
-
-> Estado (2026-12-06): `16` es **instrumento listo para ejecutar** (Ronda 6); `15a` y `17` son **esqueletos** (Fases 7–8). Todos se completan con datos reales tras validar el problema y ejecutar las entrevistas de solución.
+Validación posterior al canvas: [entrevista de solución](./16-entrevista-solucion) · [experimento MVP](./17-experimento-mvp) · [capas monorepo](./18-arquitectura-capas-monorepo).
 
 ← [02 — Solución y validación](./index)
