@@ -5,11 +5,11 @@ import { SessionProvider } from "next-auth/react";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import { CavosSessionProvider } from "../auth/CavosSessionProvider";
 import { PostHogIdentity } from "./PostHogIdentity";
-import { grayscaleTheme } from "../theme/grayscaleTheme";
+import { brandedTheme } from "../theme/brandedTheme";
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider theme={grayscaleTheme}>
+    <ThemeProvider theme={brandedTheme}>
       <CssBaseline />
       <SessionProvider>
         <CavosSessionProvider>{children}</CavosSessionProvider>
