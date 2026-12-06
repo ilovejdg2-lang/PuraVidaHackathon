@@ -10,9 +10,9 @@
 
 ## Decisions
 
-- Usar `posthog-js` (librería oficial) con `PostHogProvider` de `posthog-js/react` en el root layout de `apps/web`. La inicialización se hace solo en cliente (`"use client"`), evitando capturar en server components.
-- Envolver el render en un componente cliente `PostHogProvider` que lee `NEXT_PUBLIC_POSTHOG_KEY` y `NEXT_PUBLIC_POSTHOG_HOST`; si falta la key, el provider se desactiva (no captura) sin romper la app.
-- Identificación: un hook/componente consume la sesión de Auth.js y llama a `posthog.identify(user_id)` cuando hay usuario; en otro caso usa el ID de dispositivo que PostHog ya genera.
+- Usar `posthog-js` (librería oficial) inicializado desde `apps/web/instrumentation-client.ts` (hook de Next.js que corre antes de la hidratación). La inicialización es solo cliente; no se usa `PostHogProvider` de `posthog-js/react` ni se envuelve el root layout.
+- Leer `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` y `NEXT_PUBLIC_POSTHOG_HOST`; si falta el token, la inicialización se desactiva (no captura) sin romper la app. El autocapture de `posthog-js` captura páginas (`$pageview`) y clics; los eventos de conversión se envían explícitamente desde la capa de integración.
+- Identificación: un componente cliente consume la sesión de Auth.js y llama a `posthog.identify(user_id)` cuando hay usuario; en otro caso usa el ID de dispositivo que PostHog ya genera.
 - Eventos custom con nombres `snake_case` (verbo + objeto) consistentes con el documento de métricas: `campaign_list_view`, `campaign_detail_view`, `campaign_detail_cta_aportar`, `donation_start`, `donation_submit`, `donation_success`, `donation_fail`, `org_onboarding_start`, `org_onboarding_complete`, `org_campaign_create`, `org_evidence_upload`, `transparencia_view`, `escrow_view`, `mapa_view`, `wallet_reject`, `wallet_wrong_network`, `wallet_insufficient_fee`.
 - Captura de errores de API en el cliente como `error_api_*` con el path, sin datos sensibles.
 - Tests: los componentes que llaman a `posthog.capture` se testean con el provider mockeado (vi.mock).
