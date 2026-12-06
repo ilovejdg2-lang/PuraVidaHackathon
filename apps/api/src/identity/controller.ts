@@ -26,9 +26,8 @@ const profileContactBody = z.strictObject({
 
 const uuid = z.uuid(),
   label = z.string().trim().min(1).max(150),
-  // Profile ids are provider subject ids (e.g. GitHub ids as strings), not
-  // necessarily UUIDs; org/wallet ids stay as DB-generated UUIDs.
-  ref = z.string().trim().min(1);
+  // Profile ids are Auth.js UUID v5 subjects; org/wallet ids stay DB UUIDs.
+  ref = z.uuid();
 const admin = z.strictObject({
   reason: z.string().trim().min(1).max(500),
   change: z.discriminatedUnion('op', [

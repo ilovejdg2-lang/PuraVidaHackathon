@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { HealthController } from './health.controller.js';
 import { CampaignsModule } from './campaigns/campaigns.module.js';
 import { DonationsModule } from './donations/donations.module.js';
 import { IdentityModule } from './identity/identity.module.js';
@@ -18,7 +19,7 @@ import { EscrowModule } from './escrow/escrow.module.js';
     MaterialsModule,
     EscrowModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}
