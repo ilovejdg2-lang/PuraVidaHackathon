@@ -8,6 +8,7 @@ import Link from "next/link";
 import { getMyCampaign } from "../campaigns/api";
 import { useSessionProfile } from "../auth/useSessionProfile";
 import { SiteHeader } from "../components/SiteHeader";
+import { analytics } from "../lib/analytics";
 
 type Build = { unsignedXdr: string; contractId: string; txHash: string };
 type Receipt = { status: "ready" | "submitted"; contractId: string; txHash: string; ledger: number };
@@ -40,6 +41,10 @@ export function EscrowProduction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Receipt | null>(null);
+
+  useEffect(() => {
+    analytics.escrowView();
+  }, []);
 
   useEffect(() => {
     if (!token || !campaignId) return;

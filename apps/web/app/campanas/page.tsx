@@ -21,6 +21,7 @@ import {
   listCampaigns,
   type CampaignListResponse,
 } from "../../src/campaigns/api";
+import { analytics } from "../../src/lib/analytics";
 
 type LoadState =
   | { status: "loading"; key: string }
@@ -47,6 +48,10 @@ export default function CampaignsPage() {
     status: "loading",
     key: queryKey,
   });
+
+  useEffect(() => {
+    analytics.campaignListView();
+  }, []);
 
   useEffect(() => {
     const abort = new AbortController();

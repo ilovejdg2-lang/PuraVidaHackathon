@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import {
@@ -23,6 +23,7 @@ import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
 import { signIn } from "next-auth/react";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
 import { USDC_ISSUER } from "@humanitarian-platform/shared";
+import { analytics } from "../../../../src/lib/analytics";
 
 type Preview = {
   address: string;
@@ -54,6 +55,26 @@ const balanceLabels: Record<Preview["status"], string> = {
   unauthorized_trustline: "La trustline de USDC no está autorizada",
   unavailable: "Stellar no respondió",
 };
+
+/**
+ * True when a Cavos/Stellar signing call was rejected by the user (they
+ * declined the signature prompt). The Cavos SDK surfaces this as an error
+ * whose message contains "cancelled" (or a DOMException `NotAllowedError`),
+ * matching its own internal `isDeclined` detection. We mirror that here so we
+ * only fire `wallet_reject` on a genuine user decline, not on transaction
+ * failures (bad sequence, insufficient fee, relay errors, …).
+ */
+function isWalletReject(error: unknown): boolean {
+  if (
+    typeof DOMException !== "undefined" &&
+    error instanceof DOMException &&
+    error.name === "NotAllowedError"
+  ) {
+    return true;
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return message.includes("cancelled");
+}
 
 async function escrow<T>(
   path: string,
@@ -100,10 +121,19 @@ function Donate({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const inProgress = useRef(false);
+  const lastAmountRef = useRef<string | undefined>(undefined);
   const stellar =
     wallet?.chain === "stellar" && wallet.network === "stellar-testnet"
       ? wallet
       : null;
+  // True when a Stellar wallet is connected but on the wrong network (e.g.
+  // mainnet). Used to fire the `wallet_wrong_network` analytics event.
+  const wrongStellarNetwork =
+    wallet?.chain === "stellar" && wallet.network !== "stellar-testnet";
+
+  useEffect(() => {
+    if (wrongStellarNetwork) analytics.walletWrongNetwork();
+  }, [wrongStellarNetwork]);
   const preview =
     walletPreview?.address === stellar?.address ? walletPreview : undefined;
   const needsWalletSetup =
@@ -112,6 +142,15 @@ function Donate({
     preview?.status === "ready" &&
     preview.usdcAvailable !== null &&
     parseMoney(preview.usdcAvailable) > BigInt(0);
+
+  useEffect(() => {
+    lastAmountRef.current = prepared?.amount;
+  }, [prepared?.amount]);
+
+  useEffect(() => {
+    if (confirmed) analytics.donationSuccess({ campaignId, amount: lastAmountRef.current });
+    if (failed) analytics.donationFail({ campaignId });
+  }, [confirmed, failed, campaignId]);
 
   async function work(action: () => Promise<void>) {
     if (inProgress.current) return;
@@ -272,6 +311,7 @@ function Donate({
               }
               onClick={() =>
                 void work(async () => {
+                  analytics.donationStart({ campaignId });
                   if (needsWalletSetup) {
                     await prepareWallet();
                     return;
@@ -324,8 +364,16 @@ function Donate({
               onClick={() =>
                 void work(async () => {
                   if (!stellar || !prepared.unsignedXdr) return;
-                  const envelope =
-                    signed ?? (await stellar.signXdr(prepared.unsignedXdr));
+                  analytics.donationSubmit({ campaignId });
+                  let envelope = signed;
+                  if (!envelope) {
+                    try {
+                      envelope = await stellar.signXdr(prepared.unsignedXdr);
+                    } catch (error) {
+                      if (isWalletReject(error)) analytics.walletReject();
+                      throw error;
+                    }
+                  }
                   setSigned(envelope);
                   const result = await escrow<{
                     hash: string;

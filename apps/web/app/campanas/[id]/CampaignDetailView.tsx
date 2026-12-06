@@ -27,6 +27,7 @@ import {
 } from "../../../src/campaigns/labels";
 import { listMaterialPoints } from "../../../src/materials/api";
 import { unitLabel } from "../../../src/materials/labels";
+import { analytics } from "../../../src/lib/analytics";
 
 type LoadState =
   | { status: "loading"; id: string }
@@ -40,6 +41,11 @@ export default function CampaignDetailView() {
     id ? { status: "loading", id } : null,
   );
   const [points, setPoints] = useState<MaterialPointPublic[]>([]);
+
+  useEffect(() => {
+    if (!id) return;
+    analytics.campaignDetailView({ campaignId: id });
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -210,6 +216,7 @@ export default function CampaignDetailView() {
                 href={donateHref}
                 variant="contained"
                 disabled={!campaign.acceptsDonations}
+                onClick={() => analytics.campaignCtaAportar({ campaignId: id })}
                 sx={{ minHeight: 44 }}
               >
                 Donar dinero
