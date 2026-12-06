@@ -155,6 +155,22 @@ describe('CustodyController (HTTP, mocked services/session)', () => {
       campaignId,
       expect.stringMatching(/Entrega/),
       [evidenceId],
+      undefined,
+    );
+  });
+
+  it('POST releases forwards an approved supplier earmark', async () => {
+    await authed('post', '/releases', {
+      justification: 'Entrega aprobada por el comité de emergencia.',
+      evidenceIds: [evidenceId],
+      supplierOrgId: '0f9a4d6b-4c3e-4f2a-9b1d-7c8e2a3b4c5d',
+    }).expect(201);
+    expect(custody.request).toHaveBeenCalledWith(
+      USER_ID,
+      campaignId,
+      expect.stringMatching(/Entrega/),
+      [evidenceId],
+      '0f9a4d6b-4c3e-4f2a-9b1d-7c8e2a3b4c5d',
     );
   });
 

@@ -111,12 +111,21 @@ export type Movement = {
   explorerUrl: string | null;
 };
 
+export type Supplier = {
+  id: string;
+  name: string;
+  kind: string;
+  categories: string[];
+};
+
 export type Disbursement = {
   id: string;
   amount: string;
   assetCode: string;
   status: string;
   recipientLabel: string;
+  recipientOrgId: string | null;
+  recipientWallet: string | null;
   justification: string;
   reviewNote: string | null;
   txHash: string | null;
@@ -179,6 +188,10 @@ export function listDisbursements(campaignId: string, signal?: AbortSignal) {
   return request<Disbursement[]>(`campaigns/${campaignId}/disbursements`, {
     signal,
   });
+}
+
+export function listSuppliers(signal?: AbortSignal) {
+  return request<Supplier[]>("suppliers", { signal });
 }
 
 export function listEvidences(campaignId: string, signal?: AbortSignal) {

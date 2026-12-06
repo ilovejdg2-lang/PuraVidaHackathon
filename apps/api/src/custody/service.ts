@@ -149,6 +149,28 @@ export class CustodyService {
     return rows[0].address as string;
   }
 
+  /**
+   * Resolve the approved supplier (kind=supplier, status=verified) designated as
+   * the intended recipient of a disbursement earmark. Only its verified Testnet
+   * wallet qualifies; this mirrors `beneficiary` but for the supplier org.
+   */
+  private async supplierRecipient(db: PoolClient, supplierOrgId: string) {
+    const { rows: [org] } = await db.query(
+      'select name,kind,status from resq.organizations where id=$1',
+      [supplierOrgId],
+    );
+    if (!org) throw new NotFoundException('Proveedor no encontrado');
+    if (org.kind !== 'supplier' || org.status !== 'verified')
+      throw new ConflictException('El proveedor debe estar verificado para recibir fondos');
+    const { rows } = await db.query(`select w.address from resq.designations d
+      join resq.wallets w on w.id=d.wallet_id join resq.profiles p on p.id=d.user_id
+      join resq.memberships m on m.user_id=d.user_id and m.organization_id=d.organization_id
+      where d.organization_id=$1 and d.active and m.active and m.role='operator'
+      and p.active and w.network='testnet'`, [supplierOrgId]);
+    if (!rows[0]) throw new ConflictException('El proveedor aprobado no tiene billetera designada en testnet');
+    return { label: org.name as string, wallet: rows[0].address as string };
+  }
+
   private async state(campaign: Campaign, receiver: string) {
     const chain = await this.tw.state(campaign.escrow_contract_id!);
     if (chain.contractId !== campaign.escrow_contract_id || chain.engagementId !== campaign.id ||
@@ -261,7 +283,8 @@ export class CustodyService {
     }
   }
 
-  async request(user: string, campaignId: string, justification: string, evidenceIds: string[]) {
+  async request(user: string, campaignId: string, justification: string, evidenceIds: string[],
+    supplierOrgId?: string) {
     // Lock the campaign so concurrent requests cannot create two pending releases.
     return this.database.transaction(async (db) => {
       const campaign = await this.campaign(db, campaignId, true);
@@ -276,6 +299,17 @@ export class CustodyService {
       const live = parseMoney(await this.tw.balance(campaign.escrow_contract_id!));
       const amount = parseMoney(String(chain.amount));
       if (live !== amount) throw new ConflictException('La custodia debe igualar el monto de liquidación única');
+      // Opción 1: earmark al proveedor aprobado. El receptor on-chain no cambia;
+      // solo se registra quién es el destinatario de la solicitud.
+      let recipientLabel = receiver;
+      let recipientOrgId: string | null = null;
+      let recipientWallet: string | null = null;
+      if (supplierOrgId) {
+        const supplier = await this.supplierRecipient(db, supplierOrgId);
+        recipientLabel = supplier.label;
+        recipientOrgId = supplierOrgId;
+        recipientWallet = supplier.wallet;
+      }
       const evidence = await db.query(`select id from resq.campaign_evidences
         where campaign_id=$1 and organization_id=$2 and id=any($3::uuid[]) and review_status<>'rejected'
           and disbursement_id is null`,
@@ -283,13 +317,15 @@ export class CustodyService {
       if (evidence.rows.length !== evidenceIds.length) throw new BadRequestException('Evidencias inexistentes o rechazadas');
       const id = randomUUID();
       await db.query(`insert into resq.campaign_disbursements
-        (id,campaign_id,amount,recipient_label,justification,requested_by)
-        values($1,$2,$3,$4,$5,$6)`, [id, campaignId, formatMoney(amount), receiver, justification, user]);
+        (id,campaign_id,amount,recipient_label,recipient_org_id,recipient_wallet,justification,requested_by)
+        values($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [id, campaignId, formatMoney(amount), recipientLabel, recipientOrgId, recipientWallet, justification, user]);
       await db.query(`update resq.campaign_evidences set disbursement_id=$2 where id=any($1::uuid[])`, [evidenceIds, id]);
       await db.query(`insert into resq.campaign_disbursement_events
         (disbursement_id,actor,from_status,to_status,reason)
         values($1,$2,null,'requested','Liberación solicitada con evidencias')`, [id, user]);
-      return { id, status: 'requested', amount: formatMoney(amount), receiver, evidenceIds };
+      return { id, status: 'requested', amount: formatMoney(amount), receiver, recipientLabel, recipientOrgId,
+        recipientWallet, evidenceIds };
     });
   }
 
@@ -391,8 +427,16 @@ export class CustodyService {
       const reviewer = await db.query(`select 1 from resq.wallets
         where user_id=$1 and network='testnet' and address=any($2::text[])`,
         [release.reviewed_by, chain.roles.approvers]);
-      if (!reviewer.rows[0] || release.recipient_label !== receiver)
-        throw new ForbiddenException('Revisor o beneficiario no coincide con el contrato');
+      if (!reviewer.rows[0]) throw new ForbiddenException('Revisor no coincide con el contrato');
+      if (release.recipient_org_id) {
+        // Earmark de proveedor: el receptor on-chain sigue siendo la custodia, pero
+        // el registro debe seguir apuntando a un proveedor aprobado vigente.
+        const supplier = await this.supplierRecipient(db, String(release.recipient_org_id));
+        if (supplier.label !== release.recipient_label || supplier.wallet !== release.recipient_wallet)
+          throw new ForbiddenException('Proveedor destinatario ya no coincide con el registro');
+      } else if (release.recipient_label !== receiver) {
+        throw new ForbiddenException('Beneficiario no coincide con el contrato');
+      }
       if (signer === receiver || !chain.roles.releaseSigners.includes(signer) || chain.released || chain.dispute.isDisputed ||
         chain.milestones[0].approvals.approvalCount < chain.milestones[0].approvals.target)
         throw new ForbiddenException('Firmante o estado on-chain no habilitado');
