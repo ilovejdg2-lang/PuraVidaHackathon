@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import {
   Alert,
   Box,
@@ -21,6 +21,8 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ContactProfileForm } from "../../src/auth/ContactProfileForm";
+import { SignInButtons } from "../../src/auth/SignInButtons";
+import { safeAuthRedirect } from "../../src/auth/providers";
 import { GeoPrefsForm } from "./GeoPrefsForm";
 import { api } from "./api";
 import dynamic from "next/dynamic";
@@ -28,8 +30,7 @@ const Wallet = dynamic(() => import("./wallet"), { ssr: false });
 const accountPanelSx = { p: { xs: 2, sm: 3 }, minWidth: 0 };
 
 function safeNext(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
-  return value;
+  return safeAuthRedirect(value);
 }
 
 function profileErrorMessage(error: unknown): {
@@ -135,14 +136,6 @@ export default function Account() {
     router.replace(next);
   }, [ready, session, next, router]);
 
-  async function login() {
-    const redirectTo =
-      location.origin +
-      "/cuenta" +
-      (next ? `?next=${encodeURIComponent(next)}` : "");
-    await signIn("github", { redirectTo });
-  }
-
   async function logout() {
     try {
       sessionStorage.clear();
@@ -234,22 +227,30 @@ export default function Account() {
         {!ready ? (
           <p>Consultando sesión…</p>
         ) : !session ? (
-          <Button variant="contained" onClick={login}>
-            Entrar con GitHub
-          </Button>
+          <SignInButtons
+            redirectPath={
+              "/cuenta" + (next ? `?next=${encodeURIComponent(next)}` : "")
+            }
+            fullWidth
+          />
         ) : (
           <>
             {profileLoading && (
               <Typography role="status">Sincronizando perfil…</Typography>
             )}
             {needsReauth && (
-              <Button
-                variant="contained"
-                onClick={login}
-                sx={{ alignSelf: "flex-start" }}
-              >
-                Volver a autenticarse
-              </Button>
+              <Stack spacing={1} sx={{ alignSelf: "flex-start" }}>
+                <Typography variant="body2" color="text.secondary">
+                  Volvé a autenticarte con el mismo proveedor que usaste antes
+                  (Google y GitHub no comparten perfil).
+                </Typography>
+                <SignInButtons
+                  redirectPath={
+                    "/cuenta" +
+                    (next ? `?next=${encodeURIComponent(next)}` : "")
+                  }
+                />
+              </Stack>
             )}
             {activeProfile && !activeProfile.memberships.some(
               (membership) => membership.role === "operator" && membership.capabilities.includes("manageCampaign"),

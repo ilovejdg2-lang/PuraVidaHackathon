@@ -1,7 +1,7 @@
 ---
 rendering: static
 title: Despliegue (Vercel + Render + Neon)
-description: Frontend en Vercel, API Nest en Render, Postgres en Neon. Auth.js + GitHub.
+description: Frontend en Vercel, API Nest en Render, Postgres en Neon. Auth.js + GitHub/Google.
 ---
 
 # Despliegue
@@ -13,7 +13,7 @@ Topología soportada (no poner Nest como función serverless en Vercel):
 | `apps/web` | **Vercel** | Next.js App Router; root del monorepo o `rootDirectory` documentado |
 | `apps/api` | **Render** (web service) | Blueprint `infra/render/render.yaml`; health `GET /v1/health` |
 | Postgres | **Neon** | `DATABASE_URL` (+ `DATABASE_SSL_CA` si hace falta) |
-| Auth | Auth.js (GitHub) en Vercel | `AUTH_SECRET` **idéntico** en Vercel y Render |
+| Auth | Auth.js (GitHub y/o Google) en Vercel | `AUTH_SECRET` **idéntico** en Vercel y Render |
 | Escrow / USDC | Trustless Work + Stellar Testnet | solo en API / cliente firmado |
 
 ## Variables (matriz)
@@ -22,6 +22,7 @@ Topología soportada (no poner Nest como función serverless en Vercel):
 | --- | --- | --- | --- |
 | `AUTH_SECRET` | server | Vercel + Render | Firma JWT Auth.js (compartido) |
 | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` | server | Vercel | OAuth GitHub |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | server | Vercel | OAuth Google (ver `infra/gcp/README.md`) |
 | `NEXT_PUBLIC_API_URL` | public | Vercel | Base URL de la API (Render) |
 | `WEB_ORIGIN` | server | Render | CORS / cookies hacia el frontend |
 | `DATABASE_URL` | server | Render (+ local) | Neon Postgres |
@@ -46,7 +47,7 @@ pnpm db:migrate
 # desde un env file gitignored: node apps/api/scripts/apply-migrations-from-envfile.mjs .env.local
 ```
 
-Auth.js mapea el id de GitHub a UUID v5 (`authjsProfileId`) antes de insertar en `auth.users` + `resq.profiles`.
+Auth.js mapea el id del proveedor (GitHub o Google) a UUID v5 (`authjsProfileId`) antes de insertar en `auth.users` + `resq.profiles`. El mismo correo en ambos proveedores **no** fusiona perfiles.
 
 Seed idempotente (preview/Testnet):
 
@@ -58,7 +59,10 @@ pnpm db:seed
 
 - `infra/vercel/vercel.json` — install/build monorepo; output `apps/web/.next`.
 - En el proyecto Vercel: Root Directory = repositorio (`.`), Framework = Next.js, o apuntar según el dashboard.
-- Callback OAuth: `https://<deploy>/api/auth/callback/github` (+ wildcard de previews si hace falta).
+- Callbacks OAuth (URIs exactas; Google no admite comodines):  
+  `https://<alias-estable>/api/auth/callback/github` y  
+  `https://<alias-estable>/api/auth/callback/google`.  
+  Preferí el alias de rama Vercel; ver `infra/gcp/README.md`.
 
 ## Render
 

@@ -19,8 +19,8 @@ import {
 import { AccountWalletProvider } from "../../../cuenta/wallet";
 import { api } from "../../../cuenta/api";
 import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
+import { SignInButtons } from "../../../../src/auth/SignInButtons";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
-import { signIn } from "next-auth/react";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
 import { USDC_ISSUER } from "@humanitarian-platform/shared";
 
@@ -197,7 +197,7 @@ function Donate({
       {!stellar && (
         <Stack spacing={1}>
           <Alert severity="info">
-            La sesión de Google de la app no abre sola la bóveda Cavos. Abrí
+            La sesión de la app (Auth.js) no abre sola la bóveda Cavos. Abrí
             Cavos para firmar en Testnet.
           </Alert>
           <Button variant="contained" onClick={() => openModal()}>
@@ -400,7 +400,6 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
     useSessionProfile();
   const search = useSearchParams();
   const economicNeedId = search.get("needId");
-  const [authMessage, setAuthMessage] = useState("");
   const contactReady = profile ? isContactComplete(profile) : false;
   return (
     <>
@@ -410,23 +409,10 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
         Donar dinero
       </Typography>
       {!ready && <p>Consultando sesión…</p>}
-      {authMessage && <Alert severity="error">{authMessage}</Alert>}
       {ready && !session && (
-        <Button
-          onClick={() => {
-            void signIn("github", { redirectTo: location.href }).catch(
-              (error: unknown) => {
-                setAuthMessage(
-                  error instanceof Error
-                    ? error.message
-                    : "No se pudo iniciar sesión.",
-                );
-              },
-            );
-          }}
-        >
-          Entrar con GitHub
-        </Button>
+        <SignInButtons
+          redirectPath={`/campanas/${campaignId}/donar${economicNeedId ? `?needId=${encodeURIComponent(economicNeedId)}` : ""}`}
+        />
       )}
       {session && token && profile && !contactReady && (
         <Stack spacing={2} sx={{ mb: 3 }}>
