@@ -79,6 +79,9 @@ async function loadCommittedReceived(
   db: PoolClient,
   needId: string,
 ): Promise<{ committed: number; received: number }> {
+  // Mirrors the live chip source (loadPledgeAggs in service.ts): both sum
+  // pledges + contribution lines. They must stay in sync so the persisted
+  // column and the live chip never differ.
   let pledgeCommitted = 0;
   let pledgeReceived = 0;
   let lineCommitted = 0;

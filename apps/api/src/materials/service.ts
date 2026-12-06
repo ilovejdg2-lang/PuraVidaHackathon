@@ -114,6 +114,12 @@ export class MaterialsService {
     };
     // Contribution lines share availability with pledges. If the tracking
     // migration is not applied yet, campaign reads keep using pledges only.
+    //
+    // This is the SINGLE source of "committed / received" for a need, shared
+    // by both the live chip (presentNeed → materialCoverage) and the
+    // persisted cache (refreshNeedLifecycle → loadCommittedReceived). Keep
+    // this query in sync with loadCommittedReceived in lifecycle.ts so the
+    // two can never report different lifecycle stages.
     await db.query('SAVEPOINT material_contribution_lines');
     try {
       const { rows } = await db.query(
