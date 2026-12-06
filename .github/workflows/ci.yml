@@ -137,3 +137,21 @@ jobs:
 
       - name: ShellCheck
         run: shellcheck --external-sources $(git ls-files '*.sh')
+
+  infra-tofu:
+    name: Infra (OpenTofu) validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OpenTofu
+        run: |
+          curl -fsSL -o /tmp/tofu.zip "https://github.com/opentofu/opentofu/releases/download/v1.8.8/tofu_1.8.8_linux_amd64.zip"
+          unzip -o /tmp/tofu.zip -d /usr/local/bin
+          tofu version
+
+      - name: Validate Neon tofu config
+        working-directory: infra/neon/opentofu
+        run: |
+          tofu init -input=false
+          tofu validate
