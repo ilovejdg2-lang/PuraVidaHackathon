@@ -6,7 +6,6 @@ import {
   Box,
   Button,
   Checkbox,
-  Container,
   FormControl,
   FormControlLabel,
   InputLabel,
@@ -29,6 +28,20 @@ import {
   listMaterialPoints,
 } from "../../../../src/materials/api";
 import { unitLabel } from "../../../../src/materials/labels";
+
+const motionSx = {
+  transition: "background-color 240ms ease, color 240ms ease, border-color 240ms ease",
+  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+} as const;
+const fieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: 0,
+    bgcolor: "background.paper",
+    "& fieldset": { borderRadius: 0, borderColor: "divider" },
+    "&:hover fieldset": { borderColor: "text.primary" },
+    "&.Mui-focused fieldset": { borderColor: "primary.main", borderWidth: 1 },
+  },
+} as const;
 
 type Draft = {
   needId: string;
@@ -57,6 +70,11 @@ export default function MaterialPledgeView({
     null,
   );
   const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -141,172 +159,231 @@ export default function MaterialPledgeView({
     }
   }
 
+  const selectedLines = drafts.filter((draft) => draft.selected && draft.quantity.trim());
+  const selectedPoint = points.find((point) => point.id === pointId);
+
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+    <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", overflowX: "hidden" }}>
       <SiteHeader />
-      <Container maxWidth="sm" sx={{ py: 4 }}>
-        <Stack spacing={2}>
-          <Typography variant="h4" component="h1">
-            Aportar materiales
-          </Typography>
-          <Typography color="text.secondary">{campaignName}</Typography>
-          <Alert severity="info">
-            Podés comprometer varios ítems en un solo aporte. La cantidad se
-            reserva hasta que la organización confirma la recepción en el punto.
-            No hay rastreo GPS.
-          </Alert>
-          {error && <Alert severity="error">{error}</Alert>}
-          {receipt ? (
-            <Stack spacing={2}>
-              <Alert severity="success">
-                Aporte registrado. Código público: {receipt.publicCode}
-              </Alert>
+      <Box sx={{ px: { xs: 2, lg: "58px" }, py: { xs: 3, lg: 5 }, maxWidth: 1280, mx: "auto" }}>
+        <Typography sx={{ fontSize: 13, letterSpacing: 1.2 }}>CAMPAÑAS</Typography>
+        <Typography variant="h1" sx={{ mt: 1, fontSize: { xs: 40, sm: 52, md: 64 }, overflowWrap: "anywhere" }}>
+          APORTAR MATERIALES
+        </Typography>
+        {campaignName && <Typography sx={{ mt: 1, fontSize: 18 }}>{campaignName}</Typography>}
+        <Alert severity="info" sx={{ mt: 3 }}>
+          Podés comprometer varios ítems en un solo aporte. La cantidad se
+          reserva hasta que la organización confirma la recepción en el punto.
+          No hay rastreo GPS.
+        </Alert>
+        {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+        {receipt ? (
+          <Box sx={{ mt: 4, bgcolor: "background.default", p: { xs: 2, md: 4 }, maxWidth: 720 }}>
+            <Typography variant="h2" sx={{ fontSize: { xs: 32, md: 40 } }}>
+              COMPROMISO REGISTRADO
+            </Typography>
+            <Typography sx={{ mt: 2, fontSize: 18 }}>
+              Código público: {receipt.publicCode}
+            </Typography>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 3 }}>
               <Button
                 component={Link}
-                href={
-                  "/cuenta/donativos/materiales/aportes/" +
-                  encodeURIComponent(receipt.id)
-                }
+                href={"/cuenta/donativos/materiales/aportes/" + encodeURIComponent(receipt.id)}
                 variant="contained"
+                color="primary"
+                sx={{ ...motionSx, minHeight: 49 }}
               >
                 Ver seguimiento
               </Button>
               <Button
                 component={Link}
-                href={
-                  "/cuenta/donativos/materiales/aportes/" +
-                  encodeURIComponent(receipt.id) +
-                  "/etiquetas"
-                }
+                href={"/cuenta/donativos/materiales/aportes/" + encodeURIComponent(receipt.id) + "/etiquetas"}
+                variant="outlined"
+                sx={{ ...motionSx, minHeight: 49 }}
               >
                 Preparar etiquetas
               </Button>
-              <Button component={Link} href={"/campanas/" + campaignId}>
-                Volver a la campaña
+              <Button component={Link} href={"/campanas/" + campaignId} sx={{ ...motionSx, minHeight: 49 }}>
+                Volver a la campaña  →
               </Button>
             </Stack>
-          ) : (
-            <>
-              {!ready && <Typography>Consultando sesión…</Typography>}
-              {ready && !session && (
-                <Button component={Link} href="/cuenta" variant="contained">
-                  Entrar en Mi cuenta
-                </Button>
-              )}
-              {session && token && (
-                <Stack
-                  spacing={2}
-                  component="form"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void submit();
+          </Box>
+        ) : (
+          <>
+            {(!mounted || !ready) && <Typography role="status" sx={{ mt: 3 }}>Consultando sesión…</Typography>}
+            {mounted && ready && !session && (
+              <Button component={Link} href="/cuenta" variant="contained" color="primary" sx={{ ...motionSx, mt: 3, minHeight: 49 }}>
+                Entrar en Mi cuenta
+              </Button>
+            )}
+            {campaignName && needs.length === 0 && !error && (
+              <Alert severity="info" sx={{ mt: 3 }}>
+                Esta campaña no tiene materiales activos para comprometer.
+              </Alert>
+            )}
+            {mounted && session && token && (
+              <Stack
+                spacing={3}
+                component="form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void submit();
+                }}
+                sx={{ mt: 4 }}
+              >
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1fr) minmax(0, 1fr)" },
+                    gap: { xs: 2, lg: 3 },
+                    alignItems: "start",
                   }}
                 >
-                  {drafts.map((draft) => {
-                    const need = needs.find((item) => item.id === draft.needId);
-                    if (!need) return null;
-                    const unit = unitLabel(need.unit);
-                    return (
-                      <Box
-                        key={draft.needId}
-                        sx={{ border: 1, borderColor: "divider", borderRadius: 1, p: 2 }}
-                      >
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={draft.selected}
-                              onChange={(event) =>
-                                patch(draft.needId, { selected: event.target.checked })
-                              }
-                            />
-                          }
-                          label={need.itemLabel ?? need.title}
-                        />
-                        <Typography variant="body2" color="text.secondary">
-                          Disponibles: {need.coverage?.remainingForNew ?? need.quantityRequested}{" "}
-                          {unit}
-                        </Typography>
-                        {draft.selected && (
-                          <Stack spacing={1} sx={{ mt: 1 }}>
-                            <TextField
-                              label={`Cantidad (${unit})`}
-                              value={draft.quantity}
-                              onChange={(event) =>
-                                patch(draft.needId, { quantity: event.target.value })
-                              }
-                              required
-                              slotProps={{ htmlInput: { inputMode: "decimal" } }}
-                            />
-                            <TextField
-                              label="Características"
-                              value={draft.characteristics}
-                              onChange={(event) =>
-                                patch(draft.needId, {
-                                  characteristics: event.target.value,
-                                })
-                              }
-                              helperText="Marca, estado o tamaño."
-                            />
-                          </Stack>
-                        )}
-                      </Box>
-                    );
-                  })}
-                  {points.length > 0 && (
-                    <FormControl fullWidth>
-                      <InputLabel id="point-label">Punto</InputLabel>
-                      <Select
-                        labelId="point-label"
-                        label="Punto"
-                        value={pointId}
-                        onChange={(event) => setPointId(event.target.value)}
-                      >
-                        {points.map((point) => (
-                          <MenuItem key={point.id} value={point.id}>
-                            {point.kind === "purchase" ? "Compra · " : "Entrega · "}
-                            {point.name}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                  )}
-                  {points.find((point) => point.id === pointId)?.address && (
-                    <Typography variant="body2" color="text.secondary">
-                      {points.find((point) => point.id === pointId)?.address}
-                      {points.find((point) => point.id === pointId)?.demo
-                        ? " · Dato ilustrativo."
-                        : ""}
+                  <Box sx={{ bgcolor: "background.default", p: { xs: 2, md: 3 }, minWidth: 0 }}>
+                    <Typography variant="h3" component="h2" sx={{ fontSize: 23 }}>
+                      RECURSOS SOLICITADOS
                     </Typography>
-                  )}
-                  <TextField
-                    label="Nombre de contacto"
-                    value={contactName}
-                    onChange={(event) => setContactName(event.target.value)}
-                  />
-                  <TextField
-                    label="Teléfono de contacto"
-                    value={contactPhone}
-                    onChange={(event) => setContactPhone(event.target.value)}
-                  />
-                  <TextField
-                    label="Nota de entrega"
-                    value={contactNote}
-                    onChange={(event) => setContactNote(event.target.value)}
-                    multiline
-                    minRows={2}
-                  />
-                  <Button type="submit" variant="contained" disabled={busy} sx={{ minHeight: 44 }}>
-                    Confirmar aporte
+                    <Stack spacing={2} sx={{ mt: 2 }}>
+                      {drafts.map((draft) => {
+                        const need = needs.find((item) => item.id === draft.needId);
+                        if (!need) return null;
+                        const unit = unitLabel(need.unit);
+                        return (
+                          <Box key={draft.needId} sx={{ borderTop: 1, borderColor: "divider", pt: 2 }}>
+                            <FormControlLabel
+                              control={
+                                <Checkbox
+                                  checked={draft.selected}
+                                  onChange={(event) =>
+                                    patch(draft.needId, { selected: event.target.checked })
+                                  }
+                                />
+                              }
+                              label={need.itemLabel ?? need.title}
+                            />
+                            <Typography variant="body2" color="text.secondary">
+                              Disponibles: {need.coverage?.remainingForNew ?? need.quantityRequested}{" "}
+                              {unit}
+                            </Typography>
+                            {draft.selected && (
+                              <Stack spacing={1.5} sx={{ mt: 1.5 }}>
+                                <TextField
+                                  label={`Cantidad (${unit})`}
+                                  value={draft.quantity}
+                                  onChange={(event) =>
+                                    patch(draft.needId, { quantity: event.target.value })
+                                  }
+                                  required
+                                  fullWidth
+                                  sx={fieldSx}
+                                  slotProps={{ htmlInput: { inputMode: "decimal" } }}
+                                />
+                                <TextField
+                                  label="Características"
+                                  value={draft.characteristics}
+                                  onChange={(event) =>
+                                    patch(draft.needId, { characteristics: event.target.value })
+                                  }
+                                  helperText="Marca, estado o tamaño."
+                                  fullWidth
+                                  sx={fieldSx}
+                                />
+                              </Stack>
+                            )}
+                          </Box>
+                        );
+                      })}
+                    </Stack>
+                  </Box>
+                  <Box sx={{ bgcolor: "background.default", p: { xs: 2, md: 3 }, minWidth: 0 }}>
+                    <Typography variant="h3" component="h2" sx={{ fontSize: 23 }}>
+                      PUNTO DE RECEPCIÓN
+                    </Typography>
+                    <Stack spacing={2} sx={{ mt: 2 }}>
+                      {points.length > 0 && (
+                        <FormControl fullWidth sx={fieldSx}>
+                          <InputLabel id="point-label">Punto</InputLabel>
+                          <Select
+                            labelId="point-label"
+                            label="Punto"
+                            value={pointId}
+                            onChange={(event) => setPointId(event.target.value)}
+                          >
+                            {points.map((point) => (
+                              <MenuItem key={point.id} value={point.id}>
+                                {point.kind === "purchase" ? "Compra · " : "Entrega · "}
+                                {point.name}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
+                      )}
+                      {selectedPoint?.address && (
+                        <Typography variant="body2" color="text.secondary">
+                          {selectedPoint.address}
+                          {selectedPoint.demo ? " · Dato ilustrativo." : ""}
+                        </Typography>
+                      )}
+                      <TextField
+                        label="Nombre de contacto"
+                        value={contactName}
+                        onChange={(event) => setContactName(event.target.value)}
+                        fullWidth
+                        sx={fieldSx}
+                      />
+                      <TextField
+                        label="Teléfono de contacto"
+                        value={contactPhone}
+                        onChange={(event) => setContactPhone(event.target.value)}
+                        fullWidth
+                        sx={fieldSx}
+                      />
+                      <TextField
+                        label="Nota de entrega"
+                        value={contactNote}
+                        onChange={(event) => setContactNote(event.target.value)}
+                        multiline
+                        minRows={3}
+                        fullWidth
+                        sx={fieldSx}
+                      />
+                    </Stack>
+                  </Box>
+                </Box>
+                {selectedLines.length > 0 && (
+                  <Box sx={{ border: 1, borderColor: "divider", p: { xs: 2, md: 3 } }}>
+                    <Typography variant="h3" component="h2" sx={{ fontSize: 23 }}>
+                      RESUMEN DEL COMPROMISO
+                    </Typography>
+                    <Stack component="ul" spacing={0.5} sx={{ mt: 1.5, pl: 2.5, m: 0 }}>
+                      {selectedLines.map((draft) => {
+                        const need = needs.find((item) => item.id === draft.needId);
+                        const unit = need ? unitLabel(need.unit) : "";
+                        return (
+                          <Typography key={draft.needId} component="li">
+                            {need?.itemLabel ?? need?.title ?? "Ítem"} · {draft.quantity} {unit}
+                          </Typography>
+                        );
+                      })}
+                    </Stack>
+                    {selectedPoint && (
+                      <Typography sx={{ mt: 1 }}>Punto: {selectedPoint.name}</Typography>
+                    )}
+                  </Box>
+                )}
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                  <Button type="submit" variant="contained" color="primary" disabled={busy} sx={{ ...motionSx, minHeight: 49 }}>
+                    {busy ? "Registrando…" : "Registrar compromiso  →"}
                   </Button>
-                  <Button component={Link} href={"/campanas/" + campaignId}>
-                    Cancelar
+                  <Button component={Link} href={"/campanas/" + campaignId} variant="outlined" sx={{ ...motionSx, minHeight: 49 }}>
+                    Volver a la campaña  →
                   </Button>
                 </Stack>
-              )}
-            </>
-          )}
-        </Stack>
-      </Container>
+              </Stack>
+            )}
+          </>
+        )}
+      </Box>
     </Box>
   );
 }

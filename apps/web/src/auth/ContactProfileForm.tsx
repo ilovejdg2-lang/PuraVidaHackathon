@@ -75,8 +75,8 @@ export function ContactProfileForm({
   return (
     <Stack component="form" spacing={2} onSubmit={handleSubmit} noValidate>
       <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-        <Typography variant="h6" component="h2">
-          Datos de contacto
+        <Typography variant="h3" component="h2" sx={{ fontSize: 23 }}>
+          DATOS DE CONTACTO
         </Typography>
         <Tooltip
           title={
@@ -155,7 +155,7 @@ export function ContactProfileForm({
         type="submit"
         variant="contained"
         disabled={busy || !complete}
-        sx={{ minHeight: 44, alignSelf: "flex-start" }}
+        sx={{ minHeight: 49, alignSelf: "flex-start" }}
       >
         {busy ? "Guardando…" : submitLabel}
       </Button>

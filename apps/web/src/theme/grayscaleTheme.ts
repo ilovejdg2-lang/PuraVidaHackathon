@@ -40,14 +40,6 @@ export const grayscaleTheme = createTheme({
           },
           "&:hover": { boxShadow: "none" },
         },
-        containedPrimary: ({ theme }) => ({
-          backgroundColor: theme.palette.primary.main,
-          color: theme.palette.primary.contrastText,
-          "&:hover": {
-            backgroundColor: theme.palette.secondary.main,
-            color: theme.palette.secondary.contrastText,
-          },
-        }),
         outlined: ({ theme }) => ({
           borderColor: theme.palette.text.primary,
           backgroundColor: theme.palette.background.paper,
@@ -58,6 +50,25 @@ export const grayscaleTheme = createTheme({
           },
         }),
       },
+      variants: [
+        {
+          props: { variant: "contained", color: "primary" },
+          style: ({ theme }) => ({
+            backgroundColor: theme.palette.primary.main,
+            color: theme.palette.primary.contrastText,
+            boxShadow: "none",
+            transition: calmMotion,
+            "@media (prefers-reduced-motion: reduce)": {
+              transition: "none",
+            },
+            "&:hover": {
+              backgroundColor: theme.palette.secondary.main,
+              color: theme.palette.secondary.contrastText,
+              boxShadow: "none",
+            },
+          }),
+        },
+      ],
     },
   },
 });

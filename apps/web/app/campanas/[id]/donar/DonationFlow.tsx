@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import {
   Alert,
+  Box,
   Button,
-  Container,
   Stack,
   TextField,
   Typography,
@@ -22,8 +23,14 @@ import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
 import { SignInButtons } from "../../../../src/auth/SignInButtons";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
 import { SiteHeader } from "../../../../src/components/SiteHeader";
+import { getCampaign } from "../../../../src/campaigns/api";
 import { USDC_ISSUER } from "@humanitarian-platform/shared";
 import { analytics } from "../../../../src/lib/analytics";
+
+const motionSx = {
+  transition: "background-color 240ms ease, color 240ms ease, border-color 240ms ease",
+  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+} as const;
 
 type Preview = {
   address: string;
@@ -223,8 +230,43 @@ function Donate({
     );
   }
 
+  const shownAmount = prepared?.amount || amount.trim() || "0";
+  const phase = confirmed
+    ? "CONFIRMACIÓN"
+    : failed
+      ? "NO SE COMPLETÓ"
+      : hash
+        ? "03 / VERIFICACIÓN"
+        : prepared
+          ? "02 / REVISIÓN"
+          : needsWalletSetup
+            ? "02 / PREPARAR BILLETERA"
+            : !stellar
+              ? "01 / BILLETERA"
+              : "01 / MONTO DEL APORTE";
+  const summaryNote = confirmed
+    ? "La verificación en Stellar Testnet confirmó el donativo."
+    : failed
+      ? "La verificación no confirmó el donativo."
+      : hash
+        ? status || "Pendiente de verificación en Stellar."
+        : prepared
+          ? `Aporte de ${prepared.amount} USDC al escrow.`
+          : needsWalletSetup
+            ? "La billetera todavía necesita preparación para USDC de prueba."
+            : "Red Stellar Testnet. Fondos de prueba.";
+
   return (
-    <Stack spacing={2}>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 1.15fr) minmax(280px, 0.85fr)" },
+        gap: { xs: 2, lg: 3 },
+        alignItems: "start",
+      }}
+    >
+    <Stack spacing={2} sx={{ bgcolor: "background.default", p: { xs: 2, md: 3 }, minWidth: 0 }}>
+      <Typography sx={{ fontSize: 13, letterSpacing: 1 }}>{phase}</Typography>
       {economicNeedId && (
         <Alert severity="info">
           Aporte económico vinculado a la necesidad {economicNeedId}. Solo se
@@ -236,10 +278,10 @@ function Donate({
       {!stellar && (
         <Stack spacing={1}>
           <Alert severity="info">
-            La sesión de la app (Auth.js) no abre sola la bóveda Cavos. Abrí
-            Cavos para firmar en Testnet.
+            La sesión de CORA no abre sola la bóveda Cavos. Abrí Cavos para
+            firmar en Testnet.
           </Alert>
-          <Button variant="contained" onClick={() => openModal()}>
+          <Button variant="contained" color="primary" onClick={() => openModal()} sx={{ ...motionSx, minHeight: 49, alignSelf: "flex-start" }}>
             Abrir Cavos (sesión de billetera)
           </Button>
         </Stack>
@@ -298,11 +340,21 @@ function Donate({
             value={amount}
             disabled={!!prepared || busy || !hasUsdc}
             onChange={(event) => setAmount(event.target.value)}
+            fullWidth
             slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 24 } }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 0,
+                bgcolor: "background.paper",
+                "& fieldset": { borderRadius: 0 },
+              },
+            }}
           />
           {!prepared && (
             <Button
               variant="contained"
+              color="primary"
+              sx={{ ...motionSx, minHeight: 49, alignSelf: "flex-start" }}
               disabled={
                 busy ||
                 !stellar ||
@@ -346,7 +398,7 @@ function Donate({
             >
               {needsWalletSetup
                 ? "Continuar con el donativo"
-                : "Revisar donativo"}
+                : "Revisar donativo  →"}
             </Button>
           )}
         </>
@@ -440,6 +492,28 @@ function Donate({
       )}
       <Button href="/cuenta/donativos">Ir a mi historial</Button>
     </Stack>
+    <Box sx={{ bgcolor: "text.primary", color: "background.paper", p: { xs: 2, md: 3 }, minWidth: 0 }}>
+      <Typography sx={{ fontSize: 13, letterSpacing: 1.2 }}>RESUMEN</Typography>
+      <Typography variant="h2" sx={{ mt: 2, fontSize: { xs: 36, md: 48 }, color: "inherit" }}>
+        {shownAmount} USDC
+      </Typography>
+      {preview && (
+        <Typography sx={{ mt: 1, color: "inherit" }}>{preview.name}</Typography>
+      )}
+      <Typography sx={{ mt: 2, color: "inherit", lineHeight: 1.5 }}>{summaryNote}</Typography>
+      {preview && (
+        <Typography sx={{ mt: 2, fontSize: 14, overflowWrap: "anywhere", color: "inherit" }}>
+          {balanceLabels[preview.status]}
+          {preview.usdcAvailable !== null ? ` · Disponible ${preview.usdcAvailable} USDC` : ""}
+        </Typography>
+      )}
+      {prepared && (
+        <Typography sx={{ mt: 2, fontSize: 13, overflowWrap: "anywhere", color: "inherit" }}>
+          {prepared.contractId}
+        </Typography>
+      )}
+    </Box>
+    </Box>
   );
 }
 
@@ -448,55 +522,91 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
     useSessionProfile();
   const search = useSearchParams();
   const economicNeedId = search.get("needId");
+  const [campaignName, setCampaignName] = useState("");
+  const [mounted, setMounted] = useState(false);
   const contactReady = profile ? isContactComplete(profile) : false;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  useEffect(() => {
+    const abort = new AbortController();
+    void getCampaign(campaignId, abort.signal)
+      .then((campaign) => {
+        if (!abort.signal.aborted) setCampaignName(campaign.name);
+      })
+      .catch((error: unknown) => {
+        if (abort.signal.aborted) return;
+        console.warn("[donar]", error);
+        setCampaignName("");
+      });
+    return () => abort.abort();
+  }, [campaignId]);
   return (
-    <>
-    <SiteHeader />
-    <Container maxWidth="sm" sx={{ py: 5 }}>
-      <Typography variant="h4" component="h1" sx={{ mb: 3 }}>
-        Donar dinero
-      </Typography>
-      {!ready && <p>Consultando sesión…</p>}
-      {ready && !session && (
-        <SignInButtons
-          redirectPath={`/campanas/${campaignId}/donar${economicNeedId ? `?needId=${encodeURIComponent(economicNeedId)}` : ""}`}
-        />
-      )}
-      {session && token && profile && !contactReady && (
-        <Stack spacing={2} sx={{ mb: 3 }}>
-          <Alert severity="info">
-            Antes del primer donativo, completá tu contacto. Se reutilizará
-            después.
-          </Alert>
-          <ContactProfileForm
-            token={token}
-            profile={profile}
-            submitLabel="Guardar y continuar"
-            onSaved={() => refresh()}
-          />
-        </Stack>
-      )}
-      {session && token && contactReady && (
-        <AccountWalletProvider
-          session={session}
-          getToken={async () => {
-            if (!token) throw new Error("La sesión ha cambiado");
-            return token;
-          }}
+    <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", overflowX: "hidden" }}>
+      <SiteHeader />
+      <Box sx={{ px: { xs: 2, lg: "58px" }, py: { xs: 3, lg: 5 }, maxWidth: 1280, mx: "auto" }}>
+        <Button
+          component={Link}
+          href={"/campanas/" + campaignId}
+          sx={{ ...motionSx, px: 0, color: "text.primary", textTransform: "none" }}
         >
-          <Donate
-            key={session.user.id}
-            campaignId={campaignId}
-            token={token}
-            userId={session.user.id!}
-            economicNeedId={economicNeedId}
-          />
-        </AccountWalletProvider>
-      )}
-      {session && token && !profile && (
-        <Typography role="status">Cargando perfil…</Typography>
-      )}
-    </Container>
-    </>
+          ←  Volver a la campaña
+        </Button>
+        <Typography variant="h1" sx={{ mt: 2, fontSize: { xs: 40, sm: 52, md: 64 }, overflowWrap: "anywhere" }}>
+          REALIZÁ TU DONACIÓN
+        </Typography>
+        {campaignName && (
+          <Typography sx={{ mt: 1, fontSize: 18 }}>{campaignName}</Typography>
+        )}
+        <Box sx={{ mt: 4 }}>
+          {(!mounted || !ready) && <Typography role="status">Consultando sesión…</Typography>}
+          {mounted && ready && !session && (
+            <Button
+              component={Link}
+              href={"/cuenta?next=" + encodeURIComponent("/campanas/" + campaignId + "/donar")}
+              variant="contained"
+              color="primary"
+              sx={{ ...motionSx, minHeight: 49 }}
+            >
+              Entrar en Mi cuenta
+            </Button>
+          )}
+          {mounted && session && token && profile && !contactReady && (
+            <Stack spacing={2} sx={{ mb: 3, maxWidth: 640 }}>
+              <Alert severity="info">
+                Antes del primer donativo, completá tu contacto. Se reutilizará
+                después.
+              </Alert>
+              <ContactProfileForm
+                token={token}
+                profile={profile}
+                submitLabel="Guardar y continuar"
+                onSaved={() => refresh()}
+              />
+            </Stack>
+          )}
+          {mounted && session && token && contactReady && (
+            <AccountWalletProvider
+              session={session}
+              getToken={async () => {
+                if (!token) throw new Error("La sesión ha cambiado");
+                return token;
+              }}
+            >
+              <Donate
+                key={session.user.id}
+                campaignId={campaignId}
+                token={token}
+                userId={session.user.id!}
+                economicNeedId={economicNeedId}
+              />
+            </AccountWalletProvider>
+          )}
+          {mounted && session && token && !profile && (
+            <Typography role="status">Cargando perfil…</Typography>
+          )}
+        </Box>
+      </Box>
+    </Box>
   );
 }

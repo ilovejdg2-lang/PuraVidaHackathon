@@ -243,8 +243,8 @@ function LinkWallet({
 
   return (
     <section>
-      <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
-        Billetera Testnet
+      <Typography variant="h3" component="h2" sx={{ mb: 2, fontSize: { xs: 26, sm: 31 } }}>
+        BILLETERA TESTNET
       </Typography>
       <Stack spacing={1} sx={{ "& > .MuiButton-root": { alignSelf: "flex-start" } }}>
         <Alert severity="info">
@@ -302,7 +302,7 @@ function LinkWallet({
           </Button>
         )}
         <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-          <Button disabled={!walletReady || busy} onClick={link}>
+          <Button variant="contained" color="primary" disabled={!walletReady || busy} onClick={link} sx={{ minHeight: 49 }}>
             Verificar billetera
           </Button>
           <Tooltip
@@ -317,7 +317,7 @@ function LinkWallet({
             </IconButton>
           </Tooltip>
         </Stack>
-        <Button disabled={!testnetWallet || busy} onClick={readBalance}>
+        <Button variant="outlined" disabled={!testnetWallet || busy} onClick={readBalance} sx={{ minHeight: 49 }}>
           Consultar saldo de prueba
         </Button>
         {(profileSnapshot?.memberships ?? []).map((membership) =>

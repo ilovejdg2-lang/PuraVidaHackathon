@@ -67,8 +67,8 @@ export function GeoPrefsForm({
           .finally(() => setBusy(false));
       }}
     >
-      <Typography variant="h6" component="h2">
-        Avisos por zona
+      <Typography variant="h3" component="h2" sx={{ fontSize: 23 }}>
+        AVISOS POR ZONA
       </Typography>
       <Typography variant="body2" color="text.secondary">
         Si activás el aviso, al publicar una campaña de ese país o cantón queda
