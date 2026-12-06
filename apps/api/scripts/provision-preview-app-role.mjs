@@ -69,23 +69,36 @@ try {
   }
 
   await client.query("grant usage on schema resq, auth, public to resq_app");
+
+  // Unify runtime role with the schema's canonical grant holder: every migration
+  // grants fine-grained privileges to `resq_api` (the model role). Making
+  // `resq_app` a member lets it inherit exactly those grants (incl. the
+  // auth.users upsert grants and the profiles update revoke) instead of us
+  // duplicating broader DML here that would bypass the migration revokes.
+  // `resq_api` exists after 202612030001_identity.sql; tolerate its absence.
+  await client.query(`
+    do $$
+    begin
+      perform 1 from pg_roles where rolname = 'resq_api';
+      if found then
+        grant resq_api to resq_app;
+      end if;
+    end $$;
+  `);
+
+  // Default privileges for tables created *after* provisioning, matching the
+  // migrations' typical grant pattern (select/insert/update; never broad delete).
   await client.query(
-    "grant select, insert, update, delete on all tables in schema resq to resq_app",
+    "alter default privileges in schema resq grant select, insert, update on tables to resq_app",
   );
   await client.query(
-    "grant select, insert, update, delete on all tables in schema auth to resq_app",
+    "alter default privileges in schema auth grant select, insert, update on tables to resq_app",
   );
   await client.query(
-    "grant usage, select on all sequences in schema resq to resq_app",
+    "alter default privileges in schema resq grant usage, select on sequences to resq_app",
   );
   await client.query(
-    "grant usage, select on all sequences in schema auth to resq_app",
-  );
-  await client.query(
-    "alter default privileges in schema resq grant select, insert, update, delete on tables to resq_app",
-  );
-  await client.query(
-    "alter default privileges in schema auth grant select, insert, update, delete on tables to resq_app",
+    "alter default privileges in schema auth grant usage, select on sequences to resq_app",
   );
 
   const u = new URL(url.replace(/^postgresql:/, "http:"));
