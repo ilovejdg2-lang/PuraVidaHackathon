@@ -29,10 +29,9 @@ const bearer = /^Bearer (\S+)$/i;
  * so no remote JWKS fetch is needed and issuer/audience are not asserted (the
  * applied token carries no `iss`/`aud` claims).
  *
- * The subject (`sub`) is the provider user id (e.g. a GitHub numeric id as a
- * string). Profile ids in the DB are text keys, so we accept any non-empty
- * subject; the UUID constraint that applied to Supabase `sub` claims no longer
- * holds.
+ * The subject (`sub`) is the Auth.js profile UUID (v5 derived from
+ * `provider:providerUserId` via `authjsProfileId`). That UUID is what
+ * `resq.profiles.id` stores on Neon/Postgres.
  */
 @Injectable()
 export class AuthJsSession extends SessionSubject {

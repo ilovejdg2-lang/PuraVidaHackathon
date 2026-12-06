@@ -1,5 +1,6 @@
 import type { NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
+import { authjsProfileId } from "@humanitarian-platform/shared";
 import { decodeAuthJwt, encodeAuthJwt } from "./jwt";
 
 /** Session lifetime — the JWT `exp` claim the API trusts. */
@@ -12,6 +13,9 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
  * stateless API cannot verify without the wrapping key. We override `encode` /
  * `decode` to issue a plain signed JWT (HS256 + `AUTH_SECRET`) that the API
  * verifies with `jose`. See evidence-authjs-v2.md.
+ *
+ * Profile ids: GitHub subjects are mapped to UUID v5 so they fit
+ * `resq.profiles.id uuid references auth.users(id)` on Neon/Postgres.
  */
 export const authConfig: NextAuthConfig = {
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE },
@@ -26,9 +30,13 @@ export const authConfig: NextAuthConfig = {
     },
   },
   callbacks: {
-    jwt({ token, user }) {
-      // Carry the provider user id as the subject (`sub`) that the API reads.
-      if (user?.id) token.sub = user.id;
+    jwt({ token, user, account }) {
+      // Map provider user id → stable UUID for DB + API Bearer subject.
+      if (user?.id) {
+        const provider = account?.provider ?? "github";
+        token.sub = authjsProfileId(provider, String(user.id));
+        token.providerUserId = String(user.id);
+      }
       return token;
     },
     async session({ session, token }) {

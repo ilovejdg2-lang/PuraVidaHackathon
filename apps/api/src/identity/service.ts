@@ -28,8 +28,13 @@ import { IdentityDatabase } from './database.js';
 import { capabilities, permits } from './policy.js';
 
 async function activeProfile(db: PoolClient, id: string) {
+  // Neon stub / Supabase-compatible auth.users row required by profiles FK.
   await db.query(
-    'insert into resq.profiles(id) values ($1) on conflict do nothing',
+    `insert into auth.users(id) values ($1::uuid) on conflict (id) do nothing`,
+    [id],
+  );
+  await db.query(
+    'insert into resq.profiles(id) values ($1::uuid) on conflict do nothing',
     [id],
   );
   const { rows } = await db.query(

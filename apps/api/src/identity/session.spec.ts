@@ -8,7 +8,8 @@ import { AuthJsSession } from './session.js';
 import type { SessionVerifierConfig } from './session.config.js';
 
 const SECRET = 'test-secret-for-authjs';
-const SUB = '123456'; // GitHub numeric user id as a string
+// Auth.js maps provider ids → UUID v5 (authjsProfileId); JWT sub is that UUID.
+const SUB = 'a1b2c3d4-e5f6-4789-90a1-b2c3d4e5f647';
 
 function cfg(
   overrides: Partial<SessionVerifierConfig> = {},
