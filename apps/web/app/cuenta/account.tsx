@@ -10,6 +10,7 @@ import {
   IconButton,
   Paper,
   Stack,
+  TextField,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -74,6 +75,8 @@ export default function Account() {
   const [needsReauth, setNeedsReauth] = useState(false);
   const [profile, setProfile] = useState<ActorProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [demoOrganizationName, setDemoOrganizationName] = useState("");
+  const [creatingDemoOrganization, setCreatingDemoOrganization] = useState(false);
   const [revision, refresh] = useState(0);
   const activeProfile =
     session && profile?.id === session.user.id ? profile : null;
@@ -180,6 +183,26 @@ export default function Account() {
     }
   }
 
+  async function createDemoOrganization() {
+    if (!session || !supabase || creatingDemoOrganization) return;
+    setCreatingDemoOrganization(true);
+    setNotice("");
+    try {
+      const current = (await supabase.auth.getSession()).data.session;
+      if (!current || current.user.id !== session.user.id) throw new Error("Volvé a iniciar sesión con Google.");
+      const organization = await api<{ id: string; name: string }>(
+        "me/demo-organization", current.access_token, { name: demoOrganizationName.trim() },
+      );
+      const nextProfile = await api<ActorProfile>("me", current.access_token);
+      setProfile(nextProfile);
+      setNotice(`Organización de prueba lista: ${organization.name}. Ya podés crear una campaña.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "No se pudo crear la organización de prueba.");
+    } finally {
+      setCreatingDemoOrganization(false);
+    }
+  }
+
   return (
     <Container component="main" maxWidth={session ? "lg" : "sm"}>
       <Stack spacing={3} sx={{ py: { xs: 3, md: 5 } }}>
@@ -262,6 +285,33 @@ export default function Account() {
               >
                 Volver a autenticarse
               </Button>
+            )}
+            {activeProfile && !activeProfile.memberships.some(
+              (membership) => membership.role === "operator" && membership.capabilities.includes("manageCampaign"),
+            ) && (
+              <Paper component="section" variant="outlined" sx={accountPanelSx}>
+                <Stack spacing={2}>
+                  <Typography variant="h6" component="h2">Crear mi organización de prueba</Typography>
+                  <Typography color="text.secondary">
+                    Para probar campañas y donaciones en Stellar Testnet. No implica verificación real de la organización.
+                    Tu sesión de Cavos y tu billetera no cambian.
+                  </Typography>
+                  <TextField label="Nombre de la organización" value={demoOrganizationName}
+                    onChange={(event) => setDemoOrganizationName(event.target.value)}
+                    slotProps={{ htmlInput: { maxLength: 120 } }} required />
+                  <Button variant="contained" onClick={() => void createDemoOrganization()}
+                    disabled={creatingDemoOrganization || demoOrganizationName.trim().length < 2}
+                    sx={{ alignSelf: "flex-start" }}>
+                    {creatingDemoOrganization ? "Creando…" : "Crear organización de prueba"}
+                  </Button>
+                </Stack>
+              </Paper>
+            )}
+            {activeProfile?.memberships.some(
+              (membership) => membership.role === "operator" && membership.capabilities.includes("manageCampaign"),
+            ) && (
+              <Button component={Link} href="/organizacion/campanas/nueva" variant="outlined"
+                sx={{ alignSelf: "flex-start" }}>Crear campaña</Button>
             )}
             <Box
               sx={{

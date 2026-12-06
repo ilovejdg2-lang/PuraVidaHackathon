@@ -94,6 +94,14 @@ export class IdentityController {
   @Get('organizations') organizations() {
     return this.identity.directory(false);
   }
+  @Post('me/demo-organization') async createDemoOrganization(
+    @Headers('authorization') header: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const user = await this.session.subject(header);
+    const input = parse(z.strictObject({ name: z.string().trim().min(2).max(120) }), body);
+    return this.identity.createDemoOrganization(user, input.name);
+  }
   @Get('suppliers') suppliers() {
     return this.identity.directory(true);
   }

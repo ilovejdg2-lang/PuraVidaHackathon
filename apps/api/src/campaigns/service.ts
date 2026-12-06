@@ -574,6 +574,13 @@ export class CampaignsService {
       if (!campaign) throw new NotFoundException('Campaña no encontrada');
       await this.requireCampaignManager(db, user, campaign.organization_id);
       const contractId = escrowContractId?.trim() || null;
+      if (process.env.NODE_ENV === 'production' && escrowStatus === 'ready') {
+        // Public Testnet sites may only link the escrow attested by our signed deployment flow.
+        const verified = await db.query(`select 1 from resq.campaign_escrow_deployments
+          where campaign_id=$1 and contract_id=$2 and tx_hash is not null and confirmed_at is not null`,
+          [id, contractId ?? campaign.escrow_contract_id]);
+        if (!verified.rows[0]) throw new BadRequestException('El escrow debe confirmarse en Stellar antes de vincularlo');
+      }
       if (escrowStatus === 'ready' && !contractId && !campaign.escrow_contract_id) {
         throw new BadRequestException(
           'Para marcar el escrow como listo necesitás el contractId',
