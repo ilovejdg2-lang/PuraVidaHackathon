@@ -13,7 +13,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { postgresConnectionOptions } from "@humanitarian-platform/shared";
+import {
+  databaseSslInsecureFromEnv,
+  postgresConnectionOptions,
+} from "@humanitarian-platform/shared";
 import { loadApiEnv } from "./load-api-env.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -369,7 +372,9 @@ const url = process.env.PROVISION_DATABASE_URL || process.env.DATABASE_URL;
 if (!url) throw new Error("Falta DATABASE_URL");
 
 const db = new pg.Client(
-  postgresConnectionOptions(url, process.env.DATABASE_SSL_CA),
+  postgresConnectionOptions(url, process.env.DATABASE_SSL_CA, {
+    insecure: databaseSslInsecureFromEnv(),
+  }),
 );
 await db.connect();
 try {

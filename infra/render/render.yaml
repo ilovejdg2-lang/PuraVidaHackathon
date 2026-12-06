@@ -19,6 +19,40 @@ services:
         sync: false
       - key: DATABASE_SSL_CA
         sync: false
+      - key: DATABASE_SSL_INSECURE
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: TRUSTLESS_WORK_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+
+  # Isolated preview for feat/integracion-despliegue-pruebas — do not point Production here.
+  - type: web
+    name: puravida-api-preview
+    runtime: node
+    plan: free
+    rootDir: .
+    branch: feat/integracion-despliegue-pruebas
+    buildCommand: corepack enable && corepack prepare pnpm@11.1.2 --activate && pnpm install --frozen-lockfile && pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/stellar build && pnpm --filter @humanitarian-platform/api build
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL_CA
+        sync: false
+      - key: DATABASE_SSL_INSECURE
+        sync: false
       - key: AUTH_SECRET
         sync: false
       - key: WEB_ORIGIN
