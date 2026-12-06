@@ -3,13 +3,15 @@
 #
 # Central guard used by the pre-commit / pre-push hooks.
 #
-# Aborts when the current branch is either:
-#   1. a protected long-lived branch (`main` / `dev`), or
-#   2. already merged into `origin/dev`.
+# Aborts when:
+#   0. the operation runs in the **main working tree** (all feature work must
+#      happen in a dedicated linked worktree), or
+#   1. the current branch is a protected long-lived branch (`main` / `dev`), or
+#   2. the branch is already merged into `origin/dev`.
 #
 # This enforces the GitFlow-lite + trunk-based rules in AGENTS.md:
-# never commit/push directly to `main`/`dev`, and never keep working on a
-# branch whose work already landed in `dev`.
+# keep the main working tree clean on `dev`, and never commit/push directly to
+# `main`/`dev` or keep working on a branch whose work already landed in `dev`.
 
 set -u
 
