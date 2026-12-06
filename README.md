@@ -4,20 +4,29 @@ Monorepo de la **Humanitarian Platform** (PuraVida / Stellar Hackathon 2026): pr
 
 Esta entrega deja **tokens grayscale SSOT** (`tokens/tokens.json` → Holocron + MUI + Pele), layout Holocron full-width, Diátaxis (How-to / Desarrollo / API Reference / Modelo de Negocio), el primer OpenSpec para `/opsx-apply`, y un **backend desacoplamiento del frontend** (la lógica de DB/escrow vive en el API, no en web).
 
+## Arranque rápido
+
+```bash
+pnpm bootstrap          # host path (Windows OK): install, build, typecheck, tests; migrate si hay DATABASE_URL
+pnpm bootstrap:start    # además levanta web :3000 + api :3001 y espera /v1/health
+```
+
+Con Podman rootless (Linux/WSL): `make bootstrap`. Sin Make en Windows: usá `pnpm bootstrap`.
+
+Despliegue: [how-to/deployment.md](how-to/deployment.md) — Vercel (web) + Render (API) + Neon (Postgres). Auth.js GitHub; `AUTH_SECRET` compartido.
+
 ## Requisitos previos
 
 Local development y despliegue:
 
 - Node.js `24.9.0` (ver `.nvmrc`)
 - pnpm `11.1.2`
-- Rust stable + target `wasm32v1-none`
-- **Stellar CLI `30.0.1`** local (`~/.cargo/bin/stellar`); el contenedor Rust usa la misma versión (`stellar contract build`)
-- **Neon CLI `neonctl 9.15.0`** (database branching / conexiones)
-- **OpenTofu (`tofu`) ≥ 1.6** (provisionamiento Neon en `infra/neon/opentofu/`)
+- Rust stable + target `wasm32v1-none` (solo contratos / `make bootstrap` Podman)
+- **Stellar CLI `30.0.1`** local (opcional para contratos)
+- **Neon CLI `neonctl`** (opcional; branching)
 - OpenSpec CLI `≥ 1.10` (`openspec`) para propose/apply en este repo
-- Podman rootless (dogfood local; ver `Makefile`)
+- Podman rootless (dogfood `make bootstrap`; no obligatorio si usás `pnpm bootstrap`)
 - GitHub CLI (`gh`) para PRs
-- Utilidades: `curl`, `python3` (script de tofu), `psql` (opcional)
 
 Herramientas de despliegue y versiones actuales en `infra/README.md`.
 

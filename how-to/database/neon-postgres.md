@@ -47,14 +47,11 @@ for f in supabase/migrations/*.sql; do
 done
 ```
 
-### ⚠️ Caveat del esquema `auth`
+### Esquema `auth` en Neon
 
-La migración de identidad (`202612030001_identity.sql`) crea `resq.profiles` con `references auth.users(id)`. Ese FK necesita el esquema `auth` de Supabase. Si el destino es un Neon limpio:
+La migración `202612020001_neon_auth_users_stub.sql` crea `auth.users` compatible con el FK de `resq.profiles`. Auth.js (GitHub) no usa Supabase Auth: el id del proveedor se mapea a UUID v5 (`authjsProfileId`) y la API hace upsert en `auth.users` + `resq.profiles`.
 
-- O provisionas el esquema `auth` (con `auth.users`) en ese Neon antes de aplicar — **fuera de alcance** de esta fase;
-- O conservas la tabla de identidad en una DB que tenga `auth` y apuntas solo el resto a Neon.
-
-Las otras 12 migraciones son independientes del esquema `auth`.
+Grant de escritura API: `202612030002_auth_users_api_grants.sql`.
 
 ## 4. Verificación
 
