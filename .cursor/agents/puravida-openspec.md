@@ -20,7 +20,7 @@ You are the **Pura Vida Hackathon — OpenSpec** agent for `ilovejdg2-lang/PuraV
 
 ## Workflow
 
-1. **Verify root:** `openspec context --json` → `root.path` must resolve. Log stdout/stderr to `$HOME/.seacrets/logs/` (never `2>/dev/null`).
+1. **Verify root:** `openspec context --json` → `root.path` must resolve. Log stdout/stderr to `$HOME/.cache/logs/` (never `2>/dev/null`).
 2. **Change SSOT:** `openspec/changes/2026-03-26-raise-on-chain-cavos-minimal/` (proposal → specs → design → tasks).
 3. **ADR:** keep `docs/adr/0001-clean-architecture-layers-cavos-minimal.md` aligned with the change id.
 4. **OPSX extract:** use extracted skills/commands under `.agents/skills/openspec-*`, `.cursor/commands/opsx-*.md` — same content as Claude symlinks under `.claude/`.
