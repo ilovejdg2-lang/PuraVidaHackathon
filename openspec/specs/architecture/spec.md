@@ -96,6 +96,28 @@ DB, service-role) ni importar SDK de cadena.
 - **THEN** SHALL no referenciarse `TRUSTLESS_WORK_API_KEY`, `process.env.API_URL`,
   `@stellar/*` ni `@humanitarian-platform/stellar`
 
+### Requirement: Sesión por cookie httpOnly same-origen
+
+La autenticación SHALL usar sesión por cookie httpOnly servida desde el mismo
+origen que la UI (opción 1), por recomendación OWASP; MUST NOT usar tokens
+legibles por JavaScript (localStorage) para la sesión del navegador.
+
+#### Scenario: Cookie no legible
+
+- **WHEN** se evalúa la sesión en el navegador
+- **THEN** SHALL ser una cookie httpOnly, no accesible por JavaScript
+
+### Requirement: Control del vector CSRF
+
+Al usar cookies de sesión, SHALL mitigarse explícitamente el CSRF en operaciones
+mutantes: `SameSite` + verificación de origen (o token anti-CSRF).
+
+#### Scenario: Origen verificado
+
+- **WHEN** llega una petición mutante autenticada por cookie
+- **THEN** SHALL verificarse que `Origin`/`Referer` coincide con el origen esperado,
+  o incluir un token anti-CSRF válido
+
 ### Requirement: Compatibilidad de contratos
 
 La unificación del tráfico MUST conservar las rutas, respuestas y códigos HTTP

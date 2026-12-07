@@ -19,6 +19,8 @@
       `TRUSTLESS_WORK_API_KEY` ni `process.env.API_URL`.
 - [ ] 3.2 Verificar que `apps/web` client no importe `@stellar/*` ni
       `@humanitarian-platform/stellar` ni haga fetch a Trustless Work/Horizon.
+- [ ] 3.3 Implementar mitigación CSRF para operaciones mutantes autenticadas por
+      cookie: `SameSite` + verificación de origen en el Proxy (o token anti-CSRF).
 
 ## 4. Verificación
 
