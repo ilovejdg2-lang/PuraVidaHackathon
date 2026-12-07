@@ -65,7 +65,7 @@ SCF Build Award. Este SOW no declara esa migración como entregada.
 
 | Monto solicitado | Justificación |
 | --- | --- |
-| **US$ 4,500** (propuesta; tope $5,000) | 5 builders × 30 días. Cubre: desarrollo e integración del flujo de custodia/desembolso on-chain (escrow + liberación), API NestJS, frontend Next.js + Storybook, tokens SSOT, CI en Stellar testnet, y documentación de evidencia/Diátaxis. El monto exacto lo confirma el Chapter Lead antes del envío. |
+| **US$ 4,500** (confirmado; tope $5,000) | 5 builders × 30 días. Cubre: desarrollo e integración del flujo de custodia/desembolso on-chain (escrow + liberación), API NestJS, frontend Next.js + Storybook, tokens SSOT, CI en Stellar testnet, y documentación de evidencia/Diátaxis. |
 
 ## 5. 30-Day Execution Plan & Timeline
 
