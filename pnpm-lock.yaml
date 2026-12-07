@@ -93,6 +93,40 @@ importers:
         specifier: ^4.1.2
         version: 4.1.12(@types/node@24.19.4)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2))
 
+  apps/proxy:
+    dependencies:
+      '@humanitarian-platform/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      next:
+        specifier: 16.5.0
+        version: 16.5.0(@babel/core@7.29.17)(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@humanitarian-platform/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+      eslint:
+        specifier: ^10
+        version: 10.16.0
+      eslint-config-next:
+        specifier: 16.5.0
+        version: 16.5.0(eslint@10.16.0)(typescript@5.9.3)
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.2
+        version: 4.1.12(@types/node@24.19.4)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2))
+
   apps/web:
     dependencies:
       '@cavos/kit':
@@ -8184,8 +8218,8 @@ snapshots:
       '@babel/parser': 7.29.17
       eslint: 10.16.0
       hermes-parser: 0.25.1
-      zod: 4.6.7
-      zod-validation-error: 4.0.2(zod@4.6.7)
+      zod: 4.1.0
+      zod-validation-error: 4.0.2(zod@4.1.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -10382,9 +10416,9 @@ snapshots:
 
   yoctocolors@2.2.0: {}
 
-  zod-validation-error@4.0.2(zod@4.6.7):
+  zod-validation-error@4.0.2(zod@4.1.0):
     dependencies:
-      zod: 4.6.7
+      zod: 4.1.0
 
   zod@4.1.0: {}
 

@@ -5,67 +5,67 @@
 Esta es la especificación **viva** de la arquitectura **objetivo** del sistema.
 Documenta a dónde apuntamos llegar, no el estado actual de la implementación:
 una arquitectura hexagonal (Ports & Adapters) sobre un monolito NestJS, con
-bounded contexts, y el navegador conectado al backend únicamente a través del
-servidor de la propia web (Next), que actúa como proxy delgado.
+bounded contexts, y `apps/web` como cliente puro (el proxy vive en su propio
+paquete).
 
 ## Requirements
 
 ### Requirement: Capas de ejecución objetivo
 
-El sistema SHALL organizarse en las siguientes capas de ejecución:
+El sistema SHALL organizarse en cuatro capas, cada una en su paquete:
 
 - **Capa 0 · Cliente** — `apps/web` (UI pura). Corre solo en el navegador; sin
   secretos; sin SDK de cadena; sin acceso externo directo.
-- **Capa 1 · Proxy** — los route handlers `/api/*` del servidor de la web (Next).
-  Session/auth, guard de origen, `forward` a Nest. Sin negocio. No es un segundo
-  backend.
+- **Capa 1 · Proxy** — `apps/proxy` (nuevo paquete). Route handlers server-side
+  (`/api/*`) que manejan session/auth y guard de origen, y **forward** a Nest.
+  Sin negocio; no es un segundo backend.
 - **Capa 2 · Backend** — `apps/api` (NestJS). API con casos de uso + dominio
   (custodia, escrow, transparencia, identidad). Dueño de secretos.
 - **Capa 3 · Contratos (on-chain)** — smart contracts Soroban en `contracts/*`
   (WASM) desplegados en el ledger Stellar; se invocan por transacción, no corren
   como servicio Node.
 
-Las capas 0 y 1 **no** son carpetas aparte: comparten `apps/web`; son dos
-runtimes del mismo deployable (navegador vs servidor Next). Los servicios externos
-(Postgres/Neon, Trustless Work, Stellar/Horizon) **no** son capas: son
-**adapters** que usan las capas 2 y 3.
+Los servicios externos (Postgres/Neon, Trustless Work, Stellar/Horizon) **no**
+son capas: son **adapters** que usan las capas 2 y 3.
 
 #### Scenario: Mapeo de capas
 
 - **WHEN** se inspecciona el monorepo
-- **THEN** SHALL existir `apps/web` (cliente + proxy), `apps/api` (backend) y
-  `contracts/*` (contratos on-chain)
+- **THEN** SHALL existir `apps/web` (cliente), `apps/proxy` (proxy), `apps/api`
+  (backend) y `contracts/*` (contratos on-chain)
 
-### Requirement: La capa intermedia no es un BFF ni un API Gateway
+### Requirement: El proxy vive en su propio paquete
 
-No existe un **BFF (Backend for Frontend)** separado: un BFF implica un backend
-dedicado por tipo de cliente (web y mobile), y aquí hay un solo cliente (web).
-Tampoco existe un **API Gateway**: hay un solo backend. La capa intermedia es el
-propio servidor de la web (Next): sus route handlers manejan session/auth y
-reenvían a Nest; es parte de la misma aplicación web, no un segundo backend.
+La capa Proxy SHALL ser un paquete separado (`apps/proxy`), no una subcarpeta de
+`apps/web`. `apps/web` SHALL ser solo el cliente.
 
-#### Scenario: Naming de la capa intermedia
+#### Scenario: apps/web es cliente puro
 
-- **WHEN** se refiere a la capa 1
-- **THEN** SHALL denominarse "Proxy" (proxy delgado del servidor de la web hacia
-  Nest), y no como "BFF" ni como "API Gateway"
+- **WHEN** se inspecciona `apps/web`
+- **THEN** SHALL no contener route handlers `/api/escrow/*` ni el código del proxy
 
-### Requirement: Límite único navegador↔backend
+#### Scenario: Naming
 
-La UI (capa 0) MUST comunicarse únicamente con el Proxy (servidor de la web);
-MUST NOT llamar directo a Nest ni a servicios externos.
+- **WHEN** se describe la capa 1
+- **THEN** SHALL denominarse "Proxy" (backend for frontend delgado del cliente), y
+  no "BFF" ni "API Gateway" (hay un solo cliente y un solo backend)
 
-#### Scenario: La UI no llama a Nest directo
+### Requirement: Límite directo navegador↔proxy
+
+La UI (capa 0) MUST comunicarse únicamente con el proxy; MUST NOT llamar directo a
+servicios externos (Trustless Work/Horizon/Stellar).
+
+#### Scenario: La UI llama al proxy
 
 - **WHEN** un componente client (capa 0) necesita datos o acciones de backend
-- **THEN** SHALL emitir una petición al Proxy (`/api/*`), no a
-  `NEXT_PUBLIC_API_URL` ni a Trustless Work/Horizon/Stellar
+- **THEN** SHALL emitir una petición al proxy (`NEXT_PUBLIC_PROXY_URL`), no a
+  Trustless Work/Horizon/Stellar
 
 #### Scenario: Inspección de llamadas client
 
 - **WHEN** se escanea `apps/web` (client)
-- **THEN** SHALL no aparecer `fetch` a `NEXT_PUBLIC_API_URL`, a
-  `trustlesswork.com`, a `horizon-testnet` ni a `stellar.org`
+- **THEN** SHALL no aparecer `fetch` a `trustlesswork.com`, a
+  `horizon-testnet` ni a `stellar.org`
 
 ### Requirement: Bounded contexts
 
@@ -103,5 +103,5 @@ que ya consumen los clientes.
 
 #### Scenario: Contrato preservado
 
-- **WHEN** el Proxy reenvía a Nest
+- **WHEN** el proxy reenvía a Nest
 - **THEN** SHALL mantener la misma forma de respuesta y códigos HTTP previos

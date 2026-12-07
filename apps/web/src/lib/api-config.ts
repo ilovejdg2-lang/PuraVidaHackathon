@@ -20,3 +20,13 @@ export function apiBase(): string {
     DEFAULT_API_BASE
   ) + "/v1";
 }
+
+/**
+ * URL base del proxy (capa 1, apps/proxy). El navegador solo conoce esta URL;
+ * el proxy reenvía a Nest.
+ */
+export const DEFAULT_PROXY_BASE = "http://localhost:3010";
+
+export function proxyBase(): string {
+  return process.env.NEXT_PUBLIC_PROXY_URL || DEFAULT_PROXY_BASE;
+}

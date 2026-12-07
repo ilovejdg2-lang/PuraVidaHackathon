@@ -8,15 +8,14 @@ description: Dónde vive cada capa del monorepo y cómo se conectan web, API y c
 
 | Capa | Carpeta | Rol |
 | --- | --- | --- |
-| 0 · Cliente | `apps/web` (runtime navegador) | Solo browser: pantallas, tema MUI, firma **Cavos** embebida. Sin secretos, sin acceso externo directo. |
-| 1 · Proxy | `apps/web` (runtime servidor Next) | Auth/session, guard de origen, `forward` a Nest. Sin negocio. No es un segundo backend. |
+| 0 · Cliente | `apps/web` | Solo browser: pantallas, tema MUI, firma **Cavos** embebida. Sin secretos, sin acceso externo directo. |
+| 1 · Proxy | `apps/proxy` | Route handlers server-side `/api/*`; auth/session, guard de origen, `forward` a Nest. Sin negocio. |
 | 2 · Backend | `apps/api` | Nest — API con casos de uso + dominio (custodia, escrow, transparencia, identidad); dueño de secretos. |
 | 3 · Contratos (on-chain) | `contracts/*` | Smart contracts Soroban (WASM) en el ledger Stellar; se invocan por transacción. |
 
-> **Cliente y Proxy no son carpetas aparte:** comparten `apps/web`; son dos
-> runtimes del mismo deployable (navegador vs servidor Next). Los servicios
-> externos (Postgres/Neon, Trustless Work, Stellar/Horizon) **no** son capas:
-> son **adapters** que usan las capas 2 y 3.
+> El cliente (`apps/web`) y el proxy (`apps/proxy`) son **paquetes separados**.
+> Los servicios externos (Postgres/Neon, Trustless Work, Stellar/Horizon) **no**
+> son capas: son **adapters** que usan las capas 2 y 3.
 | Tokens de diseño | `design/tokens.json` | SSOT de paleta → Holocron, MUI y diagramas |
 
 Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo). Decisión formal: [especificación viva de arquitectura](../../openspec/specs/architecture/spec.md).
