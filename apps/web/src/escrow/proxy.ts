@@ -1,10 +1,7 @@
 import { guard } from "./guard";
+import { apiBase } from "../lib/api-config";
 
 export { guard };
-
-const API_BASE = () =>
-  (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") +
-  "/v1";
 
 /**
  * Forward a POST to the NestJS API. The web app never touches the database,
@@ -17,7 +14,7 @@ export async function forward(request: Request, path: string, body?: string): Pr
   if (authorization) headers.Authorization = authorization;
   const idempotencyKey = request.headers.get("idempotency-key");
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
-  const response = await fetch(`${API_BASE()}/${path}`, {
+  const response = await fetch(`${apiBase()}/${path}`, {
     method: "POST",
     headers,
     body: text,

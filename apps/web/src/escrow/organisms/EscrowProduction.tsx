@@ -9,10 +9,10 @@ import { getMyCampaign } from "../../campaigns/api";
 import { useSessionProfile } from "../../auth/useSessionProfile";
 import { SiteHeader } from "../../platform/organisms/SiteHeader";
 import { analytics } from "../../lib/analytics";
+import { apiBase } from "../../lib/api-config";
 
 type Build = { unsignedXdr: string; contractId: string; txHash: string };
 type Receipt = { status: "ready" | "submitted"; contractId: string; txHash: string; ledger: number };
-const apiBase = () => (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") + "/v1";
 
 async function action<T>(token: string, campaignId: string, step: string, body: unknown): Promise<T> {
   const response = await fetch(`${apiBase()}/campaigns/${campaignId}/custody/deploy/${step}`, {

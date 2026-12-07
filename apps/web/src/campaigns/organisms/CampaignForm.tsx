@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Alert, Box, Button } from "@mui/material";
 import type { ActorProfile, CampaignDetail } from "@humanitarian-platform/shared";
 import { findCrCanton } from "@humanitarian-platform/shared";
+import { apiBase } from "../../lib/api-config";
 import {
   empty,
   fromCampaign,
@@ -54,10 +55,7 @@ export function CampaignForm({
 
   useEffect(() => {
     const abort = new AbortController();
-    const apiBase =
-      (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") +
-      "/v1/organizations";
-    void fetch(apiBase, { signal: abort.signal, cache: "no-store" })
+    void fetch(`${apiBase()}/organizations`, { signal: abort.signal, cache: "no-store" })
       .then((response) => (response.ok ? response.json() : []))
       .then((rows: OrgDirectoryItem[]) => {
         const map: Record<string, string> = {};
