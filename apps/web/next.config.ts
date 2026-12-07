@@ -1,5 +1,19 @@
 import path from "node:path";
+import fs from "node:fs";
 import type { NextConfig } from "next";
+
+// Carga los secretos locales desde apps/web/.env.secrets (gitignored) sin
+// commitearlos. Los defaults no-secretos viven en apps/web/.env (gitignored)
+// y los overrides en .env.local — ninguno con secretos.
+const secretsPath = path.join(import.meta.dirname, ".env.secrets");
+if (fs.existsSync(secretsPath)) {
+  for (const line of fs.readFileSync(secretsPath, "utf8").split("\n")) {
+    const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
+    if (m && !process.env[m[1]]) {
+      process.env[m[1]] = m[2].trim();
+    }
+  }
+}
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
