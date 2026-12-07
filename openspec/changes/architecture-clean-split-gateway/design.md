@@ -9,7 +9,7 @@
                 └───────────────┬───────────────┘
                                 │ HTTPS (único puerto de entrada)
                 ┌───────────────▼───────────────┐
-                │ CAPA 1 · GATEWAY / BFF (server)│  auth (session), guard de origen,
+                │ CAPA 1 · BFF (server)          │  auth (session), guard de origen,
                 │  route handlers /api/*          │  forward a Nest. Sin negocio.
                 └───────────────┬───────────────┘
                                 │ forward
@@ -22,6 +22,10 @@
         │ Adapter pg/Neon│ Adapter TW    │ Adapter Stellar│ contracts/ (Soroban)
         └───────────────┘ └──────────────┘ └──────────────┘
 ```
+
+> **Nota de naming:** la capa 1 es un **BFF (Backend for Frontend)**, no un API
+> Gateway: hay un solo backend (Nest) y un solo cliente (web). Un API Gateway
+> aplicaría con múltiples backends o tipos de cliente; no es el caso.
 
 ### Invariantes
 
