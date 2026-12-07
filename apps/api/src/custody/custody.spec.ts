@@ -311,6 +311,29 @@ describe('Custody', () => {
     expect(tw.buildDeploy).toHaveBeenCalledOnce();
   });
 
+  it('Given a campaign-level fee override, when preparing a deployment, then it overrides the global default', async () => {
+    const buildDeploy = vi.fn().mockResolvedValue({
+      unsignedXdr: 'x'.repeat(120), txHash: 'a'.repeat(64), contractId,
+    });
+    // Global default is 0; the campaign overrides with 150 bps.
+    const { service, db, tw } = setup({ buildDeploy });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft',
+        platform_fee_bps: 150 }] };
+      if (sql.includes('from resq.designations d')) return { rows: [{ '?column?': 1 }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [] };
+      return { rows: [] };
+    });
+    await service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    });
+    const payload = buildDeploy.mock.calls[0][0] as { platformFee?: number };
+    // 100 USDC at 150 bps = 1.5 USDC, despite a 0 global default.
+    expect(payload.platformFee).toBe(1.5);
+    expect(tw.buildDeploy).toHaveBeenCalledOnce();
+  });
+
   it('Given a signer wallet for a valid prepared deployment, when submitting, then it reconciles to ready', async () => {
     stellarMocks.verifyPreparedTestnetTransaction.mockReturnValue(true);
     const hash = 'a'.repeat(64);

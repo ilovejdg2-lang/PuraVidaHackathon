@@ -734,8 +734,8 @@ export function PitchDeck() {
             <Label>CÓMO SE COBRA</Label>
             <P sx={{ mt: 1, fontSize: "1rem" }}>
               Fee en puntos base sobre cada desembolso, <strong>parametrizable por campaña</strong>
-              {" "}(<code>platformFeeBps</code>); el default del sistema es{" "}
-              <strong>0</strong> y el objetivo es <strong>150 bps</strong>.
+              {" "}(<code>platform_fee_bps</code>); si no se define, usa el default del sistema
+              {" "}<strong>0</strong> y el objetivo es <strong>150 bps</strong>.
             </P>
             <P sx={{ fontSize: "1rem", mb: 0 }}>
               Ingreso por desembolso = USD 5.000 × 1,5 % = <strong>USD 75</strong>. Por ONG al año ={" "}

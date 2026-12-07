@@ -32,7 +32,7 @@ export class CustodyService {
   }) {
     return this.database.transaction(async (db) => {
       const { rows: [campaign] } = await db.query(`select id,organization_id,name,emergency_description,goal_amount,
-        escrow_contract_id,status from resq.campaigns where id=$1 for update`, [id]);
+        escrow_contract_id,status,platform_fee_bps from resq.campaigns where id=$1 for update`, [id]);
       if (!campaign) throw new NotFoundException('Campaña no encontrada');
       await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
         { responsibleOrg: campaign.organization_id });
@@ -56,10 +56,12 @@ export class CustodyService {
       const value = parseMoney(String(campaign.goal_amount));
       if (value <= 0n || value > BigInt(Number.MAX_SAFE_INTEGER))
         throw new BadRequestException('Meta fuera del rango seguro para USDC');
+      // El fee por campaña (platform_fee_bps) tiene prioridad sobre el default global.
+      const feeBps = campaign.platform_fee_bps ?? this.platformFee.basisPoints;
       const built = await this.tw.buildDeploy({
         signer: roles.signer, engagementId: id, title: campaign.name,
         description: campaign.emergency_description, amount: Number(campaign.goal_amount),
-        platformFee: feeFromBasisPoints(Number(campaign.goal_amount), this.platformFee.basisPoints),
+        platformFee: feeFromBasisPoints(Number(campaign.goal_amount), feeBps),
         roles: { admin: roles.admin, serviceProviders: [roles.signer], receiver: roles.signer,
           approvers: [roles.approver], releaseSigners: [roles.releaseSigner],
           disputeResolvers: [roles.disputeResolver], platform: roles.platform },
