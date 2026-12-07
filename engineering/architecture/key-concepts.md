@@ -6,12 +6,13 @@ description: Dónde vive cada capa del monorepo y cómo se conectan web, API y c
 
 # Conceptos clave — arquitectura
 
-| Pieza | Carpeta | Rol |
+| Capa | Carpeta | Rol |
 | --- | --- | --- |
-| Humanitarian Web | `apps/web` | UI Next + Cavos (firma en el navegador) |
-| Humanitarian API | `apps/api` | Nest — proxy SDP y secretos en **fase 2** |
-| Contratos Soroban | `contracts/*` | Lógica on-chain en Rust — **no** bajo `apps/` |
-| Tokens de diseño | `design/tokens.json` | Paleta en grises → Holocron, MUI y diagramas |
+| 0 · Client (navegador) | `apps/web` (UI) | Solo browser: pantallas, tema MUI, firma **Cavos** embebida. Sin secretos, sin acceso externo directo. |
+| 1 · Gateway/BFF (server) | `apps/web/server` (route handlers `/api/*`) | Auth/session, guard de origen, `forward` a Nest. Sin negocio. |
+| 2 · Application | `apps/api` | Nest — casos de uso + dominio (custodia, escrow, transparencia, identidad); dueño de secretos. |
+| 3 · Infraestructura | `packages/stellar` · adapters · `contracts/*` | Adapters externos (Postgres/Neon, Trustless Work, Stellar) + contratos Soroban. |
+| Tokens de diseño | `design/tokens.json` | SSOT de paleta → Holocron, MUI y diagramas |
 
 Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo). Decisión formal: [ADR 0002](../../docs/engineering/adr/0002-hexagonal-clean-split-gateway.md).
 
@@ -20,16 +21,20 @@ Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-v
 Cada red tiene un passphrase público (en local: `Standalone Network ; February 2017`). La fecha en el texto es **convención de nombre**, no caducidad. [Explicación en el how-to](../../docs/how-to/stellar/local-network#por-qué-el-passphrase-lleva-february-2017).
 
 ```mermaid
-flowchart TB
-  subgraph presentation [Presentation]
-    Web[apps/web]
+flowchart LR
+  subgraph client [Capa 0 · Navegador]
+    Web[apps/web UI]
   end
-  subgraph application [Application]
-    Api[apps/api]
+  subgraph gateway [Capa 1 · Gateway BFF]
+    BFF[server / route handlers api/*]
   end
-  subgraph onchain [On_chain]
-    Contracts[contracts]
+  subgraph app2 [Capa 2 · Application]
+    Api[apps/api Nest]
   end
-  Web -->|fase 1 firmas| Contracts
-  Api -.->|fase 2 SDP| Api
+  subgraph infra [Capa 3 · Infraestructura]
+    Adapters[adapters externos + contracts]
+  end
+  Web -->|solo HTTPS| BFF
+  BFF -->|forward| Api
+  Api -->|ports| Adapters
 ```

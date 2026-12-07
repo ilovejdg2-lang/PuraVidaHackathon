@@ -16,9 +16,10 @@ Para alinear con negocio e ingeniería: **dónde está la UI, el middleware Type
 
 | Rol | Path | Lenguaje | Qué es |
 | --- | --- | --- | --- |
-| **UI web** | `apps/web` | TypeScript (Next) | Humanitarian Web: pantallas, tema MUI, **Cavos embebido** (firma en el browser). |
-| **Middleware TS** | `apps/api` | TypeScript (Nest) | Borde HTTP: auth de servicio, rate-limit, proxy SDP y secretos (**fase 2**). No es el backend Soroban. |
-| **Backend on-chain** | `contracts/*` | **Rust** (Soroban WASM) | Reglas del raise / transparencia en el ledger Stellar. |
+| **UI web (capa 0)** | `apps/web` | TypeScript (Next) | Solo navegador: pantallas, tema MUI, **Cavos embebido** (firma en el browser). Sin secretos ni acceso externo directo. |
+| **Gateway/BFF (capa 1)** | `apps/web/server` (route handlers `/api/*`) | TypeScript (Next server) | Auth/session, guard de origen, forward a Nest. Sin negocio. |
+| **Application (capa 2)** | `apps/api` | TypeScript (Nest) | Dominio/casos de uso: custodia, escrow, transparencia, identidad. Dueño de secretos. |
+| **Infraestructura (capa 3)** | `packages/stellar` · adapters · `contracts/*` | — | Adapters externos (Postgres/Neon, Trustless Work, Stellar) + contratos Soroban (Rust WASM). |
 
 Complemento (paquete, no app): `packages/stellar` — SDK / Horizon / RPC hacia el contrato.
 
@@ -35,18 +36,18 @@ y rompería el corte Clean Architecture: Presentation / Application vs Infrastru
 
 Por eso el monorepo deja `contracts/` como **hermano** de `apps/` y `packages/` (igual que en el README raíz).
 
-## Flujo fase 1 (raise) vs fase 2 (desembolsos)
+## Flujo (un solo límite browser→backend)
 
 ```text
-Fase 1 — raise on-chain (Nest opcional):
-  Usuario → apps/web (+ Cavos firma)
-         → packages/stellar
-         → contracts/donation-manager (Rust / Soroban)
+Navegador (capa 0) → Gateway/BFF (capa 1) → Nest (capa 2) → Infra (capa 3)
 
-Fase 2 — desembolsos SDP:
-  apps/api (Nest) guarda secretos / proxy SDP
-  → la API key del Financial Controller NUNCA va al browser
+  Usuario → apps/web UI (+ Cavos firma)
+         → server/route handlers (gateway)
+         → apps/api (Nest: dominio + secretos)
+         → packages/stellar · adapters · contracts/*
 ```
+
+La API key del Financial Controller y `TRUSTLESS_WORK_API_KEY` **nunca** llegan al navegador; solo viven en capas 1–3.
 
 **Cavos** no es Rust ni Nest: firma en `apps/web`.  
 **Soroban** no es `apps/api`: es `contracts/*`.
