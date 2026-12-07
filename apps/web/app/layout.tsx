@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Anton, Inter } from "next/font/google";
+import { Anton, Inter, Momo_Signature } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import "@humanitarian-platform/shared";
 import { AppProviders } from "../src/providers/AppProviders";
@@ -19,6 +19,13 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const momo = Momo_Signature({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-momo",
+});
+
 export const metadata: Metadata = {
   title: "CORA",
   description:
@@ -27,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${anton.variable} ${inter.variable}`}>
+    <html lang="es" className={`${anton.variable} ${inter.variable} ${momo.variable}`}>
       <body className={inter.className}>
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <AppProviders>{children}</AppProviders>

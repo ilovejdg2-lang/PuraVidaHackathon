@@ -73,7 +73,7 @@ export function SiteHeader() {
         >
           <Box
             component="img"
-            src="/brand/hummingbird-black.svg"
+            src="/brand/hummingbird-orange.svg"
             alt=""
             width={48}
             height={33}
@@ -82,13 +82,15 @@ export function SiteHeader() {
           <Box
             component="span"
             sx={{
-              fontFamily: "var(--font-anton), Anton, sans-serif",
-              fontSize: { xs: 28, sm: 33 },
+              fontFamily: "var(--font-momo), 'Momo Signature', cursive",
+              fontStyle: "italic",
+              color: "primary.main",
+              fontSize: { xs: 30, sm: 36 },
               lineHeight: 1,
               letterSpacing: 0,
             }}
           >
-            CORA
+            cora
           </Box>
         </Box>
 
