@@ -61,13 +61,18 @@ for protected in ${PROTECTED}; do
   fi
 done
 
-# Rule 2: refuse to work on a branch that is already merged into origin/dev.
-# The branch is "already merged" iff it is an ancestor of origin/dev
-# (i.e. `git merge-base --is-ancestor <branch> origin/dev` succeeds).
+# Rule 2: refuse to work on a branch that is already merged into origin/dev
+# AND carries no uncommitted work. A branch freshly created from origin/dev
+# shares the same commit, so it is an ancestor too; we must not block it while
+# it has pending work (staged/modified) — that is a new feature in progress.
+# We only block when the branch is an ancestor AND its working tree is clean
+# (i.e. nothing new is being worked on).
 if git rev-parse --verify -q "${REMOTE}/dev" > "${GUARD_LOG_DIR}/revparse.log" 2>&1; then
   if git merge-base --is-ancestor "refs/heads/${BRANCH}" "${REMOTE}/dev" > "${GUARD_LOG_DIR}/mergebase.log" 2>&1; then
-    echo "error: branch '${BRANCH}' is already merged into ${REMOTE}/dev. Create a fresh feature branch from dev instead." >&2
-    exit 1
+    if ! git status --porcelain | grep -q .; then
+      echo "error: branch '${BRANCH}' is already merged into ${REMOTE}/dev and has no pending work. Create a fresh feature branch from dev instead." >&2
+      exit 1
+    fi
   fi
 fi
 
