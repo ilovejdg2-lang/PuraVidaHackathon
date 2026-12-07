@@ -59,6 +59,7 @@ if [[ -n "$DETACH_NAME" ]]; then
     >"$LOG_DIR/podman-node-rm-${DETACH_NAME}.out" \
     2>"$LOG_DIR/podman-node-rm-${DETACH_NAME}.err" || true
   run_args=(run -d --name "$DETACH_NAME" -e CI=true -e HOME=/tmp
+    -e PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
     -v "$ROOT:/work:Z" "${extra_mounts[@]}" -w "$WORKDIR")
   [[ -n "$PUBLISH" ]] && run_args+=(-p "127.0.0.1:${PUBLISH}")
   cid="$("$PODMAN" "${run_args[@]}" "$NODE_IMAGE" bash -lc "$inner")"
@@ -70,6 +71,7 @@ stamp="$(date +%Y%m%dT%H%M%S)-$$"
 out="$LOG_DIR/podman-node-${stamp}.out"
 err="$LOG_DIR/podman-node-${stamp}.err"
 "$PODMAN" run --rm -e CI=true -e HOME=/tmp \
+  -e PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false \
   -v "$ROOT:/work:Z" "${extra_mounts[@]}" -w "$WORKDIR" \
   "$NODE_IMAGE" bash -lc "$inner" >"$out" 2>"$err"
 ec=$?
