@@ -44,8 +44,8 @@ describe('guardMutation (composed middleware)', () => {
     vi.stubEnv('TRUSTLESS_WORK_API_KEY', 'test-key');
     vi.stubEnv('PROXY_RATE_LIMIT', '10');
 
-    const noOrigin = { ...baseHeaders };
-    delete noOrigin.origin;
+    const { origin: _origin, ...noOrigin } = baseHeaders;
+    void _origin;
     const response = guardMutation(makeRequest(noOrigin), { flow: 'campaign-donation' });
     expect(response?.status).toBe(403);
   });
