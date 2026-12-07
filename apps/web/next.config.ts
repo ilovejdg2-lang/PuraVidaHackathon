@@ -15,15 +15,22 @@ if (fs.existsSync(secretsPath)) {
   }
 }
 
+const stub = () => path.join(import.meta.dirname, "compat-router-stub.mjs");
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // @mui/material-nextjs (incl. v16-appRouter) importa `useRouter` desde
+  // `next/compat/router`; Next 16.5 ya no lo exporta. Lo aliasamos a un stub
+  // que devuelve `undefined` (detección App Router de MUI sin error).
   webpack(config) {
-    // @mui/material-nextjs (incl. v16-appRouter) importa `useRouter` desde
-    // `next/compat/router`; Next 16.5 ya no lo exporta. Lo aliasamos a un stub
-    // que devuelve `undefined` (detección App Router de MUI sin error).
-    config.resolve.alias["next/compat/router"] = path.join(import.meta.dirname, "compat-router-stub.mjs");
+    config.resolve.alias["next/compat/router"] = stub();
     return config;
+  },
+  turbopack: {
+    resolveAlias: {
+      "next/compat/router": stub(),
+    },
   },
 };
 
