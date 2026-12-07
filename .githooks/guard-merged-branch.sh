@@ -40,6 +40,19 @@ if [[ "${MAIN_GIT_DIR}" == "${CUR_GIT_DIR}" ]]; then
   exit 1
 fi
 
+# Rule 0b (BGI/WTD, obligatorio): los worktrees vinculados deben compartir
+# node_modules vía symlink a la caché XDG. Sin él, los builds dentro del worktree
+# fallan (p.ej. `Cannot find module '@humanitarian-platform/shared'`). Se bloquea
+# commit/push hasta que corras `make symlink-build`.
+WT_ROOT="$(git rev-parse --show-toplevel)"
+# Se bloquea solo si node_modules EXISTE y NO es symlink. Si está ausente (repos
+# frescos / aún sin instalar) no se bloquea: el incumplimiento real es tener un
+# node_modules real sin compartir, no la ausencia previa a la instalación.
+if [[ -e "${WT_ROOT}/node_modules" && ! -L "${WT_ROOT}/node_modules" ]]; then
+  echo "error: este worktree tiene node_modules sin symlink a la caché. Corré 'make symlink-build' antes de commitear/pushear (BGI/WTD)." >&2
+  exit 1
+fi
+
 # The branch currently checked out. For pre-push, fall back to the branch
 # being pushed when it differs from HEAD.
 BRANCH="$(git symbolic-ref --short -q HEAD || true)"

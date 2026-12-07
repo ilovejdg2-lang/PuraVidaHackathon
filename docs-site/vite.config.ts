@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { holocron } from "@holocron.so/vite";
+import { injectTokensPlugin } from "./inject-tokens-plugin.mjs";
 
 const docsSiteDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(docsSiteDir, "..");
@@ -13,6 +14,7 @@ export default defineConfig({
   // HOLOCRON_BASE in the deploy workflow (e.g. /PuraVidaHackathon/).
   base: process.env.HOLOCRON_BASE || "/",
   plugins: [
+    injectTokensPlugin(),
     holocron({
       configPath: path.join(repoRoot, "docs.json"),
       pagesDir: repoRoot,

@@ -1,16 +1,16 @@
 /**
  * Shared token helpers for the SSOT pipeline.
- * SSOT: tokens/tokens.json (W3C design tokens). These helpers are used by
- * `build.mjs` (CSS + MUI JSON), `build-readme.mjs` (README) and `check.mjs`
- * (CI validation). Keep them side-effect free: no fs writes, no console.
+ * SSOT: design/tokens.json (W3C design tokens). Estos helpers los usan
+ * `build.mjs` (CSS transitorio de Holocron + README), `build-readme.mjs` y
+ * `check.mjs` (validación CI). Se mantienen sin efectos secundarios: sin
+ * escritura fs, sin console.
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-export const sourcePath = path.join(root, "tokens/tokens.json");
-export const outDir = path.join(root, "tokens/generated");
-export const webThemeDir = path.join(root, "apps/web/src/theme/generated");
+export const sourcePath = path.join(root, "design/tokens.json");
+export const readmePath = path.join(root, "design/README.md");
 
 /** Resolve a W3C `{a.b.c}` reference to its concrete value (recursively). */
 export function resolveRef(value, dict, stack = []) {
@@ -34,7 +34,6 @@ export function resolveRef(value, dict, stack = []) {
 
 /**
  * Flatten the SSOT into concrete light/dark/gray maps plus border radius.
- * Mirrors the canonical pipeline used by build.mjs.
  */
 export function flattenColors(dict) {
   const light = {};
@@ -63,12 +62,12 @@ export function flattenColors(dict) {
   return { light, dark, gray, brand, radiusCss, borderRadius };
 }
 
-/** Compute the canonical MUI palette + shape object (same as build.mjs). */
+/** Compute the canonical MUI palette + shape object (same as the old build). */
 export function computeMuiPalette(dict) {
   const { light, dark, gray, borderRadius } = flattenColors(dict);
   void dark;
   return {
-    $comment: "GENERATED from tokens/tokens.json — do not edit. Run: pnpm tokens:build",
+    $comment: "GENERATED from design/tokens.json — do not edit.",
     palette: {
       mode: "light",
       primary: {
@@ -100,4 +99,72 @@ export function computeMuiPalette(dict) {
     },
     shape: { borderRadius },
   };
+}
+
+/** Render the Holocron CSS (light/dark) from a flattened dict. */
+export function renderHolocronCss(raw) {
+  const { light, dark, gray, radiusCss } = flattenColors(raw);
+  void gray;
+
+  const map = {
+    background: light.background,
+    foreground: light.foreground,
+    card: light.card,
+    "card-foreground": light["card-foreground"],
+    primary: light.primary,
+    "primary-foreground": light["primary-foreground"],
+    secondary: light.secondary,
+    "secondary-foreground": light["secondary-foreground"],
+    muted: light.muted,
+    "muted-foreground": light["muted-foreground"],
+    accent: light.accent,
+    "accent-foreground": light["accent-foreground"],
+    border: light.border,
+    "border-subtle": light["border-subtle"],
+    blue: light.info,
+    green: light.success,
+    yellow: light.warning,
+    orange: light.warning,
+    red: light.destructive,
+    purple: light.secondary,
+  };
+  const darkMap = {
+    background: dark.background,
+    foreground: dark.foreground,
+    card: dark.card,
+    "card-foreground": dark["card-foreground"],
+    primary: dark.primary,
+    "primary-foreground": dark["primary-foreground"],
+    secondary: dark.secondary,
+    "secondary-foreground": dark["secondary-foreground"],
+    muted: dark.muted,
+    "muted-foreground": dark["muted-foreground"],
+    accent: dark.accent,
+    "accent-foreground": dark["accent-foreground"],
+    border: dark.border,
+    "border-subtle": dark["border-subtle"],
+    blue: dark.info,
+    green: dark.success,
+    yellow: dark.warning,
+    orange: dark.warning,
+    red: dark.destructive,
+    purple: dark.secondary,
+  };
+
+  const rootLines = Object.entries({ ...map, radius: radiusCss, "radius-sm": radiusCss })
+    .map(([k, v]) => `  --${k}: ${v};`)
+    .join("\n");
+  const darkLines = Object.entries(darkMap)
+    .map(([k, v]) => `  --${k}: ${v};`)
+    .join("\n");
+
+  return `/* GENERATED from design/tokens.json — do not edit. Run: pnpm tokens:build */
+:root {
+${rootLines}
+}
+
+.dark {
+${darkLines}
+}
+`;
 }

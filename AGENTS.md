@@ -89,25 +89,25 @@ git config core.hooksPath .githooks
 
 ## Design tokens SSOT (color & shape)
 
-`tokens/tokens.json` (W3C format) is the **single source of truth** for color and
+`design/tokens.json` (W3C format) is the **single source of truth** for color and
 shape in this monorepo. The active palette is **CORA** (`color.brand.*`).
 
 Every consumer must derive from the SSOT — never hardcode hex:
 
-| Consumer | Generated artifact | How |
-| --- | --- | --- |
-| Holocron/docs | `tokens/generated/holocron-tokens.css` | `pnpm tokens:build` |
-| MUI (`apps/web`) | `tokens/generated/mui-palette.json` → `apps/web/src/theme/generated/mui-palette.json` | `pnpm tokens:build` |
-| Site accent | `docs.json` → `colors` | must match resolved SSOT values |
-| Token docs | `tokens/README.md` | `scripts/tokens/build-readme.mjs` (via `pnpm tokens:build`) |
+| Consumer | How (sin artefactos generados) |
+| --- | --- |
+| Holocron/docs | Plugin `docs-site/inject-tokens-plugin.mjs` inyecta las CSS vars desde `design/tokens.json` en build (en memoria) |
+| MUI (`apps/web`) | `apps/web/src/theme/fromTokens.ts` deriva la paleta desde `design/tokens.json` |
+| Site accent | `docs.json` → `colors` — debe coincidir con el SSOT resuelto |
+| Token docs | `design/README.md` — regenerado por `scripts/tokens/build-readme.mjs` (via `pnpm tokens:build`) |
 
 Rules:
 
 - **Prohibited** to hardcode hex in components/theme/docs.
-- **Prohibited** to hand-edit files under `tokens/generated/`,
-  `apps/web/src/theme/generated/`, or the color/hex values in `tokens/README.md`.
-- To change a color/typography: update `tokens.json`, run `pnpm tokens:build`,
-  and commit the regenerated artifacts in the same PR.
+- **Prohibited** to hand-edit the color/hex values in `design/README.md`.
+- To change a color/typography: update `design/tokens.json`, run `pnpm tokens:build`,
+  and commit the regenerated `design/README.md` in the same PR. Ni la web ni
+  Holocron dependen de artefactos `generated` commiteados.
 - Scripts: `scripts/tokens/build.mjs` (build), `scripts/tokens/build-readme.mjs`
   (README), `scripts/tokens/check.mjs` (enforcement guard — runs in CI and via
   `pnpm tokens:check`, wired into `prebuild`/`predev`).
@@ -242,8 +242,8 @@ Storybook vive en `apps/web` (framework `@storybook/nextjs-vite`).
   Pillars y niveles se definen en `apps/web/.atomic-design-rules.json`.
   El enforcement corre con `pnpm storybook:check-titles` (en CI).
 - **Tokens como fuente única**: las stories de Foundations leen los valores
-  reales desde `brandedTheme.ts` (generado del SSOT `tokens/tokens.json` vía
-  `pnpm tokens:build`). Prohibido hardcodear hex.
+  reales desde `brandedTheme.ts` (que deriva de `design/tokens.json` en código
+  vía `src/theme/fromTokens.ts`). Prohibido hardcodear hex.
 - **Interaction testing**: usar `storybook/test` (play functions con `expect`,
   `fn`, `userEvent`).
 - **Comandos**:

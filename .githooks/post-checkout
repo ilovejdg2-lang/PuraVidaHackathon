@@ -14,6 +14,20 @@ if [[ -t 2 ]]; then
     echo "${MERGED}" >&2
     echo "  git branch -d <branch>  # local; then git push origin --delete <branch> for the remote." >&2
   fi
+
+  # BGI/WTD: a linked worktree must share node_modules (and build caches) via
+  # symlink into the XDG cache. If it is missing, builds inside this worktree
+  # will fail (e.g. `Cannot find module '@humanitarian-platform/shared'`).
+  MAIN_GIT_DIR="$(git rev-parse --path-format=absolute --git-common-dir)"
+  CUR_GIT_DIR="$(git rev-parse --path-format=absolute --git-dir)"
+  if [[ "${CUR_GIT_DIR}" != "${MAIN_GIT_DIR}" ]]; then
+    WT_ROOT="$(git rev-parse --show-toplevel)"
+    if [[ ! -L "${WT_ROOT}/node_modules" ]]; then
+      echo "post-checkout: this worktree has no node_modules symlink (required, BGI/WTD)." >&2
+      echo "  make symlink-build" >&2
+      echo "  # pre-commit / pre-push will block until it is present." >&2
+    fi
+  fi
 fi
 
 exit 0

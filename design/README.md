@@ -1,12 +1,12 @@
 ---
 rendering: static
-title: Tokens de diseño
-description: Fuente única de verdad (SSOT) — paleta CORA y forma del monorepo.
+title: Diseño
+description: Design system del monorepo — SSOT (design/tokens.json), paleta CORA y forma.
 ---
 
 # Tokens de diseño
 
-`tokens/tokens.json` es la **fuente única de verdad (SSOT)** para color y forma del monorepo.
+`design/tokens.json` es la **fuente única de verdad (SSOT)** para color y forma del monorepo.
 La paleta activa es **CORA** (`color.brand.*`). Nada de lo que se muestra o se consume se
 escribe a mano: todo se deriva del JSON por `pnpm tokens:build`.
 
@@ -14,10 +14,10 @@ escribe a mano: todo se deriva del JSON por `pnpm tokens:build`.
 
 | Consumidor | Artefacto generado | Uso |
 | --- | --- | --- |
-| Holocron (docs + diagramas Pele) | `tokens/generated/holocron-tokens.css` | Import en `style.css` → variables CSS `:root` / `.dark` |
-| Material UI (`apps/web`) | `tokens/generated/mui-palette.json` | Copia en `apps/web/src/theme/generated/` → `brandedTheme.ts` (`createTheme`) |
+| Holocron (docs + diagramas Pele) | `docs-site/generated/holocron-tokens.css` | Import en `style.css` → variables CSS `:root` / `.dark` |
+| Material UI (`apps/web`) | `(derivado en código desde design/tokens.json)` | Copia en `(derivado en código)` → `brandedTheme.ts` (`createTheme`) |
 | `docs.json` (acento del sitio) | Manual / derivado del build | `colors.primary` / `light` / `dark` deben coincidir con la escala |
-| Documentación de tokens | `tokens/README.md` | Regenerado por `scripts/tokens/build-readme.mjs` — no editar a mano |
+| Documentación de tokens | `design/README.md` | Regenerado por `scripts/tokens/build-readme.mjs` — no editar a mano |
 
 Regenerar después de editar el JSON:
 
@@ -28,9 +28,9 @@ pnpm tokens:readme
 ```
 
 **Prohibido** editar a mano:
-- `tokens/generated/*`
-- `apps/web/src/theme/generated/*`
-- los valores de color y hex de `tokens/README.md`
+- `docs-site/generated/*`
+- `(derivado en código)`
+- los valores de color y hex de `design/README.md`
 
 Si cambiás un color/tipografía: actualizá `tokens.json`, corré `pnpm tokens:build`, y commité
 los artefactos regenerados en el mismo PR.
@@ -297,7 +297,7 @@ Solo definimos `main` en el generador; MUI puede derivar `light` / `dark` / `con
 
 ### `action` (interacción)
 
-**No** están en `tokens/tokens.json` ni en `mui-palette.json`. `createTheme` los rellena con los
+**No** están en `design/tokens.json` ni en `mui-palette.json`. `createTheme` los rellena con los
 defaults de Material UI (modo claro). El monorepo debe asumir estas claves existen en runtime; cuando
 queramos control total, habrá que extender `build.mjs` y el SSOT.
 
@@ -344,11 +344,11 @@ queramos control total, habrá que extender `build.mjs` y el SSOT.
 
 ```mermaid
 flowchart LR
-  JSON["tokens/tokens.json"]
+  JSON["design/tokens.json"]
   BUILD["pnpm tokens:build"]
   CSS["holocron-tokens.css"]
   MUI["mui-palette.json"]
-  README["tokens/README.md"]
+  README["design/README.md"]
   WEB["brandedTheme.ts"]
   DOC["style.css + Holocron"]
   CHECK["scripts/tokens/check.mjs"]
@@ -374,9 +374,9 @@ del SSOT hasta el siguiente corte de diseño.
 
 `scripts/tokens/check.mjs` valida en CI (y en `prebuild`/`predev`) que la cascada no se rompa:
 - **Prohibido** hardcodear hex en `apps/web/src` / `apps/web/app` fuera de `tokens/generated/`,
-  `apps/web/src/theme/generated/` y las excepciones justificadas documentadas en el propio check.
+  `(derivado en código)` y las excepciones justificadas documentadas en el propio check.
 - `docs.json` → `colors` debe coincidir con los valores resueltos de tokens.
-- `tokens/README.md` debe estar sincronizado con el JSON (se regenera en memoria y se compara).
+- `design/README.md` debe estar sincronizado con el JSON (se regenera en memoria y se compara).
 
 Excepciones justificadas (no son marca, sino contraste funcional / assets externos):
 - QR y etiquetas de impresión (`QrLabel.tsx`, `LabelsPrintView.tsx`, `History.tsx`): monocromo de alto contraste (`#000`, `#fff`, grises neutros).

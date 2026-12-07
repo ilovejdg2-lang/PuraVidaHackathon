@@ -109,7 +109,7 @@ doctor: sync-agents image-node
 	@rg -q 'rootless=true' "$(LOG_DIR)/doctor-podman.out"
 	@$(PODMAN) image exists $(NODE_IMAGE)
 	@$(PODMAN) image exists $(RUST_IMAGE) || $(PODMAN) pull $(RUST_IMAGE)
-	@test -f "$(ROOT)/tokens/tokens.json"
+	@test -f "$(ROOT)/design/tokens.json"
 	@test -d "$(ROOT)/apps/web"
 	@test -d "$(ROOT)/apps/api"
 	@test -d "$(ROOT)/contracts"
@@ -123,8 +123,7 @@ install: symlink-build
 
 tokens:
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm tokens:build
-	@test -f "$(ROOT)/tokens/generated/holocron-tokens.css"
-	@test -f "$(ROOT)/apps/web/src/theme/generated/mui-palette.json"
+	@test -f "$(ROOT)/design/README.md"
 	@echo "tokens OK (Podman)"
 
 domain: install

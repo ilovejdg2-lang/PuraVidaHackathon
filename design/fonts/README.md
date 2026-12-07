@@ -10,7 +10,7 @@ Fuentes auto-hospedadas del design system, subconjunto `latin` en `.woff2`.
 
 ## Por qué están aquí
 
-- `tokens/tokens.json` es el SSOT de color/forma; las **fuentes** se declaran en
+- `design/tokens.json` es el SSOT de color/forma; las **fuentes** se declaran en
   `apps/web/app/layout.tsx` vía `next/font/google` (Anton + Inter) y se exponen
   como `--font-anton` / `--font-inter`.
 - El preview de Storybook **no ejecuta** ese layout, y el iframe de Storybook no
