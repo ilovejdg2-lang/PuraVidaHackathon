@@ -220,21 +220,35 @@ lint: install
 typecheck: install tokens
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm typecheck
 
-dev-web: tokens domain
+dev-web-up: tokens domain
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) \
 		--detach $(WEB_NAME) --publish $(WEB_PORT):$(WEB_PORT) \
 		pnpm --filter @humanitarian-platform/web exec next dev --hostname 0.0.0.0 --port $(WEB_PORT)
 	@echo "web Podman → http://127.0.0.1:$(WEB_PORT)  (name=$(WEB_NAME))"
 
-dev-api: domain
+dev-web-down:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) rm -f $(WEB_NAME) >"$(LOG_DIR)/make-devweb-down.out" 2>"$(LOG_DIR)/make-devweb-down.err" || true
+	@echo "web down ($(WEB_NAME))"
+
+dev-web: dev-web-up
+
+dev-api-up: domain infra-ts
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) \
 		--detach $(API_NAME) --publish $(API_PORT):$(API_PORT) \
 		pnpm --filter @humanitarian-platform/api exec nest start --watch
 	@echo "api Podman → http://127.0.0.1:$(API_PORT)  (name=$(API_NAME))"
 
+dev-api-down:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) rm -f $(API_NAME) >"$(LOG_DIR)/make-devapi-down.out" 2>"$(LOG_DIR)/make-devapi-down.err" || true
+	@echo "api down ($(API_NAME))"
+
+dev-api: dev-api-up
+
 dev: tokens domain infra-ts
-	@$(MAKE) dev-api
-	@$(MAKE) dev-web
+	@$(MAKE) dev-api-up
+	@$(MAKE) dev-web-up
 	@echo "dev OK — web :$(WEB_PORT) api :$(API_PORT) (Podman rootless)"
 
 down:
@@ -251,7 +265,8 @@ verify: doctor tokens domain infra-ts presentation application infra-onchain con
 # Docs Holocron stays on make docs-bootstrap
 bootstrap: doctor install tokens domain infra-ts presentation application infra-onchain contracts-test
 	@$(MAKE) stellar-up
-	@$(MAKE) dev
+	@$(MAKE) dev-api-up
+	@$(MAKE) dev-web-up
 	@echo "bootstrap LOCAL OK — Podman rootless dogfood"
 	@echo "  apps/web:     http://127.0.0.1:$(WEB_PORT)  ($(WEB_NAME))"
 	@echo "  apps/api:     http://127.0.0.1:$(API_PORT)  ($(API_NAME))"
