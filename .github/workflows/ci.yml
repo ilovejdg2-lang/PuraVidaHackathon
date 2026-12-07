@@ -62,6 +62,9 @@ jobs:
       - name: Token SSOT build (para stories de Foundations)
         run: pnpm tokens:build
 
+      - name: Build shared package (importado por stories)
+        run: pnpm --filter @humanitarian-platform/shared build
+
       - name: Taxonomía atomic pillar-first
         run: pnpm --filter @humanitarian-platform/web storybook:check-titles
 
