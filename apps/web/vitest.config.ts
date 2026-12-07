@@ -9,6 +9,7 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: 'unit',
           // Web unit tests are pure helpers/proxies — no DOM, no component rendering.
           // Collocate specs next to the modules under test.
           include: ['src/**/*.spec.ts'],
@@ -17,8 +18,7 @@ export default defineConfig({
       {
         extends: true,
         plugins: [
-          // The plugin will run tests for the stories defined in your Storybook config
-          // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
+          // El plugin ejecutará tests de las stories de Storybook.
           storybookTest({ configDir: path.join(import.meta.dirname, '.storybook') }),
         ],
         test: {
