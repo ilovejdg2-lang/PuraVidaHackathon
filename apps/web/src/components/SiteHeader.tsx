@@ -5,6 +5,7 @@ import { Box, Button } from "@mui/material";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSessionProfile } from "../auth/useSessionProfile";
+import { Logo } from "./Logo";
 
 const links = [
   { href: "/", label: "Inicio" },
@@ -71,27 +72,7 @@ export function SiteHeader() {
             "&:focus-visible": { outline: "2px solid #191919", outlineOffset: 3 },
           }}
         >
-          <Box
-            component="img"
-            src="/brand/hummingbird-orange.svg"
-            alt=""
-            width={48}
-            height={33}
-            sx={{ display: "block", width: 48, height: 33, objectFit: "contain" }}
-          />
-          <Box
-            component="span"
-            sx={{
-              fontFamily: "var(--font-momo), 'Momo Signature', cursive",
-              fontStyle: "italic",
-              color: "primary.main",
-              fontSize: { xs: 30, sm: 36 },
-              lineHeight: 1,
-              letterSpacing: 0,
-            }}
-          >
-            cora
-          </Box>
+          <Logo birdWidth={56} textFontSize={36} />
         </Box>
 
         <Box

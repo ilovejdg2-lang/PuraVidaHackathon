@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Box, Typography } from "@mui/material";
+import { Logo } from "./Logo";
 
 const INTRO_MS = 7000;
 
@@ -100,16 +101,10 @@ export function BootScreen() {
         "@media (prefers-reduced-motion: reduce)": { transition: "none", animation: "none" },
       }}
     >
-      <Box
-        component="img"
-        src="/brand/hummingbird-orange.svg"
-        alt=""
-        width={1400}
-        height={960}
+      <Logo
+        birdWidth={{ xs: 112, sm: 148 }}
+        textFontSize={{ xs: 40, sm: 52 }}
         sx={{
-          display: "block",
-          width: { xs: 112, sm: 148 },
-          height: "auto",
           "@keyframes coraHover": {
             "0%, 100%": { transform: "translate3d(0, 0, 0) rotate(-1.5deg)" },
             "50%": { transform: "translate3d(0, -7px, 0) rotate(1.5deg)" },
@@ -118,18 +113,6 @@ export function BootScreen() {
           "@media (prefers-reduced-motion: reduce)": { animation: "none" },
         }}
       />
-      <Typography
-        component="p"
-        sx={{
-          m: 0,
-          fontFamily: "var(--font-anton), Anton, sans-serif",
-          fontSize: { xs: 40, sm: 52 },
-          lineHeight: 1,
-          letterSpacing: "0.04em",
-        }}
-      >
-        CORA
-      </Typography>
       <Typography sx={{ m: 0, fontSize: 16, lineHeight: 1.4 }}>
         Preparando todo para ayudar.
       </Typography>
