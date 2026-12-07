@@ -5,7 +5,12 @@
  * (eliminado): la web ya no depende de un JSON commiteado, sino que lee la
  * fuente única de verdad. Este módulo es la contraparte TS de
  * `scripts/tokens/lib.mjs` → `computeMuiPalette`.
+ *
+ * El recorrido recursivo de un JSON W3C de tokens usa `Record<string, any>` de
+ * forma intencional (desconocido en runtime); se deshabilita la regla en este
+ * archivo.
  */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import tokens from '@tokens/tokens.json';
 
 type Dict = Record<string, any>;

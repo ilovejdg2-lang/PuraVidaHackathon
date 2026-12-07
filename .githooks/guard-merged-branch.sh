@@ -45,8 +45,11 @@ fi
 # fallan (p.ej. `Cannot find module '@humanitarian-platform/shared'`). Se bloquea
 # commit/push hasta que corras `make symlink-build`.
 WT_ROOT="$(git rev-parse --show-toplevel)"
-if [[ ! -L "${WT_ROOT}/node_modules" ]]; then
-  echo "error: este worktree no tiene symlink de node_modules. Corré 'make symlink-build' antes de commitear/pushear (BGI/WTD)." >&2
+# Se bloquea solo si node_modules EXISTE y NO es symlink. Si está ausente (repos
+# frescos / aún sin instalar) no se bloquea: el incumplimiento real es tener un
+# node_modules real sin compartir, no la ausencia previa a la instalación.
+if [[ -e "${WT_ROOT}/node_modules" && ! -L "${WT_ROOT}/node_modules" ]]; then
+  echo "error: este worktree tiene node_modules sin symlink a la caché. Corré 'make symlink-build' antes de commitear/pushear (BGI/WTD)." >&2
   exit 1
 fi
 
