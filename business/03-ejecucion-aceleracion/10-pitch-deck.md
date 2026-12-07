@@ -6,17 +6,20 @@ paginate: true
 header: "CORA — Humanitarian Platform"
 footer: "© 2026 CORA — Hackathón Stellar"
 style: |
+  /* Deriva de apps/web/src/theme/fromTokens.ts (MUI palette) + design/tokens.json */
   :root {
     font-size: 15pt;
   }
   section {
-    background-color: #EFEFE7; /* brand.marfil */
+    background-color: #EFEFE7; /* background.default (marfil) */
+    color: #191919; /* text.primary (negro) */
+    border-radius: 2px; /* shape.borderRadius */
   }
   h1 {
-    color: #191919; /* brand.negro */
+    color: #191919; /* text.primary */
   }
   h2 {
-    color: #554D42; /* brand.texto-suave */
+    color: #554D42; /* text.secondary (texto-suave) */
   }
   .columns {
     display: grid;
@@ -24,23 +27,23 @@ style: |
     gap: 1rem;
   }
   .highlight {
-    color: #BD4831; /* brand.arcilla */
+    color: #FF6743; /* primary.main (terracota) */
     font-weight: bold;
   }
   .quote {
     font-style: italic;
-    border-left: 4px solid #CEC9BB; /* brand.borde */
+    border-left: 4px solid #CEC9BB; /* divider (borde) */
     padding-left: 1em;
     margin-left: 1em;
   }
   .evidence {
-    background-color: #F9F8F3; /* brand.blanco-calido */
-    border-left: 4px solid #FF6743; /* brand.terracota */
+    background-color: #F9F8F3; /* background.paper (blanco cálido) */
+    border-left: 4px solid #FF6743; /* primary.main */
     padding: 0.5em 1em;
     margin: 1em 0;
   }
   .urgent {
-    color: #BD4831; /* brand.arcilla */
+    color: #BD4831; /* secondary.main (arcilla) */
     font-weight: bold;
   }
 ---
@@ -215,26 +218,26 @@ Equipo CORA | Hackathón Stellar 2026
 
 <table style="width: 100%; border-collapse: collapse; margin-top: 1em;">
   <tr>
-    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #DEDACB;">Beneficios Prioritarios</th>
-    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #DEDACB;">Nosotros</th>
-    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #DEDACB;">Crowdfunding tradicional</th>
-    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #DEDACB;">SDP / rails</th>
+    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743; color: #191919;">Beneficios Prioritarios</th>
+    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743; color: #191919;">Nosotros</th>
+    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743; color: #191919;">Crowdfunding tradicional</th>
+    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743; color: #191919;">SDP / rails</th>
   </tr>
   <tr>
     <td style="border: 1px solid #CEC9BB; padding: 8px;"><strong>Desembolso con evidencia</strong></td>
-    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743;">100%</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #BD4831; color: #F9F8F3;">100%</td>
     <td style="border: 1px solid #CEC9BB; padding: 8px;">20%</td>
     <td style="border: 1px solid #CEC9BB; padding: 8px;">40%</td>
   </tr>
   <tr>
     <td style="border: 1px solid #CEC9BB; padding: 8px;"><strong>Custodia on-chain</strong></td>
-    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743;">Sí</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #BD4831; color: #F9F8F3;">Sí</td>
     <td style="border: 1px solid #CEC9BB; padding: 8px;">No</td>
     <td style="border: 1px solid #CEC9BB; padding: 8px;">Sí</td>
   </tr>
   <tr>
     <td style="border: 1px solid #CEC9BB; padding: 8px;"><strong>Aprobación multi-firmante</strong></td>
-    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743;">Sí</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #BD4831; color: #F9F8F3;">Sí</td>
     <td style="border: 1px solid #CEC9BB; padding: 8px;">No</td>
     <td style="border: 1px solid #CEC9BB; padding: 8px;">No</td>
   </tr>
