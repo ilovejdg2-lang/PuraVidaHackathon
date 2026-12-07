@@ -92,6 +92,17 @@
         ]
       },
       {
+        "tab": "Bitácora de la Hackathón",
+        "icon": "clipboard",
+        "groups": [
+          {
+            "group": "Evidencias",
+            "expanded": true,
+            "pages": ["bitacora/identity-persistence-testnet-gaddress"]
+          }
+        ]
+      },
+      {
         "tab": "Desarrollo",
         "icon": "server",
         "groups": [
