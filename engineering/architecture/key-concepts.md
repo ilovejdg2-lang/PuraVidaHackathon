@@ -14,7 +14,7 @@ description: Dónde vive cada capa del monorepo y cómo se conectan web, API y c
 | 3 · Infraestructura | `packages/stellar` · adapters · `contracts/*` | Adapters externos (Postgres/Neon, Trustless Work, Stellar) + contratos Soroban. |
 | Tokens de diseño | `design/tokens.json` | SSOT de paleta → Holocron, MUI y diagramas |
 
-Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo). Decisión formal: [ADR 0002](../../docs/engineering/adr/0002-hexagonal-clean-split-gateway.md).
+Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo). Decisión formal: [especificación viva de arquitectura](../../openspec/specs/architecture/spec.md).
 
 ## Passphrase en Stellar
 
