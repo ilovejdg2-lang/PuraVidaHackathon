@@ -48,7 +48,7 @@ make docs-bootstrap
 
 ## Playbooks
 
-Los procedimientos para decidir bajo incertidumbre (no solo listas de comandos) están en [playbooks/](../../playbooks/index). Si el equipo escribe uno nuevo, va ahí y se enlaza desde esa página índice.
+Los procedimientos para decidir bajo incertidumbre (no solo listas de comandos) están en [playbooks/](../../../playbooks/index). Si el equipo escribe uno nuevo, va ahí y se enlaza desde esa página índice.
 
 ## Raise on-chain (cuando toque)
 

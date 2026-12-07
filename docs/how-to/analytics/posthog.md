@@ -93,7 +93,7 @@ El CAC se puede medir **desde ya**, sin esperar al LTV:
 - **Gift cards (research vs referencia):** una gift card por **entrevista** es un costo de
   research (**no reduce CAC**); una gift card por **referencia efectiva** (el referido completa
   una entrevista) sí reduce CAC. Usar solo la segunda para esta métrica — ver **Template 6**
-  en [`00-outreach-templates.md`](../../business/01-problema-hipotesis/entrevistas/00-outreach-templates)
+  en [`00-outreach-templates.md`](../../../business/01-problema-hipotesis/entrevistas/00-outreach-templates)
   (PR #35).
 - **Atención:** el funnel de donante (`donation_success`) **sí** es medible hoy. Las métricas de
   org (`org_onboarding_complete`, `org_campaign_create`, …) aún **no** están cableadas, así que por
@@ -111,8 +111,8 @@ El CAC se puede medir **desde ya**, sin esperar al LTV:
 ## 6. Revisión
 
 - Revisar semanalmente. Las métricas y el OKR están **en elaboración** en el business brain
-  (PR #35): [`14-metricas-de-impacto.md`](../../business/02-solucion-validacion/14-metricas-de-impacto)
-  y [`08-okr.md`](../../business/02-solucion-validacion/08-okr). El **KR1.3** del OKR del
+  (PR #35): [`14-metricas-de-impacto.md`](../../../business/02-solucion-validacion/14-metricas-de-impacto)
+  y [`08-okr.md`](../../../business/02-solucion-validacion/08-okr). El **KR1.3** del OKR del
   hackathon (Fase 0, O1) es "Instrumentación de producto activa".
 - Si una métrica no mejora dos revisiones seguidas: **parar e investigar** (Jidoka) antes de sumar trabajo.
 - El objetivo del MVP no es "números lindos", sino **aprender** cuál es el cuello de botella.
