@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Deck, Slide, FlexBox, Box } from "spectacle";
+import { Deck, Slide, FlexBox, Box, fadeTransition } from "spectacle";
 import gsap from "gsap";
 import { Button, Typography } from "@mui/material";
 
@@ -23,7 +23,7 @@ function AnimatedTitle({ text }: { text: string }) {
 
 export function PitchDeck() {
   return (
-    <Deck>
+    <Deck transition={fadeTransition}>
       <Slide backgroundColor="background.default">
         <FlexBox minHeight="100%" flexDirection="column">
           <AnimatedTitle text="CORA — Humanitarian Platform" />
