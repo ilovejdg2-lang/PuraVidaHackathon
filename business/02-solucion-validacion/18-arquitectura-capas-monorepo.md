@@ -10,7 +10,7 @@ focus: architecture
 
 # Arquitectura de capas — monorepo
 
-Para alinear con negocio e ingeniería: **dónde está la UI, el middleware TypeScript y el código on-chain**, y por qué están en carpetas distintas. La decisión formal está en el [ADR 0001](../../docs/engineering/docs/engineering/adr/0001-clean-architecture-layers-cavos-minimal.md).
+Para alinear con negocio e ingeniería: **dónde está la UI, el middleware TypeScript y el código on-chain**, y por qué están en carpetas distintas. La decisión formal está en el [ADR 0002](../../docs/engineering/adr/0002-hexagonal-clean-split-gateway.md).
 
 ## Mapa rápido
 

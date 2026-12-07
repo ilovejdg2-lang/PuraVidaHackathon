@@ -13,7 +13,7 @@ description: Dónde vive cada capa del monorepo y cómo se conectan web, API y c
 | Contratos Soroban | `contracts/*` | Lógica on-chain en Rust — **no** bajo `apps/` |
 | Tokens de diseño | `design/tokens.json` | Paleta en grises → Holocron, MUI y diagramas |
 
-Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo). Decisión formal: [ADR 0001](../../docs/engineering/docs/engineering/adr/0001-clean-architecture-layers-cavos-minimal.md).
+Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo). Decisión formal: [ADR 0002](../../docs/engineering/adr/0002-hexagonal-clean-split-gateway.md).
 
 ## Passphrase en Stellar
 
