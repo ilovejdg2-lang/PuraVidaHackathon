@@ -25,6 +25,7 @@
     "lint": "pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" lint",
     "typecheck": "pnpm --filter \"./packages/*\" build && pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" typecheck",
     "test": "pnpm --filter @humanitarian-platform/shared test && pnpm --filter @humanitarian-platform/api exec vitest run",
+  "test:hooks": "bash .githooks/tests/test-guard-merged-branch.sh",
     "contracts:check": "cargo check --workspace --all-targets",
     "contracts:build": "stellar contract build"
   }

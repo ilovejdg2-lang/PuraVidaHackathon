@@ -61,13 +61,23 @@ for protected in ${PROTECTED}; do
   fi
 done
 
-# Rule 2: refuse to work on a branch that is already merged into origin/dev.
-# The branch is "already merged" iff it is an ancestor of origin/dev
-# (i.e. `git merge-base --is-ancestor <branch> origin/dev` succeeds).
+# Rule 2: refuse to work on a branch whose content is already merged into
+# origin/dev AND that carries no uncommitted work. "Already merged" is judged by
+# **patch-equivalence**, not by commit ancestry: `git cherry origin/dev <branch>`
+# prints `+` for commits whose patch has no equivalent in origin/dev. If there is
+# no `+`, the branch's content already landed in dev (squash/rebase rewrite
+# hashes, so ancestry alone is a false-positive trap).
+#
+# A branch freshly created from origin/dev shares the same commit, so it has no
+# `+` yet; we still must not block it while it has pending work (staged/modified)
+# — that is a new feature in progress. We only block when the branch has no
+# unique (`+`) commits AND its working tree is clean.
 if git rev-parse --verify -q "${REMOTE}/dev" > "${GUARD_LOG_DIR}/revparse.log" 2>&1; then
-  if git merge-base --is-ancestor "refs/heads/${BRANCH}" "${REMOTE}/dev" > "${GUARD_LOG_DIR}/mergebase.log" 2>&1; then
-    echo "error: branch '${BRANCH}' is already merged into ${REMOTE}/dev. Create a fresh feature branch from dev instead." >&2
-    exit 1
+  if ! git cherry -v "${REMOTE}/dev" "refs/heads/${BRANCH}" | grep -q '^+'; then
+    if ! git status --porcelain | grep -q .; then
+      echo "error: branch '${BRANCH}' content is already merged into ${REMOTE}/dev (patch-equivalence) and has no pending work. Create a fresh feature branch from dev instead." >&2
+      exit 1
+    fi
   fi
 fi
 

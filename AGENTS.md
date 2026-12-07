@@ -58,19 +58,20 @@ The repo uses a **trunk-based model with GitFlow nuances**: two long-lived branc
 | Branch | Role | Merge type |
 | --- | --- | --- |
 | `main` | Release/stable — only receives integration PRs from `dev` | merge commit |
-| `dev` | Integration trunk — all feature PRs target this branch | rebase |
+| `dev` | Integration trunk — all feature PRs target this branch | merge commit |
 
 Rules:
 
-- Feature branches branch from `dev` and **open a draft PR immediately** against `dev` (rebase merge).
+- Feature branches branch from `dev` and **open a draft PR immediately** against `dev` (merged with a merge commit, `--merge`).
 - Never commit directly to `dev` or `main`; always via PR.
 - `dev` integrates work; `main` is updated from `dev` via a **merge commit** (never squash).
+- **Never merge a pull request with `--rebase` or `--squash`** — use `--merge` (merge commit) for both `dev` and `main`. A rebase is allowed only locally (or `git pull --rebase`) to update a feature branch onto `origin/dev` before opening/updating the PR.
 - **Integrating `dev` into `main` requires explicit human-in-the-loop approval.** Never run the `dev → main` integration unprompted, and never leave it pending as an open task without the reviewer's explicit authorization.
 - Worktrees live under `.agents/worktrees/*` (one per feature branch); `.agents/worktrees/` is gitignored in `main`.
 - **The main working tree stays on `dev` and clean**: it holds no uncommitted changes. All new work happens in a dedicated worktree at `.agents/worktrees/<slug>` (1 issue = 1 feature branch = 1 PR), branched fresh from `origin/dev`.
 - `/sweep-unstaged` treats `main`/`dev` as base branches (PR-coverage exempt).
 - **Always branch from fresh `dev`**: run `git fetch origin dev` first and branch from `origin/dev`, so work never starts from a stale base.
-- **Never work on a merged or stale branch**: if the current branch was already merged into `dev`, create a new feature branch from `dev` before doing more work.
+- **Never work on a merged or stale branch**: if the current branch was already merged into `dev`, create a new feature branch from `dev` before doing more work. "Already merged" is judged by **patch-equivalence** (`git cherry origin/dev <branch>` shows no `+`), not by commit ancestry, because squash/rebase merges rewrite hashes.
 - **Delete branches after merge**: once a feature branch is merged, delete it both locally and remotely — except `main`/`dev`.
 
 Git hooks (`.githooks/`) enforce the hard rules above. Activate them once per clone:
@@ -84,6 +85,33 @@ git config core.hooksPath .githooks
   - the branch is already merged into `origin/dev` (never rework a landed change); or
   - the operation runs in the **main working tree** (all feature work must happen in a dedicated worktree).
 - `post-merge` / `post-checkout` remind you to delete merged branches.
+
+
+## Design tokens SSOT (color & shape)
+
+`tokens/tokens.json` (W3C format) is the **single source of truth** for color and
+shape in this monorepo. The active palette is **CORA** (`color.brand.*`).
+
+Every consumer must derive from the SSOT — never hardcode hex:
+
+| Consumer | Generated artifact | How |
+| --- | --- | --- |
+| Holocron/docs | `tokens/generated/holocron-tokens.css` | `pnpm tokens:build` |
+| MUI (`apps/web`) | `tokens/generated/mui-palette.json` → `apps/web/src/theme/generated/mui-palette.json` | `pnpm tokens:build` |
+| Site accent | `docs.json` → `colors` | must match resolved SSOT values |
+| Token docs | `tokens/README.md` | `scripts/tokens/build-readme.mjs` (via `pnpm tokens:build`) |
+
+Rules:
+
+- **Prohibited** to hardcode hex in components/theme/docs.
+- **Prohibited** to hand-edit files under `tokens/generated/`,
+  `apps/web/src/theme/generated/`, or the color/hex values in `tokens/README.md`.
+- To change a color/typography: update `tokens.json`, run `pnpm tokens:build`,
+  and commit the regenerated artifacts in the same PR.
+- Scripts: `scripts/tokens/build.mjs` (build), `scripts/tokens/build-readme.mjs`
+  (README), `scripts/tokens/check.mjs` (enforcement guard — runs in CI and via
+  `pnpm tokens:check`, wired into `prebuild`/`predev`).
+
 
 ## Agent profiles and skills
 
@@ -170,6 +198,28 @@ match the target network — currently this repo pins **`soroban-sdk` 29**):
    receivers, payments) — not a replacement for on-chain donation contracts
    unless product scope says so. See agent notes on SDP below.
 
+
+## Materials module (off-chain)
+
+Bienes (agua, kits, etc.) live in Nest + Supabase — **not** via `@stellar/stellar-sdk`
+in apps. Do not fold material receive/distribute into Cavos / Trustless Work /
+Soroban paths.
+
+| Piece | Where |
+| --- | --- |
+| Migrations | `supabase/migrations/202612050003_material_needs.sql`, `202612050005_material_tracking.sql` |
+| Nest | `apps/api/src/materials/*` |
+| Shared helpers | `packages/shared` materials / QR label / geo-mail |
+| Web donor | `/campanas/[id]/aportar`, `/cuenta/donativos` (Materiales), `…/aportes/[id]`, `…/etiquetas` |
+| Web org | `/organizacion/campanas/[id]/materiales` |
+| Docs | `how-to/materials/*`, `api/materials.md` |
+| OpenSpec | change `material-tracking-chat-geo`; main spec `openspec/specs/material-tracking/` |
+| Dogfood notes | `.agents/evidence/material-tracking-20261205/` |
+
+Public codes: contribution `PV-…`, package `PK-…`. Geo notify prefs:
+`PATCH /v1/me/geo-prefs`; publish → `mail_outbox` sandbox only (no SMTP). No live GPS.
+
+
 ## Better profile (when invoked)
 
 Use `.cursor/agents/better.md`: BDD · Jidoka · No-Workarounds · dogfood.
@@ -182,3 +232,23 @@ artifacts.
 - `pnpm build` / `pnpm typecheck` (and `pnpm contracts:check` if Rust touched) green.
 - No new direct `@stellar/stellar-sdk` imports under `apps/*`.
 - Docs and comments explain **why**, not a restatement of the code.
+
+## Storybook
+
+Storybook vive en `apps/web` (framework `@storybook/nextjs-vite`).
+
+- **Taxonomía atomic pillar-first**: el título de cada story DEBEN ser
+  `<Pillar>/<AtomicLevel>/<Component>` (p.ej. `Platform/Foundations/Colors`).
+  Pillars y niveles se definen en `apps/web/.atomic-design-rules.json`.
+  El enforcement corre con `pnpm storybook:check-titles` (en CI).
+- **Tokens como fuente única**: las stories de Foundations leen los valores
+  reales desde `brandedTheme.ts` (generado del SSOT `tokens/tokens.json` vía
+  `pnpm tokens:build`). Prohibido hardcodear hex.
+- **Interaction testing**: usar `storybook/test` (play functions con `expect`,
+  `fn`, `userEvent`).
+- **Comandos**:
+  - `pnpm --filter @humanitarian-platform/web storybook` — dev server (puerto 6006).
+  - `pnpm --filter @humanitarian-platform/web build-storybook` — build estático.
+  - `pnpm --filter @humanitarian-platform/web storybook:check-titles` — taxonomy gate.
+  - `pnpm --filter @humanitarian-platform/web test:storybook` — test runner (Vitest + Playwright).
+  - `pnpm --filter @humanitarian-platform/web test:e2e` — Playwright e2e.

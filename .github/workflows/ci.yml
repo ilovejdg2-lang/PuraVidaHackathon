@@ -43,6 +43,40 @@ jobs:
       - name: Test web escrow
         run: pnpm --filter @humanitarian-platform/web test:escrow
 
+  storybook:
+    name: Storybook (taxonomía + build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Token SSOT build (para stories de Foundations)
+        run: pnpm tokens:build
+
+      - name: Taxonomía atomic pillar-first
+        run: pnpm --filter @humanitarian-platform/web storybook:check-titles
+
+      - name: Build Storybook
+        run: pnpm --filter @humanitarian-platform/web build-storybook
+
+  hooks:
+    name: Git hooks (guard-merged-branch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests de guard-merged-branch
+        run: bash .githooks/tests/test-guard-merged-branch.sh
+
   contracts:
     name: Soroban contracts
     runs-on: ubuntu-latest
