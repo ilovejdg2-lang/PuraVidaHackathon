@@ -79,7 +79,7 @@ sync-agents:
 	@echo "sync-agents OK"
 
 symlink-build:
-	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" "$(ROOT)"
+	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" link "$(ROOT)"
 
 lint-shell:
 	@bash "$(ROOT)/scripts/lint/check-no-devnull-redirects.sh" \
@@ -131,6 +131,8 @@ doctor: sync-agents image-node image-rust
 
 install: symlink-build
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm install --frozen-lockfile
+	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" verify "$(ROOT)"
+	@echo "install OK (cache verified)"
 
 tokens:
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm tokens:build
