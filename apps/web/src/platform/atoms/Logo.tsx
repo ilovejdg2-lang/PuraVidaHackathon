@@ -39,7 +39,7 @@ export function Logo({
       <Box
         component="span"
         sx={{
-          fontFamily: "var(--font-momo), 'Momo Signature', cursive",
+          fontFamily: "'Momo Signature', cursive",
           fontWeight: 700,
           color: "primary.main",
           fontSize: textFontSize,
