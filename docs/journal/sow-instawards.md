@@ -11,12 +11,22 @@ description: Entregable del Instaward — plataforma humanitaria CORA sobre Stel
 | Campo | Valor |
 | --- | --- |
 | **Project Name** | CORA — Humanitarian Platform |
-| **Builder / Team Name** | Angie Alpízar Porras, Elian Camilo Fajardo Gutierrez, Daniel Emil Elizondo, María del Mar Díaz Ruiz, Andrés Peña |
-| **Primary Contact (Name + Email)** | María del Mar Díaz Ruiz |
+| **Builder / Team Name** | Angie Alpízar Porras, Elian Camilo Fajardo Gutierrez, Daniel Emil Elizondo, María del Mar Díaz Ruiz, Andrés Peña Castillo |
+| **Primary Contact (Name + Email)** | María del Mar Díaz Ruiz (maria.diaz.ruiz@est.una.ac.cr) |
 | **Ambassador Chapter** | (a completar por el Chapter Lead) |
 | **Ambassador Chapter Lead** | (a completar por el Chapter Lead) |
 | **Date Submitted** | 2026-12-07 |
 | **Suggested Sprint Start Date** | 2026-12-07 |
+
+### Participantes
+
+| Nombre | GitHub | Email (de firmas de commits) |
+| --- | --- | --- |
+| Angie Alpízar Porras | `Ansllxs` | angiealpizarp@gmail.com |
+| Elian Camilo Fajardo Gutierrez | `Camilo-FG` | elian.fajardo.gutierrez@est.una.ac.cr |
+| Daniel Emil Elizondo | `Gvrh05` | delizondogutierrez@gmail.com |
+| María del Mar Díaz Ruiz | `mdmdiaz25` | maria.diaz.ruiz@est.una.ac.cr |
+| Andrés Peña Castillo | `lapc506` | lapc506@gmail.com |
 
 ## 2. Instawards Overview & Intent
 
