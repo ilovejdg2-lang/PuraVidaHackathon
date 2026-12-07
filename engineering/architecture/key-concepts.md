@@ -9,7 +9,7 @@ description: Dónde vive cada capa del monorepo y cómo se conectan web, API y c
 | Capa | Carpeta | Rol |
 | --- | --- | --- |
 | 0 · Client (navegador) | `apps/web` (UI) | Solo browser: pantallas, tema MUI, firma **Cavos** embebida. Sin secretos, sin acceso externo directo. |
-| 1 · Gateway/BFF (server) | `apps/web/server` (route handlers `/api/*`) | Auth/session, guard de origen, `forward` a Nest. Sin negocio. |
+| 1 · Servidor de la web (Next) | `apps/web` (route handlers `/api/*`) | Auth/session, guard de origen, `forward` a Nest. Sin negocio. No es un segundo backend. |
 | 2 · Application | `apps/api` | Nest — casos de uso + dominio (custodia, escrow, transparencia, identidad); dueño de secretos. |
 | 3 · Infraestructura | `packages/stellar` · adapters · `contracts/*` | Adapters externos (Postgres/Neon, Trustless Work, Stellar) + contratos Soroban. |
 | Tokens de diseño | `design/tokens.json` | SSOT de paleta → Holocron, MUI y diagramas |
@@ -25,8 +25,8 @@ flowchart LR
   subgraph client [Capa 0 · Navegador]
     Web[apps/web UI]
   end
-  subgraph gateway [Capa 1 · Gateway BFF]
-    BFF[server / route handlers api/*]
+  subgraph gateway [Capa 1 · Servidor de la web (Next)]
+    NextSrv[route handlers api/*]
   end
   subgraph app2 [Capa 2 · Application]
     Api[apps/api Nest]
@@ -34,7 +34,7 @@ flowchart LR
   subgraph infra [Capa 3 · Infraestructura]
     Adapters[adapters externos + contracts]
   end
-  Web -->|solo HTTPS| BFF
-  BFF -->|forward| Api
+  Web -->|solo HTTPS| NextSrv
+  NextSrv -->|forward| Api
   Api -->|ports| Adapters
 ```

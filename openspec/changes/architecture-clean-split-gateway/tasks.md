@@ -1,6 +1,6 @@
 ## 1. Definir el límite de capas
 
-- [ ] 1.1 Crear el módulo BFF explícito (p. ej. `apps/web/src/server/gateway/`)
+- [ ] 1.1 Crear el módulo de servidor/gateway explícito (p. ej. `apps/web/src/server/gateway/`)
       y mover `src/escrow/proxy.ts`, `src/escrow/guard.ts` y
       `app/api/escrow/*` allí.
 - [ ] 1.2 Definir puertos (interfaces) del gateway: `GatewayPort` (hacia la UI)
@@ -10,7 +10,7 @@
 
 - [ ] 2.1 Eliminar llamadas directas a `NEXT_PUBLIC_API_URL` desde componentes
       client (campañas, transparencia, materials, `EscrowProduction`, `cuenta`).
-- [ ] 2.2 Rerutear esas llamadas por el gateway (`/api/v1/*` o el prefijo del BFF).
+- [ ] 2.2 Rerutear esas llamadas por el gateway (`/api/v1/*` o el prefijo del servidor de la web).
 - [ ] 2.3 Asegurar que `apiBase()` solo se use server-side (gateway), no en client.
 
 ## 3. Endurecer invariantes de seguridad

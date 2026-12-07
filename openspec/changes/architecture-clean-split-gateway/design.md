@@ -9,8 +9,8 @@
                 └───────────────┬───────────────┘
                                 │ HTTPS (único puerto de entrada)
                 ┌───────────────▼───────────────┐
-                │ CAPA 1 · BFF (server)          │  auth (session), guard de origen,
-                │  route handlers /api/*          │  forward a Nest. Sin negocio.
+                │ CAPA 1 · Servidor de la web    │  auth (session), guard de origen,
+                │  (Next) — route handlers /api/* │  forward a Nest. Sin negocio.
                 └───────────────┬───────────────┘
                                 │ forward
                 ┌───────────────▼───────────────┐
@@ -23,9 +23,10 @@
         └───────────────┘ └──────────────┘ └──────────────┘
 ```
 
-> **Nota de naming:** la capa 1 es un **BFF (Backend for Frontend)**, no un API
-> Gateway: hay un solo backend (Nest) y un solo cliente (web). Un API Gateway
-> aplicaría con múltiples backends o tipos de cliente; no es el caso.
+> **Nota de naming:** la capa 1 **no** es un BFF ni un API Gateway. No hay un
+> BFF porque no hay clientes múltiples (un solo cliente web); no hay un API
+> Gateway porque hay un solo backend. Es el servidor de la propia web (Next)
+> actuando como gateway delgado.
 
 ### Invariantes
 
@@ -41,8 +42,8 @@
 
 | Hoy | Objetivo |
 | --- | --- |
-| `apps/web/app/api/escrow/*`, `src/escrow/proxy.ts`, `src/escrow/guard.ts` | capa 1 (BFF) |
-| `apiBase()` → `NEXT_PUBLIC_API_URL` en componentes client (campañas, transparencia, materials, `EscrowProduction`) | pasar por el gateway; browser solo ve la URL del BFF |
+| `apps/web/app/api/escrow/*`, `src/escrow/proxy.ts`, `src/escrow/guard.ts` | capa 1 (servidor de la web) |
+| `apiBase()` → `NEXT_PUBLIC_API_URL` en componentes client (campañas, transparencia, materials, `EscrowProduction`) | pasar por el gateway; browser solo ve la URL del servidor de la web |
 | `apps/api` (Nest) | sin cambios (dominio) |
 | `packages/shared`, `packages/stellar`, `contracts/*` | sin cambios |
 

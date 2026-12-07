@@ -5,19 +5,20 @@
 Esta es la especificación **viva** de la arquitectura **objetivo** del sistema.
 Documenta a dónde apuntamos llegar, no el estado actual de la implementación:
 una arquitectura hexagonal (Ports & Adapters) sobre un monolito NestJS, con
-bounded contexts, y un único límite navegador↔backend vía un **BFF**. Rige el
-diseño al que migramos.
+bounded contexts, y el navegador conectado al backend únicamente a través del
+servidor de la propia web (Next), que actúa como gateway delgado.
 
 ## Requirements
 
 ### Requirement: Capas de ejecución objetivo
 
-El sistema SHALL organizarse en cuatro capas de ejecución:
+El sistema SHALL organizarse en las siguientes capas de ejecución:
 
 - **Capa 0 · Client** — `apps/web` (UI pura). Corre solo en el navegador; sin
   secretos; sin SDK de cadena; sin acceso externo directo.
-- **Capa 1 · BFF** — módulo server-side dedicado al frontend (route handlers
-  `/api/*`). Session/auth, guard de origen, `forward` a Nest. Sin negocio.
+- **Capa 1 · Servidor de la web (Next)** — los route handlers `/api/*` de la
+  misma aplicación web. Session/auth, guard de origen, `forward` a Nest. Sin
+  negocio. No es un segundo backend.
 - **Capa 2 · Application** — `apps/api` (NestJS). Casos de uso + dominio
   (custodia, escrow, transparencia, identidad). Dueño de secretos.
 - **Capa 3 · Infraestructura** — adapters externos: Postgres/Neon, Trustless
@@ -26,30 +27,32 @@ El sistema SHALL organizarse en cuatro capas de ejecución:
 #### Scenario: Mapeo de capas
 
 - **WHEN** se inspecciona el monorepo
-- **THEN** SHALL existir `apps/web` (client + BFF), `apps/api` (application),
-  `packages/stellar` y `contracts/*` (infraestructura)
+- **THEN** SHALL existir `apps/web` (client + servidor Next), `apps/api`
+  (application), `packages/stellar` y `contracts/*` (infraestructura)
 
-### Requirement: El límite navegador↔backend es un BFF
+### Requirement: La capa intermedia no es un BFF ni un API Gateway
 
-La capa 1 SHALL ser un **BFF (Backend for Frontend)** dedicado al cliente web. No
-es un API Gateway: hay un solo backend y un solo cliente; no se routea entre
-servicios ni se comparte edge con otros tipos de cliente. Si en el futuro hubiera
-múltiples backends o tipos de cliente, se evaluará un API Gateway aparte.
+No existe un **BFF (Backend for Frontend)** separado: un BFF implica un backend
+dedicado por tipo de cliente (web y mobile), y aquí hay un solo cliente (web).
+Tampoco existe un **API Gateway**: hay un solo backend. La capa intermedia es el
+propio servidor de la web (Next): sus route handlers manejan session/auth y
+reenvían a Nest; es parte de la misma aplicación web, no un segundo backend.
 
-#### Scenario: Naming de la capa 1
+#### Scenario: Naming de la capa intermedia
 
 - **WHEN** se refiere a la capa 1
-- **THEN** SHALL denominarse "BFF" (Backend for Frontend), no "API Gateway"
+- **THEN** SHALL describirse como "servidor de la web (Next)" / "gateway delgado
+  server-side", y no como "BFF" ni como "API Gateway"
 
 ### Requirement: Límite único navegador↔backend
 
-La UI (capa 0) MUST comunicarse únicamente con el BFF; MUST NOT llamar directo a
-Nest ni a servicios externos.
+La UI (capa 0) MUST comunicarse únicamente con el servidor de la web (Next);
+MUST NOT llamar directo a Nest ni a servicios externos.
 
 #### Scenario: La UI no llama a Nest directo
 
 - **WHEN** un componente client (capa 0) necesita datos o acciones de backend
-- **THEN** SHALL emitir una petición al BFF (`/api/*`), no a
+- **THEN** SHALL emitir una petición al servidor de la web (`/api/*`), no a
   `NEXT_PUBLIC_API_URL` ni a Trustless Work/Horizon/Stellar
 
 #### Scenario: Inspección de llamadas client
@@ -94,5 +97,5 @@ que ya consumen los clientes.
 
 #### Scenario: Contrato preservado
 
-- **WHEN** el BFF reenvía a Nest
+- **WHEN** el servidor de la web reenvía a Nest
 - **THEN** SHALL mantener la misma forma de respuesta y códigos HTTP previos

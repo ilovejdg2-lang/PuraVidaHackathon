@@ -17,7 +17,7 @@ Para alinear con negocio e ingeniería: **dónde está la UI, el middleware Type
 | Rol | Path | Lenguaje | Qué es |
 | --- | --- | --- | --- |
 | **UI web (capa 0)** | `apps/web` | TypeScript (Next) | Solo navegador: pantallas, tema MUI, **Cavos embebido** (firma en el browser). Sin secretos ni acceso externo directo. |
-| **Gateway/BFF (capa 1)** | `apps/web/server` (route handlers `/api/*`) | TypeScript (Next server) | Auth/session, guard de origen, forward a Nest. Sin negocio. |
+| **Servidor de la web (capa 1)** | `apps/web` (route handlers `/api/*`) | TypeScript (Next server) | Auth/session, guard de origen, forward a Nest. Sin negocio. No es un segundo backend. |
 | **Application (capa 2)** | `apps/api` | TypeScript (Nest) | Dominio/casos de uso: custodia, escrow, transparencia, identidad. Dueño de secretos. |
 | **Infraestructura (capa 3)** | `packages/stellar` · adapters · `contracts/*` | — | Adapters externos (Postgres/Neon, Trustless Work, Stellar) + contratos Soroban (Rust WASM). |
 
@@ -39,7 +39,7 @@ Por eso el monorepo deja `contracts/` como **hermano** de `apps/` y `packages/` 
 ## Flujo (un solo límite browser→backend)
 
 ```text
-Navegador (capa 0) → Gateway/BFF (capa 1) → Nest (capa 2) → Infra (capa 3)
+Navegador (capa 0) → Servidor de la web (capa 1) → Nest (capa 2) → Infra (capa 3)
 
   Usuario → apps/web UI (+ Cavos firma)
          → server/route handlers (gateway)
