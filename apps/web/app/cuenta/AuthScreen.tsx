@@ -3,7 +3,27 @@
 import { useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
-import { Alert, Box, Button, Stack, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Divider,
+  IconButton,
+  InputAdornment,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+
+const fieldSx = {
+  "& .MuiOutlinedInput-root": {
+    borderRadius: 0,
+    bgcolor: "background.paper",
+    "& fieldset": { borderRadius: 0, borderColor: "divider" },
+    "&:hover fieldset": { borderColor: "text.primary" },
+    "&.Mui-focused fieldset": { borderColor: "primary.main", borderWidth: 1 },
+  },
+} as const;
 
 function GoogleMark() {
   return (
@@ -16,13 +36,50 @@ function GoogleMark() {
   );
 }
 
-/**
- * Pantalla de autenticación de cuenta.
- *
- * El único flujo soportado es OAuth con Google. No se ofrecen formularios de
- * correo/contraseña/registro/recuperación (que no existen en esta integración de
- * Auth.js) ni se exponen detalles internos de configuración al usuario final.
- */
+function PasswordField({
+  label,
+  value,
+  onChange,
+  shown,
+  onToggle,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  shown: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <TextField
+      label={label}
+      type={shown ? "text" : "password"}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      fullWidth
+      autoComplete="off"
+      sx={fieldSx}
+      slotProps={{
+        input: {
+          endAdornment: (
+            <InputAdornment position="end">
+              <IconButton
+                aria-label={shown ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
+                onClick={onToggle}
+                edge="end"
+                sx={{ borderRadius: 0 }}
+              >
+                <Typography component="span" sx={{ fontSize: 13, fontWeight: 600 }}>
+                  {shown ? "Ocultar" : "Ver"}
+                </Typography>
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+      }}
+    />
+  );
+}
+
 export function AuthScreen({
   googleAuthReady,
   signInError,
@@ -30,7 +87,20 @@ export function AuthScreen({
   googleAuthReady: boolean;
   signInError: string;
 }) {
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [notice, setNotice] = useState("");
   const [googleError, setGoogleError] = useState("");
+
+  function submitCredentials() {
+    // Formulario de correo/contraseña aún no disponible; aviso limpio, sin
+    // exponer detalles de implementación al usuario.
+    setNotice("El acceso por correo o contraseña estará disponible próximamente.");
+  }
 
   async function continueWithGoogle() {
     if (!googleAuthReady) return;
@@ -54,14 +124,47 @@ export function AuthScreen({
       </Typography>
       <Stack spacing={2} sx={{ mt: 3, maxWidth: 460 }}>
         <Typography variant="h2" sx={{ fontSize: { xs: 28, md: 36 } }}>
-          Iniciar sesión
+          {mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
         </Typography>
-        <Typography color="text.secondary">
-          Esta plataforma autentica con Google. No se usan correo ni contraseña.
-        </Typography>
-        {!googleAuthReady && (
-          <Alert severity="info" sx={{ maxWidth: 460 }}>
-            La autenticación por Google todavía no está disponible en este entorno.
+        {mode === "register" && (
+          <TextField label="Nombre completo" fullWidth autoComplete="off" sx={fieldSx} />
+        )}
+        <TextField
+          label="Correo"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          fullWidth
+          autoComplete="email"
+          sx={fieldSx}
+        />
+        <PasswordField
+          label="Contraseña"
+          value={password}
+          onChange={setPassword}
+          shown={showPassword}
+          onToggle={() => setShowPassword((current) => !current)}
+        />
+        {mode === "register" && (
+          <PasswordField
+            label="Confirmar contraseña"
+            value={confirm}
+            onChange={setConfirm}
+            shown={showConfirm}
+            onToggle={() => setShowConfirm((current) => !current)}
+          />
+        )}
+        {mode === "login" && (
+          <Button
+            onClick={() => setNotice("La recuperación de contraseña estará disponible próximamente.")}
+            sx={{ px: 0, alignSelf: "flex-start", minHeight: 44, textTransform: "none" }}
+          >
+            ¿Olvidaste tu contraseña?
+          </Button>
+        )}
+        {notice && (
+          <Alert severity="info" role="status" sx={{ maxWidth: 460 }}>
+            {notice}
           </Alert>
         )}
         {(signInError || googleError) && (
@@ -69,15 +172,33 @@ export function AuthScreen({
             {googleError || signInError}
           </Alert>
         )}
-        <Button
-          variant="outlined"
-          disabled={!googleAuthReady}
-          onClick={() => void continueWithGoogle()}
-          startIcon={<GoogleMark />}
-          sx={{ minHeight: 52, width: { xs: "100%", sm: "auto" }, maxWidth: 460 }}
-        >
-          Continuar con Google
+        <Button variant="contained" color="primary" onClick={submitCredentials} sx={{ minHeight: 52 }}>
+          {mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
         </Button>
+      </Stack>
+      <Divider sx={{ my: 4, maxWidth: 520, borderColor: "divider" }} />
+      <Typography color="text.secondary" sx={{ mb: 2 }}>
+        O continuá con
+      </Typography>
+      <Button
+        variant="outlined"
+        disabled={!googleAuthReady}
+        onClick={() => void continueWithGoogle()}
+        startIcon={<GoogleMark />}
+        sx={{ minHeight: 52, width: { xs: "100%", sm: "auto" }, maxWidth: 460 }}
+      >
+        Continuar con Google
+      </Button>
+      <Stack direction="row" spacing={1} sx={{ mt: 3 }}>
+        {mode === "login" ? (
+          <Button onClick={() => setMode("register")} sx={{ px: 0, textTransform: "none", minHeight: 44 }}>
+            ¿No tenés cuenta? Crear cuenta
+          </Button>
+        ) : (
+          <Button onClick={() => setMode("login")} sx={{ px: 0, textTransform: "none", minHeight: 44 }}>
+            ¿Ya tenés cuenta? Iniciar sesión
+          </Button>
+        )}
       </Stack>
     </Box>
   );
