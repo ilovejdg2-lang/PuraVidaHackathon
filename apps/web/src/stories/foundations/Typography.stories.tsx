@@ -39,8 +39,9 @@ export const Scale: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    const text = await canvas.findByText(/CORA design tokens/);
-    await expect(text).toBeInTheDocument();
+    // Hay un nivel por cada entrada de LEVELS.
+    const texts = await canvas.findAllByText(/CORA design tokens/);
+    expect(texts.length).toBe(LEVELS.length);
     // La familia de fuente base debe ser la de Inter (desde el tema).
     await expect(brandedTheme.typography.fontFamily).toContain('Inter');
   },
