@@ -1,4 +1,5 @@
 import { guard } from "./guard";
+import { logRequest } from "../logging";
 
 export { guard };
 
@@ -20,12 +21,15 @@ export async function forward(request: Request, path: string, body?: string): Pr
   if (authorization) headers.Authorization = authorization;
   const idempotencyKey = request.headers.get("idempotency-key");
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+  const startedAt = performance.now();
   const response = await fetch(`${API_BASE}/v1/${path}`, {
     method: "POST",
     headers,
     body: text,
     cache: "no-store",
   });
+  const durationMs = Math.round(performance.now() - startedAt);
+  logRequest({ method: "POST", path: `/v1/${path}`, status: response.status, durationMs });
   const data = await response.json().catch(() => null);
   return Response.json(data, { status: response.status });
 }

@@ -1,4 +1,5 @@
-import { forward, guard } from "../../../../src/escrow/proxy";
+import { forward } from "../../../../src/escrow/proxy";
+import { guardMutation } from "../../../../src/middleware";
 
 export async function POST(request: Request) {
   const body = await request.text();
@@ -9,7 +10,7 @@ export async function POST(request: Request) {
   } catch {
     // cuerpo inválido: se tratará como flujo demo y la API valida
   }
-  const blocked = guard(request, campaignRequest ? "campaign-donation" : "demo");
+  const blocked = guardMutation(request, { flow: campaignRequest ? "campaign-donation" : "demo" });
   if (blocked) return blocked;
   const path = campaignRequest ? "donations/submit" : "escrow/send-transaction";
   return forward(request, path, body);
