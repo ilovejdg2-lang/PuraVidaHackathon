@@ -15,9 +15,24 @@ export type DeployInput = {
   releaseSigner: string;
   disputeResolver: string;
   platform: string;
+  /** Platform fee override in basis points (10000 = 100%). Defaults to 0. */
+  platformFeeBps?: number;
 };
 
 export type FundInput = { contractId: string; signer: string; amount: string };
+
+/** Validate a basis-points figure (0..10000) for a platform fee. */
+export function assertBasisPoints(value: number): number {
+  if (!Number.isInteger(value) || value < 0 || value > 10000) {
+    throw new Error('La comisión debe ser un entero entre 0 y 10000 puntos básicos.');
+  }
+  return value;
+}
+
+/** Compute a platform fee amount in asset units from a base amount and basis points. */
+export function feeFromBasisPoints(amountValue: number, bps: number): number {
+  return Math.round(amountValue * assertBasisPoints(bps)) / 10000;
+}
 
 export function address(value: unknown, prefix: "G" | "C" = "G"): string {
   if (
@@ -83,7 +98,7 @@ export function deployPayload(input: DeployInput) {
     title: text(input.title, "El título"),
     description: text(input.description, "La descripción", 1000),
     amount: amount(input.amount),
-    platformFee: 0,
+    platformFee: feeFromBasisPoints(amount(input.amount), input.platformFeeBps ?? 0),
     roles: {
       admin,
       serviceProviders: [signer],

@@ -4,6 +4,7 @@ import type { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
 import { CampaignsService } from '../campaigns/service.js';
 import type { StoragePort } from '../storage/storage.js';
+import type { PlatformFeeConfig } from './platform-fee.config.js';
 import { CustodyService } from './service.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
 
@@ -77,7 +78,9 @@ function asPoolClient<T>(db: T): PoolClient {
   return db as unknown as PoolClient;
 }
 
-function setup(overrides: Record<string, unknown> = {}) {
+const defaultPlatformFee: PlatformFeeConfig = { basisPoints: 0 };
+
+function setup(overrides: Record<string, unknown> = {}, platformFee: PlatformFeeConfig = defaultPlatformFee) {
   const db = { query: vi.fn(async (sql: string): Promise<QueryRows> => {
     if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId, status: 'active' }] };
     if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
@@ -95,7 +98,7 @@ function setup(overrides: Record<string, unknown> = {}) {
   const campaigns = makeCampaigns();
   const storage = makeStorage();
   return {
-    service: new CustodyService(database, identity, tw, campaigns, storage),
+    service: new CustodyService(database, identity, tw, campaigns, storage, platformFee),
     db, tw, identity, campaigns, storage,
   };
 }
@@ -266,6 +269,48 @@ describe('Custody', () => {
     expect(db.query.mock.calls.some(([sql]) => sql.includes('insert into resq.campaign_escrow_deployments'))).toBe(true);
   });
 
+  it('Given a platform fee of 150 bps, when preparing a deployment, then it passes the computed fee to Trustless Work', async () => {
+    const buildDeploy = vi.fn().mockResolvedValue({
+      unsignedXdr: 'x'.repeat(120), txHash: 'a'.repeat(64), contractId,
+    });
+    const { service, db, tw } = setup({ buildDeploy }, { basisPoints: 150 });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      if (sql.includes('from resq.designations d')) return { rows: [{ '?column?': 1 }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [] };
+      return { rows: [] };
+    });
+    const deployed = await service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    });
+    const payload = buildDeploy.mock.calls[0][0] as { platformFee?: number };
+    // 100 USDC at 150 bps = 1.5 USDC.
+    expect(payload.platformFee).toBe(1.5);
+    expect(deployed.contractId).toBe(contractId);
+    expect(tw.buildDeploy).toHaveBeenCalledOnce();
+  });
+
+  it('Given a platform fee of 0 bps by default, when preparing a deployment, then it passes a zero fee', async () => {
+    const buildDeploy = vi.fn().mockResolvedValue({
+      unsignedXdr: 'x'.repeat(120), txHash: 'a'.repeat(64), contractId,
+    });
+    const { service, db, tw } = setup({ buildDeploy });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      if (sql.includes('from resq.designations d')) return { rows: [{ '?column?': 1 }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [] };
+      return { rows: [] };
+    });
+    await service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    });
+    const payload = buildDeploy.mock.calls[0][0] as { platformFee?: number };
+    expect(payload.platformFee).toBe(0);
+    expect(tw.buildDeploy).toHaveBeenCalledOnce();
+  });
+
   it('Given a signer wallet for a valid prepared deployment, when submitting, then it reconciles to ready', async () => {
     stellarMocks.verifyPreparedTestnetTransaction.mockReturnValue(true);
     const hash = 'a'.repeat(64);
@@ -355,7 +400,7 @@ describe('Custody', () => {
     const tw = makeTw({ state: vi.fn().mockResolvedValue(chain), balance: vi.fn().mockResolvedValue('100.0000000') });
     const campaigns = makeCampaigns();
     const storage = makeStorage();
-    const svc = new CustodyService(database, identity, tw, campaigns, storage);
+    const svc = new CustodyService(database, identity, tw, campaigns, storage, defaultPlatformFee);
     await expect(svc.request('operator', campaignId, 'Documented delivery by verified supplier', ['evidence-1'], 'supplier-org'))
       .rejects.toThrow('billetera designada');
   });
