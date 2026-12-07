@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PoolClient } from 'pg';
 import type { IdentityDatabase } from '../identity/database.js';
-import type { IdentityService } from '../identity/service.js';
-import type { CampaignsService } from '../campaigns/service.js';
+import { IdentityService } from '../identity/service.js';
+import { CampaignsService } from '../campaigns/service.js';
+import type { StoragePort } from '../storage/storage.js';
 import { CustodyService } from './service.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
 
@@ -24,8 +25,60 @@ const chain = {
   milestones: [{ approvals: { target: 1, approvalCount: 0, approvedBy: [] as string[] } }],
 };
 
+type Row = Record<string, unknown>;
+type QueryRows = { rows: Row[] };
+
+/**
+ * Los servicios bajo test (`IdentityService`, `CampaignsService`,
+ * `TrustlessWork`) tienen miembros privados: el cast `as` directo desde un
+ * objeto plano no compila. Creamos la instancia del mock con
+ * `Object.create(prototype)` (el brand privado queda presente) y asignamos los
+ * métodos que el código bajo test usa con `vi.fn()` — así el mock queda
+ * fuertemente tipado sin recurrir a `as unknown`.
+ */
+function makeIdentity(): IdentityService {
+  const identity = Object.create(IdentityService.prototype) as IdentityService;
+  identity.requireAccess = vi.fn();
+  return identity;
+}
+
+function makeCampaigns(): CampaignsService {
+  const campaigns = Object.create(CampaignsService.prototype) as CampaignsService;
+  campaigns.updateEscrow = vi.fn();
+  return campaigns;
+}
+
+function makeTw(overrides: Record<string, unknown> = {}): TrustlessWork {
+  const tw = Object.create(TrustlessWork.prototype) as TrustlessWork;
+  tw.state = vi.fn().mockResolvedValue(chain);
+  tw.financial = vi.fn().mockResolvedValue({ totalDeposited: '100', totalReleased: '0' });
+  tw.balance = vi.fn().mockResolvedValue('100.0000000');
+  tw.buildRelease = vi.fn();
+  tw.buildApproval = vi.fn();
+  tw.buildDeploy = vi.fn();
+  tw.submit = vi.fn();
+  tw.transactionConfirmed = vi.fn();
+  Object.assign(tw, overrides);
+  return tw;
+}
+
+/** `StoragePort` es una clase abstracta sin miembros privados: el mock la
+ *  implementa directamente, tipado por la propia interfaz. */
+function makeStorage(): StoragePort {
+  return { signObject: vi.fn(), putObject: vi.fn(), deleteObject: vi.fn() };
+}
+
+/**
+ * La falsa conexión solo implementa `query` (lo único que usa `CustodyService`
+ * sobre `PoolClient`). El cast a `PoolClient` es deliberado e inevitable: un
+ * cliente pg completo no se puede fabricar sin conectarse a una BD real.
+ */
+function asPoolClient<T>(db: T): PoolClient {
+  return db as unknown as PoolClient;
+}
+
 function setup(overrides: Record<string, unknown> = {}) {
-  const db = { query: vi.fn(async (sql: string): Promise<{ rows: Record<string, unknown>[] }> => {
+  const db = { query: vi.fn(async (sql: string): Promise<QueryRows> => {
     if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId, status: 'active' }] };
     if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
     if (sql.includes('from resq.campaign_disbursements')) return { rows: [] };
@@ -33,14 +86,18 @@ function setup(overrides: Record<string, unknown> = {}) {
     if (sql.includes('from resq.campaign_evidences')) return { rows: [{ id: 'evidence-1' }] };
     return { rows: [] };
   }) };
-  const database = { transaction: (fn: (client: PoolClient) => unknown) => fn(db as unknown as PoolClient) } as IdentityDatabase;
-  const identity = { requireAccess: vi.fn() } as unknown as IdentityService;
-  const tw = { state: vi.fn().mockResolvedValue(chain), financial: vi.fn().mockResolvedValue({ totalDeposited: '100', totalReleased: '0' }),
-    balance: vi.fn().mockResolvedValue('100.0000000'), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn(),
-    submit: vi.fn(), transactionConfirmed: vi.fn() };
-  Object.assign(tw, overrides);
-  const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
-  return { service: new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns), db, tw, identity, campaigns };
+  const database: IdentityDatabase = {
+    transaction: async <T>(work: (client: PoolClient) => Promise<T>): Promise<T> => work(asPoolClient(db)),
+    onModuleDestroy: vi.fn(),
+  };
+  const identity = makeIdentity();
+  const tw = makeTw(overrides);
+  const campaigns = makeCampaigns();
+  const storage = makeStorage();
+  return {
+    service: new CustodyService(database, identity, tw, campaigns, storage),
+    db, tw, identity, campaigns, storage,
+  };
 }
 
 beforeEach(() => {
@@ -290,12 +347,15 @@ describe('Custody', () => {
       if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
       return { rows: [] };
     }) };
-    const database = { transaction: (fn: (client: PoolClient) => unknown) => fn(db as unknown as PoolClient) } as IdentityDatabase;
-    const identity = { requireAccess: vi.fn() } as unknown as IdentityService;
-    const tw = { state: vi.fn().mockResolvedValue(chain), balance: vi.fn().mockResolvedValue('100.0000000'),
-      financial: vi.fn(), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn(), submit: vi.fn(), transactionConfirmed: vi.fn() };
-    const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
-    const svc = new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns);
+    const database: IdentityDatabase = {
+      transaction: async <T>(work: (client: PoolClient) => Promise<T>): Promise<T> => work(asPoolClient(db)),
+      onModuleDestroy: vi.fn(),
+    };
+    const identity = makeIdentity();
+    const tw = makeTw({ state: vi.fn().mockResolvedValue(chain), balance: vi.fn().mockResolvedValue('100.0000000') });
+    const campaigns = makeCampaigns();
+    const storage = makeStorage();
+    const svc = new CustodyService(database, identity, tw, campaigns, storage);
     await expect(svc.request('operator', campaignId, 'Documented delivery by verified supplier', ['evidence-1'], 'supplier-org'))
       .rejects.toThrow('billetera designada');
   });

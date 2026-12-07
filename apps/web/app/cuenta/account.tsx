@@ -20,9 +20,9 @@ import {
 } from "@humanitarian-platform/shared";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ContactProfileForm } from "../../src/auth/ContactProfileForm";
-import { CORA_LOADING, CoraLoading } from "../../src/components/CoraLoading";
-import { SiteHeader } from "../../src/components/SiteHeader";
+import { ContactProfileForm } from "../../src/auth/organisms/ContactProfileForm";
+import { CORA_LOADING, CoraLoading } from "../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../src/platform/organisms/SiteHeader";
 import { grayscaleTheme } from "../../src/theme/grayscaleTheme";
 import { AuthScreen } from "./AuthScreen";
 import { GeoPrefsForm } from "./GeoPrefsForm";

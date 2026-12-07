@@ -7,15 +7,17 @@ jobs:
   typescript:
     name: TypeScript
     runs-on: ubuntu-latest
+    container: node:24-alpine
     steps:
+      - name: Install git + bash (Alpine, same toolchain as local)
+        run: apk add --no-cache git bash findutils coreutils
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
+      - name: Enable corepack (pnpm)
+        run: corepack enable && corepack prepare pnpm@11.1.2 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -46,21 +48,26 @@ jobs:
   storybook:
     name: Storybook (taxonomía + build)
     runs-on: ubuntu-latest
+    container: node:24-alpine
     steps:
+      - name: Install git + bash (Alpine, same toolchain as local)
+        run: apk add --no-cache git bash findutils coreutils
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
+      - name: Enable corepack (pnpm)
+        run: corepack enable && corepack prepare pnpm@11.1.2 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Token SSOT build (para stories de Foundations)
         run: pnpm tokens:build
+
+      - name: Build shared package (importado por stories)
+        run: pnpm --filter @humanitarian-platform/shared build
 
       - name: Taxonomía atomic pillar-first
         run: pnpm --filter @humanitarian-platform/web storybook:check-titles
@@ -119,15 +126,17 @@ jobs:
   lint-ts:
     name: MegaLinter TS
     runs-on: ubuntu-latest
+    container: node:24-alpine
     steps:
+      - name: Install git + bash (Alpine, same toolchain as local)
+        run: apk add --no-cache git bash findutils coreutils
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
+      - name: Enable corepack (pnpm)
+        run: corepack enable && corepack prepare pnpm@11.1.2 --activate
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

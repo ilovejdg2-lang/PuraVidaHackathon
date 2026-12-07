@@ -13,7 +13,7 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { SiteHeader } from "../../../../../src/components/SiteHeader";
+import { SiteHeader } from "../../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
 import {
   confirmDisbursement,

@@ -9,8 +9,8 @@ import type {
   MaterialPledgeSummary,
 } from "@humanitarian-platform/shared";
 import { useSessionProfile } from "../../../src/auth/useSessionProfile";
-import { CORA_LOADING, CoraLoading } from "../../../src/components/CoraLoading";
-import { SiteHeader } from "../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../src/platform/organisms/SiteHeader";
 import {
   listMyMaterialContributions,
   listMyMaterialPledges,

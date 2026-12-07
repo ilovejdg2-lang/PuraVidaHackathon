@@ -9,6 +9,7 @@ import type { PoolClient } from 'pg';
 import { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
 import { CampaignsService } from '../campaigns/service.js';
+import { StoragePort, STORAGE_PORT } from '../storage/storage.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
 
 type Campaign = { id: string; organization_id: string; escrow_contract_id: string | null; status: string };
@@ -20,6 +21,7 @@ export class CustodyService {
     @Inject(IdentityService) private readonly identity: IdentityService,
     @Inject(TrustlessWork) private readonly tw: TrustlessWork,
     @Inject(CampaignsService) private readonly campaigns: CampaignsService,
+    @Inject(STORAGE_PORT) private readonly storage: StoragePort,
   ) {}
 
   async prepareDeploy(user: string, id: string, roles: {
@@ -220,25 +222,8 @@ export class CustodyService {
     });
   }
 
-  private storage() {
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !key) throw new ServiceUnavailableException('Falta configurar almacenamiento privado de evidencias');
-    return { url: `${url.replace(/\/$/, '')}/storage/v1/object/custody-evidence`, key };
-  }
-
   private async evidenceLink(path: string) {
-    const { url, key } = this.storage();
-    const response = await fetch(`${url}/sign/${path}`, {
-      method: 'POST', headers: { Authorization: `Bearer ${key}`, apikey: key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expiresIn: 600 }), signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new ServiceUnavailableException('No se pudo abrir la evidencia');
-    const data = await response.json() as { signedURL?: string };
-    if (!data.signedURL) throw new ServiceUnavailableException('Enlace de evidencia inválido');
-    if (!data.signedURL.startsWith('/object/sign/custody-evidence/'))
-      throw new ServiceUnavailableException('Enlace de evidencia inválido');
-    return `${url.replace('/object/custody-evidence', '')}${data.signedURL}`;
+    return this.storage.signObject(path);
   }
 
   async uploadEvidence(user: string, campaignId: string, title: string, description: string,
@@ -254,13 +239,8 @@ export class CustodyService {
       await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
         { responsibleOrg: campaign.organization_id });
     });
-    const { url, key } = this.storage();
     const path = `${campaignId}/${randomUUID()}`;
-    const uploaded = await fetch(`${url}/${path}`, {
-      method: 'POST', headers: { Authorization: `Bearer ${key}`, apikey: key, 'Content-Type': mimeType, 'x-upsert': 'false' },
-      body: new Uint8Array(bytes), signal: AbortSignal.timeout(30000),
-    });
-    if (!uploaded.ok) throw new ServiceUnavailableException('No se pudo guardar el archivo privado');
+    await this.storage.putObject(path, mimeType, bytes);
     try {
       return await this.database.transaction(async (db) => {
         const campaign = await this.campaign(db, campaignId, true);
@@ -276,9 +256,7 @@ export class CustodyService {
       });
     } catch (error) {
       // A failed database write must not leave an untracked private upload.
-      const removed = await fetch(`${url}/${path}`, { method: 'DELETE',
-        headers: { Authorization: `Bearer ${key}`, apikey: key }, signal: AbortSignal.timeout(10000) });
-      if (!removed.ok) throw new ServiceUnavailableException('No se pudo registrar la evidencia; limpieza pendiente');
+      await this.storage.deleteObject(path);
       throw error;
     }
   }

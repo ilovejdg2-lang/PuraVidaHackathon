@@ -11,11 +11,11 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MaterialContributionDetail } from "@humanitarian-platform/shared";
-import { CORA_LOADING, CoraLoading } from "../../../../../../../src/components/CoraLoading";
-import { SiteHeader } from "../../../../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../../../../src/auth/useSessionProfile";
 import { getMyMaterialContribution } from "../../../../../../../src/materials/api";
-import { QrLabel } from "../../../../../../../src/materials/QrLabel";
+import { QrLabel } from "../../../../../../../src/materials/atoms/QrLabel";
 import { unitLabel } from "../../../../../../../src/materials/labels";
 
 export default function LabelsPrintView({

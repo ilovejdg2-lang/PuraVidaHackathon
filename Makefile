@@ -15,7 +15,10 @@ PNPM_VER ?= 11.1.2
 NODE_BASE ?= docker.io/library/node:24-alpine
 NODE_IMAGE ?= localhost/puravida-node:24-alpine
 NODE_CONTAINERFILE ?= $(ROOT)/.agents/containers/node.Containerfile
-RUST_IMAGE ?= docker.io/library/rust:1.85-bookworm
+# Imagen oficial de Stellar Foundation (SEP-58): Rust + wasm32v1-none + CLI
+# stellar + runtime libs (libdbus-1-3, libssl3, libudev1). Ver
+# docs/journal/findings/2026-12-07/02-stellar-cli-official-image-libdbus.md.
+RUST_IMAGE ?= docker.io/stellar/stellar-cli:30.0.1
 HOLOCRON_NAME ?= puravida-holocron
 HOLOCRON_PORT ?= 5173
 WEB_NAME ?= puravida-web
@@ -76,7 +79,7 @@ sync-agents:
 	@echo "sync-agents OK"
 
 symlink-build:
-	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" "$(ROOT)"
+	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" link "$(ROOT)"
 
 lint-shell:
 	@bash "$(ROOT)/scripts/lint/check-no-devnull-redirects.sh" \
@@ -101,7 +104,15 @@ image-node:
 		| tee "$(LOG_DIR)/make-image-node-verify.out"
 	@echo "image-node OK → $(NODE_IMAGE) (alpine + bash)"
 
-doctor: sync-agents image-node
+image-rust:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) pull $(RUST_IMAGE) \
+		> "$(LOG_DIR)/make-image-rust.out" 2> "$(LOG_DIR)/make-image-rust.err"
+	@$(PODMAN) run --rm --entrypoint stellar $(RUST_IMAGE) --version \
+		| tee "$(LOG_DIR)/make-image-rust-verify.out"
+	@echo "image-rust OK → $(RUST_IMAGE) (oficial, SEP-58)"
+
+doctor: sync-agents image-node image-rust
 	@mkdir -p "$(LOG_DIR)"
 	@echo "== doctor (Podman rootless dogfood) =="
 	@command -v $(PODMAN)
@@ -120,6 +131,8 @@ doctor: sync-agents image-node
 
 install: symlink-build
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm install --frozen-lockfile
+	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" verify "$(ROOT)"
+	@echo "install OK (cache verified)"
 
 tokens:
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm tokens:build
@@ -145,11 +158,11 @@ application: domain
 infra-onchain: contracts-check contracts-build
 	@echo "infra-onchain (contracts) OK (Podman)"
 
-contracts-check:
+contracts-check: image-rust
 	@RUST_IMAGE=$(RUST_IMAGE) $(PODMAN_RUST) cargo check --workspace --all-targets
 	@echo "contracts-check OK (Podman)"
 
-contracts-build:
+contracts-build: image-rust
 	@RUST_IMAGE=$(RUST_IMAGE) $(PODMAN_RUST) stellar contract build
 	@echo "contracts-build OK (Podman)"
 
@@ -220,21 +233,35 @@ lint: install
 typecheck: install tokens
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm typecheck
 
-dev-web: tokens domain
+dev-web-up: tokens domain
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) \
 		--detach $(WEB_NAME) --publish $(WEB_PORT):$(WEB_PORT) \
 		pnpm --filter @humanitarian-platform/web exec next dev --hostname 0.0.0.0 --port $(WEB_PORT)
 	@echo "web Podman → http://127.0.0.1:$(WEB_PORT)  (name=$(WEB_NAME))"
 
-dev-api: domain
+dev-web-down:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) rm -f $(WEB_NAME) >"$(LOG_DIR)/make-devweb-down.out" 2>"$(LOG_DIR)/make-devweb-down.err" || true
+	@echo "web down ($(WEB_NAME))"
+
+dev-web: dev-web-up
+
+dev-api-up: domain infra-ts
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) \
 		--detach $(API_NAME) --publish $(API_PORT):$(API_PORT) \
 		pnpm --filter @humanitarian-platform/api exec nest start --watch
 	@echo "api Podman → http://127.0.0.1:$(API_PORT)  (name=$(API_NAME))"
 
+dev-api-down:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) rm -f $(API_NAME) >"$(LOG_DIR)/make-devapi-down.out" 2>"$(LOG_DIR)/make-devapi-down.err" || true
+	@echo "api down ($(API_NAME))"
+
+dev-api: dev-api-up
+
 dev: tokens domain infra-ts
-	@$(MAKE) dev-api
-	@$(MAKE) dev-web
+	@$(MAKE) dev-api-up
+	@$(MAKE) dev-web-up
 	@echo "dev OK — web :$(WEB_PORT) api :$(API_PORT) (Podman rootless)"
 
 down:
@@ -251,7 +278,8 @@ verify: doctor tokens domain infra-ts presentation application infra-onchain con
 # Docs Holocron stays on make docs-bootstrap
 bootstrap: doctor install tokens domain infra-ts presentation application infra-onchain contracts-test
 	@$(MAKE) stellar-up
-	@$(MAKE) dev
+	@$(MAKE) dev-api-up
+	@$(MAKE) dev-web-up
 	@echo "bootstrap LOCAL OK — Podman rootless dogfood"
 	@echo "  apps/web:     http://127.0.0.1:$(WEB_PORT)  ($(WEB_NAME))"
 	@echo "  apps/api:     http://127.0.0.1:$(API_PORT)  ($(API_NAME))"

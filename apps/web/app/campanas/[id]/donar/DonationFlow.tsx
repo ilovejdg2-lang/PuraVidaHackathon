@@ -19,10 +19,10 @@ import {
 } from "@humanitarian-platform/shared";
 import { AccountWalletProvider } from "../../../cuenta/wallet";
 import { api } from "../../../cuenta/api";
-import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
+import { ContactProfileForm } from "../../../../src/auth/organisms/ContactProfileForm";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
-import { CORA_LOADING, CoraLoading } from "../../../../src/components/CoraLoading";
-import { SiteHeader } from "../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../src/platform/organisms/SiteHeader";
 import { getCampaign } from "../../../../src/campaigns/api";
 import { USDC_ISSUER } from "@humanitarian-platform/shared";
 import { analytics } from "../../../../src/lib/analytics";

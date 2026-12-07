@@ -29,7 +29,7 @@ import type {
   CampaignStatus,
   EscrowPrepStatus,
 } from "@humanitarian-platform/shared";
-import { SiteHeader } from "../../src/components/SiteHeader";
+import { SiteHeader } from "../../src/platform/organisms/SiteHeader";
 import { CampaignApiError } from "../../src/campaigns/api";
 import { statusLabel, escrowLabel } from "../../src/campaigns/labels";
 import {

@@ -5,10 +5,10 @@ import { Alert, Box, Button, Typography } from "@mui/material";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import type { CampaignDetail } from "@humanitarian-platform/shared";
-import { CORA_LOADING, CoraLoading } from "../../../../../src/components/CoraLoading";
-import { SiteHeader } from "../../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
-import { CampaignForm } from "../../../../../src/campaigns/CampaignForm";
+import { CampaignForm } from "../../../../../src/campaigns/organisms/CampaignForm";
 import {
   CampaignApiError,
   getMyCampaign,

@@ -17,5 +17,36 @@
     "Molecules",
     "Organisms",
     "Templates"
-  ]
+  ],
+  "componentsRoot": "src",
+  "atomicTaxonomy": {
+    "Platform": {
+      "Atoms": { "path": "platform/atoms" },
+      "Molecules": { "path": "platform/molecules" },
+      "Organisms": { "path": "platform/organisms" }
+    },
+    "Auth": {
+      "Atoms": { "path": "auth/atoms" },
+      "Molecules": { "path": "auth/molecules" },
+      "Organisms": { "path": "auth/organisms" }
+    },
+    "Campaigns": {
+      "Molecules": { "path": "campaigns/molecules" },
+      "Organisms": { "path": "campaigns/organisms" }
+    },
+    "Materials": {
+      "Atoms": { "path": "materials/atoms" }
+    },
+    "Escrow": {
+      "Organisms": { "path": "escrow/organisms" }
+    },
+    "Map": {
+      "Organisms": { "path": "map/organisms" }
+    },
+    "Transparency": {},
+    "Home": {
+      "Molecules": { "path": "home/molecules" },
+      "Organisms": { "path": "home/organisms" }
+    }
+  }
 }

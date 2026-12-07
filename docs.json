@@ -77,6 +77,7 @@
             "expanded": true,
             "pages": [
               "how-to/stellar/clone-checklist",
+              "how-to/stellar/testnet-gaddress-cli",
               "how-to/stellar/local-network",
               "how-to/stellar/contract-testing",
               "how-to/stellar/unit-tests",
@@ -91,6 +92,30 @@
         ]
       },
       {
+        "tab": "Bitácora de la Hackathón",
+        "icon": "clipboard",
+        "groups": [
+          {
+            "group": "2026-12-05",
+            "expanded": true,
+            "pages": [
+              "docs/journal/findings/2026-12-05/01-db-escrow-web-to-api",
+              "docs/journal/findings/2026-12-05/02-build-cache-no-next-symlink",
+              "docs/journal/findings/2026-12-05/03-neon-database",
+              "docs/journal/findings/2026-12-05/04-data-adapters-port-adapter",
+              "docs/journal/findings/2026-12-05/05-deployment-topology",
+              "docs/journal/findings/2026-12-05/06-oauth-github-first-gcp-later",
+              "docs/journal/findings/2026-12-05/07-stellar-cli-local-podman-fixes"
+            ]
+          },
+          {
+            "group": "2026-12-07",
+            "expanded": true,
+            "pages": ["docs/journal/findings/2026-12-07/01-hackathon-bitacora-gaddress"]
+          }
+        ]
+      },
+      {
         "tab": "Desarrollo",
         "icon": "server",
         "groups": [
@@ -101,7 +126,6 @@
               "engineering/architecture/key-concepts",
               "docs/adr/0001-clean-architecture-layers-cavos-minimal",
               "docs/engineering/adapters",
-              "docs/engineering/findings/2026-12-05",
               "docs/engineering/local-contract-testing",
               "docs/engineering/git-workflow",
               "docs/engineering/patterns"

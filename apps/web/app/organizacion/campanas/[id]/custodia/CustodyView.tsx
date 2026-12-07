@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import { Alert, Box, Button, Checkbox, Container, FormControl, FormControlLabel, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from "@mui/material";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
-import { SiteHeader } from "../../../../../src/components/SiteHeader";
+import { SiteHeader } from "../../../../../src/platform/organisms/SiteHeader";
 import { custodyAction, createEvidence, listDisbursements, listSuppliers, uploadCustodyEvidence,
   type CustodyBalances, type CustodyBuild, type CustodyResult, type Disbursement, type Evidence, type Supplier } from "../../../../../src/transparency/api";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Alert, Button, Stack } from "@mui/material";
-import { CORA_LOADING, CoraLoading } from "../components/CoraLoading";
+import { CORA_LOADING, CoraLoading } from "../platform/molecules/CoraLoading";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSessionProfile } from "./useSessionProfile";
