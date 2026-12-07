@@ -24,6 +24,7 @@ export default defineMain({
   ],
   "framework": getAbsolutePath('@storybook/nextjs-vite'),
   "staticDirs": [
-    "../public"
+    "../public",
+    { "from": "../../../design", "to": "/design" }
   ]
 });
