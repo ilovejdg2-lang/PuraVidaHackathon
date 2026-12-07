@@ -33,7 +33,7 @@ La topología Vercel + Render + Neon + Auth.js MUST estar documentada.
 
 #### Scenario: Documento de despliegue
 
-- **WHEN** se abre `how-to/deployment.md`
+- **WHEN** se abre `docs/how-to/deployment.md`
 - **THEN** SHALL describir capas y env cross-service
 
 ### Requirement: Helper de database branching de Neon

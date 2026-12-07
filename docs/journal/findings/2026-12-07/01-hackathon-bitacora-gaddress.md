@@ -40,4 +40,4 @@ no requiere GCP ni cuenta real. Queda pendiente el tramo de OAuth Google (sesió
 
 ## Cómo reproducir
 
-Ver el how-to: `how-to/stellar/testnet-gaddress-cli.md`.
+Ver el how-to: `docs/how-to/stellar/testnet-gaddress-cli.md`.

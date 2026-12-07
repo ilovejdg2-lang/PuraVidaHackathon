@@ -39,55 +39,61 @@
           {
             "group": "Empezar",
             "expanded": true,
-            "pages": ["how-to/getting-started/index"]
+            "pages": [
+              "docs/how-to/getting-started/index"
+            ]
           },
           {
             "group": "Materiales",
             "expanded": true,
             "pages": [
-              "how-to/materials/index",
-              "how-to/materials/material-tracking",
-              "how-to/materials/etiquetas-qr",
-              "how-to/materials/apply-migrations"
+              "docs/how-to/materials/index",
+              "docs/how-to/materials/material-tracking",
+              "docs/how-to/materials/etiquetas-qr",
+              "docs/how-to/materials/apply-migrations"
             ]
           },
           {
             "group": "Despliegue",
             "expanded": true,
             "pages": [
-              "how-to/deployment",
-              "how-to/database/neon-postgres"
+              "docs/how-to/deployment",
+              "docs/how-to/database/neon-postgres"
             ]
           },
           {
             "group": "Analytics",
             "expanded": true,
             "pages": [
-              "how-to/analytics/index",
-              "how-to/analytics/posthog"
+              "docs/how-to/analytics/index",
+              "docs/how-to/analytics/posthog"
             ]
           },
           {
             "group": "Base de datos / Neon",
             "expanded": true,
-            "pages": ["how-to/database/neon-postgres"]
+            "pages": [
+              "docs/how-to/database/neon-postgres"
+            ]
           },
           {
             "group": "Stellar / Soroban",
             "expanded": true,
             "pages": [
-              "how-to/stellar/clone-checklist",
-              "how-to/stellar/testnet-gaddress-cli",
-              "how-to/stellar/local-network",
-              "how-to/stellar/contract-testing",
-              "how-to/stellar/unit-tests",
-              "how-to/stellar/economic-donations",
-              "how-to/stellar/trustless-work-escrow"
+              "docs/how-to/stellar/clone-checklist",
+              "docs/how-to/stellar/testnet-gaddress-cli",
+              "docs/how-to/stellar/local-network",
+              "docs/how-to/stellar/contract-testing",
+              "docs/how-to/stellar/unit-tests",
+              "docs/how-to/stellar/economic-donations",
+              "docs/how-to/stellar/trustless-work-escrow"
             ]
           },
           {
             "group": "Playbooks",
-            "pages": ["playbooks/index"]
+            "pages": [
+              "playbooks/index"
+            ]
           }
         ]
       },
@@ -111,7 +117,9 @@
           {
             "group": "2026-12-07",
             "expanded": true,
-            "pages": ["docs/journal/findings/2026-12-07/01-hackathon-bitacora-gaddress"]
+            "pages": [
+              "docs/journal/findings/2026-12-07/01-hackathon-bitacora-gaddress"
+            ]
           }
         ]
       },
@@ -124,7 +132,7 @@
             "expanded": true,
             "pages": [
               "engineering/architecture/key-concepts",
-              "docs/adr/0001-clean-architecture-layers-cavos-minimal",
+              "docs/engineering/adr/0001-clean-architecture-layers-cavos-minimal",
               "docs/engineering/adapters",
               "docs/engineering/local-contract-testing",
               "docs/engineering/git-workflow",
@@ -140,7 +148,9 @@
           },
           {
             "group": "Diseño",
-            "pages": ["design/README"]
+            "pages": [
+              "design/README"
+            ]
           }
         ]
       },
@@ -172,7 +182,9 @@
         "groups": [
           {
             "group": "Business Brain",
-            "pages": ["business/index"]
+            "pages": [
+              "business/index"
+            ]
           },
           {
             "group": "01 — Problema e hipótesis",
@@ -258,7 +270,7 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "/how-to/getting-started"
+      "destination": "/docs/how-to/getting-started"
     }
   ]
 }

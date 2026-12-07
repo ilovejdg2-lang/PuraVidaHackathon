@@ -13,11 +13,11 @@ description: Dónde vive cada capa del monorepo y cómo se conectan web, API y c
 | Contratos Soroban | `contracts/*` | Lógica on-chain en Rust — **no** bajo `apps/` |
 | Tokens de diseño | `design/tokens.json` | Paleta en grises → Holocron, MUI y diagramas |
 
-Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo). Decisión formal: [ADR 0001](../../docs/adr/0001-clean-architecture-layers-cavos-minimal.md).
+Más narrativa de producto: [Arquitectura de capas](../../business/02-solucion-validacion/18-arquitectura-capas-monorepo). Decisión formal: [ADR 0001](../../docs/engineering/docs/engineering/adr/0001-clean-architecture-layers-cavos-minimal.md).
 
 ## Passphrase en Stellar
 
-Cada red tiene un passphrase público (en local: `Standalone Network ; February 2017`). La fecha en el texto es **convención de nombre**, no caducidad. [Explicación en el how-to](../../how-to/stellar/local-network#por-qué-el-passphrase-lleva-february-2017).
+Cada red tiene un passphrase público (en local: `Standalone Network ; February 2017`). La fecha en el texto es **convención de nombre**, no caducidad. [Explicación en el how-to](../../docs/how-to/stellar/local-network#por-qué-el-passphrase-lleva-february-2017).
 
 ```mermaid
 flowchart TB

@@ -3,7 +3,7 @@
 Documento de trabajo: qué se probó, cómo, resultados y hallazgos del **testing
 local de contracts** (`contracts/*`, Soroban/Rust) en este monorepo.
 
-Referencia de técnicas: [how-to/stellar/contract-testing](../../how-to/stellar/contract-testing)
+Referencia de técnicas: [docs/how-to/stellar/contract-testing](../../docs/how-to/stellar/contract-testing)
 (unit → mocking → auth/events → integration → fork/fuzz/differential/mutation/coverage/ledger snapshots).
 
 ## Entorno / tooling

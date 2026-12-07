@@ -13,7 +13,7 @@ pnpm bootstrap:start    # además levanta web :3000 + api :3001 y espera /v1/hea
 
 Con Podman rootless (Linux/WSL): `make bootstrap`. Sin Make en Windows: usá `pnpm bootstrap`.
 
-Despliegue: [how-to/deployment.md](how-to/deployment.md) — Vercel (web) + Render (API) + Neon (Postgres). Auth.js GitHub/Google; `AUTH_SECRET` compartido.
+Despliegue: [docs/how-to/deployment.md](docs/how-to/deployment.md) — Vercel (web) + Render (API) + Neon (Postgres). Auth.js GitHub/Google; `AUTH_SECRET` compartido.
 
 ## Requisitos previos
 
@@ -108,7 +108,7 @@ Documentación de negocio bajo `business/` (Holocron tab **Modelo de Negocio**):
 
 Corte de bienes (Nest + Supabase, sin Stellar en el camino):
 
-- How-to: `how-to/materials/` (hub, dogfood, etiquetas, migraciones)
+- How-to: `docs/how-to/materials/` (hub, dogfood, etiquetas, migraciones)
 - API: `api/materials.md`
 - OpenSpec: `openspec/changes/material-tracking-chat-geo` · spec `openspec/specs/material-tracking/`
 - Evidencia local: `.agents/evidence/material-tracking-20261205/` (gitignored si aplica)
@@ -119,7 +119,7 @@ Códigos públicos: aporte `PV-…`, paquete/etiqueta `PK-…`. Correo por zona 
 
 La API conecta a Postgres vía `DATABASE_URL` (`packages/shared/src/postgres.ts`). Puede apuntar a la DB alojada en Supabase o a **Neon**. El auth sigue en Supabase (temporal) y requiere `SUPABASE_URL`.
 
-- Cómo preparar Neon y aplicar migraciones: [how-to/database/neon-postgres](how-to/database/neon-postgres).
+- Cómo preparar Neon y aplicar migraciones: [docs/how-to/database/neon-postgres](docs/how-to/database/neon-postgres).
 - Migraciones en `supabase/migrations/*.sql`; aplicar con `node apps/api/scripts/apply-neon-migrations.mjs`.
 - Templates de env: `infra/neon/.env.example`.
 
@@ -131,7 +131,7 @@ La API conecta a Postgres vía `DATABASE_URL` (`packages/shared/src/postgres.ts`
 
 ## Despliegue
 
-Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + **Neon (DB)** + **Auth.js**. Detalle en [how-to/deployment.md](how-to/deployment.md); config en `infra/`.
+Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + **Neon (DB)** + **Auth.js**. Detalle en [docs/how-to/deployment.md](docs/how-to/deployment.md); config en `infra/`.
 
 | Capa | Plataforma | Config |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + *
 ## Stellar / testnet local
 
 - CLI local instalado (`stellar 25.1.0`). El contenedor Rust (`make contracts-test/build`) instala `stellar-cli 30.0.1` en caché.
-- Testnet local: `make stellar-up` (Podman rootless + `stellar/quickstart`, `:8000`). Alternativa CLI `stellar container start` (asume Docker). Ver `how-to/stellar/local-network.md`.
+- Testnet local: `make stellar-up` (Podman rootless + `stellar/quickstart`, `:8000`). Alternativa CLI `stellar container start` (asume Docker). Ver `docs/how-to/stellar/local-network.md`.
 
 ## Documentación de hallazgos
 
@@ -206,6 +206,6 @@ pnpm build
 
 ## Contratos
 
-`contracts/donation-manager` es plantilla oficial (`hello`). `DonationManager` real = issue de equipo. Testing según [contract-testing](how-to/stellar/contract-testing) (unit → mocking/auth/events → integration → técnicas pesadas).
+`contracts/donation-manager` es plantilla oficial (`hello`). `DonationManager` real = issue de equipo. Testing según [contract-testing](docs/how-to/stellar/contract-testing) (unit → mocking/auth/events → integration → técnicas pesadas).
 
 **Comando (scripts):** `make contracts-test` (alias `cargo test --workspace`). El suite de contracts incluye unit tests de `hello` y un test de referencia con snapshot (`test_snapshots/reference/hello_snapshot.1.json`) que congela el comportamiento on-chain. Detalles en [engineering/local-contract-testing](docs/engineering/local-contract-testing.md).

@@ -8,7 +8,7 @@ para el provisionamiento y secretos.
 
 - Nueva capa `infra/`: `vercel`, `render`, `neon`, `auth`, `gcp` con config, README
   y `.env.example`.
-- Topología y env cross-service en `how-to/deployment.md`.
+- Topología y env cross-service en `docs/how-to/deployment.md`.
 - Auth: Auth.js v5 con **GitHub primero**; Google/GCP documentado como siguiente paso.
 - Neon: CLI `neonctl`, database branching (`branch.sh`, `branching.md`) y scaffold de
   provisionamiento OpenTofu (`infra/neon/opentofu/`).

@@ -13,4 +13,4 @@ description: Hallazgo 2026-12-05 — Vercel + Render + Neon + Auth.js.
 | Base de datos | Neon | Postgres compatible; misma SQL. |
 | Auth | Auth.js v5 | Vive en la app Next; el API verifica el JWT (`AUTH_SECRET` compartido). |
 
-Detalle en `how-to/deployment.md`; config en `infra/` (`infra/vercel`, `infra/render`, `infra/neon`, `infra/auth`, `infra/gcp`).
+Detalle en `docs/how-to/deployment.md`; config en `infra/` (`infra/vercel`, `infra/render`, `infra/neon`, `infra/auth`, `infra/gcp`).
