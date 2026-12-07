@@ -10,13 +10,13 @@ style: |
     font-size: 15pt;
   }
   section {
-    background-color: #ffffff;
+    background-color: #EFEFE7; /* brand.marfil */
   }
   h1 {
-    color: #333333;
+    color: #191919; /* brand.negro */
   }
   h2 {
-    color: #555555;
+    color: #554D42; /* brand.texto-suave */
   }
   .columns {
     display: grid;
@@ -24,23 +24,23 @@ style: |
     gap: 1rem;
   }
   .highlight {
-    color: #0066cc;
+    color: #BD4831; /* brand.arcilla */
     font-weight: bold;
   }
   .quote {
     font-style: italic;
-    border-left: 4px solid #ccc;
+    border-left: 4px solid #CEC9BB; /* brand.borde */
     padding-left: 1em;
     margin-left: 1em;
   }
   .evidence {
-    background-color: #f8f8f8;
-    border-left: 4px solid #0066cc;
+    background-color: #F9F8F3; /* brand.blanco-calido */
+    border-left: 4px solid #FF6743; /* brand.terracota */
     padding: 0.5em 1em;
     margin: 1em 0;
   }
   .urgent {
-    color: #cc0000;
+    color: #BD4831; /* brand.arcilla */
     font-weight: bold;
   }
 ---
@@ -215,28 +215,28 @@ Equipo CORA | Hackathón Stellar 2026
 
 <table style="width: 100%; border-collapse: collapse; margin-top: 1em;">
   <tr>
-    <th style="border: 1px solid #ddd; padding: 8px; background-color: #f2f2f2;">Beneficios Prioritarios</th>
-    <th style="border: 1px solid #ddd; padding: 8px; background-color: #f2f2f2;">Nosotros</th>
-    <th style="border: 1px solid #ddd; padding: 8px; background-color: #f2f2f2;">Crowdfunding tradicional</th>
-    <th style="border: 1px solid #ddd; padding: 8px; background-color: #f2f2f2;">SDP / rails</th>
+    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #DEDACB;">Beneficios Prioritarios</th>
+    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #DEDACB;">Nosotros</th>
+    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #DEDACB;">Crowdfunding tradicional</th>
+    <th style="border: 1px solid #CEC9BB; padding: 8px; background-color: #DEDACB;">SDP / rails</th>
   </tr>
   <tr>
-    <td style="border: 1px solid #ddd; padding: 8px;"><strong>Desembolso con evidencia</strong></td>
-    <td style="border: 1px solid #ddd; padding: 8px; background-color: #e6ffe6;">100%</td>
-    <td style="border: 1px solid #ddd; padding: 8px;">20%</td>
-    <td style="border: 1px solid #ddd; padding: 8px;">40%</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;"><strong>Desembolso con evidencia</strong></td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743;">100%</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;">20%</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;">40%</td>
   </tr>
   <tr>
-    <td style="border: 1px solid #ddd; padding: 8px;"><strong>Custodia on-chain</strong></td>
-    <td style="border: 1px solid #ddd; padding: 8px; background-color: #e6ffe6;">Sí</td>
-    <td style="border: 1px solid #ddd; padding: 8px;">No</td>
-    <td style="border: 1px solid #ddd; padding: 8px;">Sí</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;"><strong>Custodia on-chain</strong></td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743;">Sí</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;">No</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;">Sí</td>
   </tr>
   <tr>
-    <td style="border: 1px solid #ddd; padding: 8px;"><strong>Aprobación multi-firmante</strong></td>
-    <td style="border: 1px solid #ddd; padding: 8px; background-color: #e6ffe6;">Sí</td>
-    <td style="border: 1px solid #ddd; padding: 8px;">No</td>
-    <td style="border: 1px solid #ddd; padding: 8px;">No</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;"><strong>Aprobación multi-firmante</strong></td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px; background-color: #FF6743;">Sí</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;">No</td>
+    <td style="border: 1px solid #CEC9BB; padding: 8px;">No</td>
   </tr>
 </table>
 
