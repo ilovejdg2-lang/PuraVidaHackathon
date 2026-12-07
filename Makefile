@@ -15,7 +15,10 @@ PNPM_VER ?= 11.1.2
 NODE_BASE ?= docker.io/library/node:24-alpine
 NODE_IMAGE ?= localhost/puravida-node:24-alpine
 NODE_CONTAINERFILE ?= $(ROOT)/.agents/containers/node.Containerfile
-RUST_IMAGE ?= docker.io/library/rust:1.85-bookworm
+# Imagen oficial de Stellar Foundation (SEP-58): Rust + wasm32v1-none + CLI
+# stellar + runtime libs (libdbus-1-3, libssl3, libudev1). Ver
+# docs/journal/findings/2026-12-07/02-stellar-cli-official-image-libdbus.md.
+RUST_IMAGE ?= docker.io/stellar/stellar-cli:30.0.1
 HOLOCRON_NAME ?= puravida-holocron
 HOLOCRON_PORT ?= 5173
 WEB_NAME ?= puravida-web
@@ -101,7 +104,15 @@ image-node:
 		| tee "$(LOG_DIR)/make-image-node-verify.out"
 	@echo "image-node OK → $(NODE_IMAGE) (alpine + bash)"
 
-doctor: sync-agents image-node
+image-rust:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) pull $(RUST_IMAGE) \
+		> "$(LOG_DIR)/make-image-rust.out" 2> "$(LOG_DIR)/make-image-rust.err"
+	@$(PODMAN) run --rm --entrypoint stellar $(RUST_IMAGE) --version \
+		| tee "$(LOG_DIR)/make-image-rust-verify.out"
+	@echo "image-rust OK → $(RUST_IMAGE) (oficial, SEP-58)"
+
+doctor: sync-agents image-node image-rust
 	@mkdir -p "$(LOG_DIR)"
 	@echo "== doctor (Podman rootless dogfood) =="
 	@command -v $(PODMAN)
@@ -145,11 +156,11 @@ application: domain
 infra-onchain: contracts-check contracts-build
 	@echo "infra-onchain (contracts) OK (Podman)"
 
-contracts-check:
+contracts-check: image-rust
 	@RUST_IMAGE=$(RUST_IMAGE) $(PODMAN_RUST) cargo check --workspace --all-targets
 	@echo "contracts-check OK (Podman)"
 
-contracts-build:
+contracts-build: image-rust
 	@RUST_IMAGE=$(RUST_IMAGE) $(PODMAN_RUST) stellar contract build
 	@echo "contracts-build OK (Podman)"
 
