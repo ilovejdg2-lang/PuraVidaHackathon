@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CORA_LOADING, CoraLoadingFallback } from "../../../../src/components/CoraLoading";
 import MaterialPledgeView from "./MaterialPledgeView";
 
 async function CampaignMaterialPledge({
@@ -16,7 +17,7 @@ export default function AportarPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Cargando aporte material…</p>}>
+    <Suspense fallback={<CoraLoadingFallback message={CORA_LOADING.info} />}>
       <CampaignMaterialPledge params={params} />
     </Suspense>
   );

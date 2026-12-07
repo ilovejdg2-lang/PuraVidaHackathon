@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CORA_LOADING, CoraLoadingFallback } from "../../src/components/CoraLoading";
 import { EscrowDemo } from "../../src/escrow/EscrowDemo";
 import { EscrowProduction } from "../../src/escrow/EscrowProduction";
 
@@ -13,7 +14,7 @@ export default function EscrowPage() {
     );
   }
   return (
-    <Suspense fallback={<main style={{ padding: 32 }}>Cargando escrow…</main>}>
+    <Suspense fallback={<CoraLoadingFallback message={CORA_LOADING.info} />}>
       {process.env.NODE_ENV === "development" ? <EscrowDemo /> : <EscrowProduction />}
     </Suspense>
   );

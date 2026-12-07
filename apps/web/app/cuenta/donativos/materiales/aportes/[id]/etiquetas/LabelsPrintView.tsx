@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MaterialContributionDetail } from "@humanitarian-platform/shared";
+import { CORA_LOADING, CoraLoading } from "../../../../../../../src/components/CoraLoading";
 import { SiteHeader } from "../../../../../../../src/components/SiteHeader";
 import { useSessionProfile } from "../../../../../../../src/auth/useSessionProfile";
 import { getMyMaterialContribution } from "../../../../../../../src/materials/api";
@@ -84,7 +85,7 @@ export default function LabelsPrintView({
             Imprimí esta hoja y pegá el QR, o escribí el código con marcador.
             En el punto de acopio leen una de las dos opciones. El QR no es GPS.
           </Alert>
-          {!ready && <Typography role="status">Consultando sesión…</Typography>}
+          {!ready && <CoraLoading message={CORA_LOADING.info} />}
           {ready && !session && (
             <Button
               component={Link}

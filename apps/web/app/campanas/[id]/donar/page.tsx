@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CORA_LOADING, CoraLoadingFallback } from "../../../../src/components/CoraLoading";
 import DonationView from "./DonationView";
 
 async function CampaignDonation({
@@ -16,7 +17,7 @@ export default function DonationPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<p>Cargando donativo…</p>}>
+    <Suspense fallback={<CoraLoadingFallback message={CORA_LOADING.info} />}>
       <CampaignDonation params={params} />
     </Suspense>
   );

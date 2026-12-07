@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MaterialPledgeDetail } from "@humanitarian-platform/shared";
+import { CORA_LOADING, CoraLoading } from "../../../../../src/components/CoraLoading";
 import { SiteHeader } from "../../../../../src/components/SiteHeader";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
 import {
@@ -78,7 +79,7 @@ export default function MaterialTrackingView({
           </Typography>
         )}
         <Box sx={{ mt: 3 }}>
-          {!ready && <Typography role="status">Consultando sesión…</Typography>}
+          {!ready && <CoraLoading message={CORA_LOADING.info} />}
           {ready && !session && (
             <Button
               component={Link}

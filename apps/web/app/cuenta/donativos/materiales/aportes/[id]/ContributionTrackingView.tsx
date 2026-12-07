@@ -15,6 +15,7 @@ import type {
   MaterialChatThread,
   MaterialContributionDetail,
 } from "@humanitarian-platform/shared";
+import { CORA_LOADING, CoraLoading } from "../../../../../../src/components/CoraLoading";
 import { SiteHeader } from "../../../../../../src/components/SiteHeader";
 import { useSessionProfile } from "../../../../../../src/auth/useSessionProfile";
 import {
@@ -109,7 +110,7 @@ export default function ContributionTrackingView({
           </Typography>
         )}
         <Box sx={{ mt: 3 }}>
-          {!ready && <Typography role="status">Consultando sesión…</Typography>}
+          {!ready && <CoraLoading message={CORA_LOADING.info} />}
           {ready && !session && (
             <Button
               component={Link}

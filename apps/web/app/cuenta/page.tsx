@@ -1,9 +1,10 @@
 import { Suspense } from "react";
+import { CORA_LOADING, CoraLoadingFallback } from "../../src/components/CoraLoading";
 import Account from "./account";
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<main style={{ padding: 32 }}>Cargando cuenta…</main>}>
+    <Suspense fallback={<CoraLoadingFallback message={CORA_LOADING.account} />}>
       <Account
         googleAuthReady={Boolean(
           process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,

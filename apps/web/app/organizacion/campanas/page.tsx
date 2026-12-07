@@ -8,6 +8,7 @@ import {
   escrowOperatorNextStep,
   type CampaignDetail,
 } from "@humanitarian-platform/shared";
+import { CORA_LOADING, CoraLoading, CoraLoadingFallback } from "../../../src/components/CoraLoading";
 import { SiteHeader } from "../../../src/components/SiteHeader";
 import { useSessionProfile } from "../../../src/auth/useSessionProfile";
 import {
@@ -148,7 +149,7 @@ function OrgCampaignsPage() {
             </Alert>
           )}
 
-          {!ready && <Typography role="status">Consultando sesión…</Typography>}
+          {!ready && <CoraLoading message={CORA_LOADING.info} />}
           {ready && !session && (
             <Alert
               severity="info"
@@ -170,7 +171,7 @@ function OrgCampaignsPage() {
             </Box>
           )}
           {notice && <Alert severity="info">{notice}</Alert>}
-          {loading && <Typography role="status">Cargando…</Typography>}
+          {loading && <CoraLoading message={CORA_LOADING.campaigns} />}
           {((error && !denied) || actionError) && (
             <Alert severity="error">{error || actionError}</Alert>
           )}
@@ -428,7 +429,7 @@ export default function OrgCampaignsPageSuspense() {
   return (
     <Suspense
       fallback={
-        <main style={{ padding: 32 }}>Cargando campañas de organización…</main>
+        <CoraLoadingFallback message={CORA_LOADING.campaigns} />
       }
     >
       <OrgCampaignsPage />

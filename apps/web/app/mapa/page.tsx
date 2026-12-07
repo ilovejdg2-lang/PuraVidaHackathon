@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { LATAM_COUNTRIES } from "@humanitarian-platform/shared";
+import { CORA_LOADING, CoraLoading } from "../../src/components/CoraLoading";
 import { SiteHeader } from "../../src/components/SiteHeader";
 import { useSessionProfile } from "../../src/auth/useSessionProfile";
 import {
@@ -273,7 +274,7 @@ export default function MapPage() {
 
           </Box>
         <Box sx={{ gridArea: "list" }} aria-live="polite">
-            {loading && <Typography role="status">Cargando mapa…</Typography>}
+            {loading && <CoraLoading message={CORA_LOADING.map} />}
             {error && (
               <Alert
                 severity="error"
@@ -347,24 +348,17 @@ export default function MapPage() {
           </Box>
 
         <Box sx={{ gridArea: "map" }}>
-          {!loading && !error ? (
-            <EmergenciesMap
-              items={mapped}
-              selectedId={selectedId}
-              focusCountry={country || null}
-              onSelect={setSelectedId}
-            />
-          ) : (
-            <Box
-              sx={{
-                minHeight: { xs: 280, lg: 551 },
-                border: "1px solid",
-                borderColor: "divider",
-                bgcolor: "#CED9D5",
-              }}
-              role="status"
-            />
-          )}
+          <EmergenciesMap
+            items={loading || error ? [] : mapped}
+            selectedId={selectedId}
+            focusCountry={country || null}
+            onSelect={setSelectedId}
+          />
+          {error ? (
+            <Typography sx={{ mt: 1, color: "text.secondary", fontSize: 13 }}>
+              El mapa base sigue disponible. Los marcadores aparecen cuando el listado de campañas responde.
+            </Typography>
+          ) : null}
         </Box>
       </Box>
     </Box>

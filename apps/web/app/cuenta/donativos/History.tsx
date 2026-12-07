@@ -9,6 +9,7 @@ import type {
   MaterialPledgeSummary,
 } from "@humanitarian-platform/shared";
 import { useSessionProfile } from "../../../src/auth/useSessionProfile";
+import { CORA_LOADING, CoraLoading } from "../../../src/components/CoraLoading";
 import { SiteHeader } from "../../../src/components/SiteHeader";
 import {
   listMyMaterialContributions,
@@ -142,6 +143,9 @@ function DonationHistory({ token }: { token: string }) {
   return (
     <Stack spacing={2}>
       {error && <Alert severity="error">{error}</Alert>}
+      {!error && (receiptId ? !receipt : !page) && (
+        <CoraLoading message={CORA_LOADING.donations} />
+      )}
       {receiptId && receipt?.id === receiptId && (
         <Box
           component="article"
@@ -297,8 +301,14 @@ function MaterialHistory({ token }: { token: string }) {
   const [items, setItems] = useState<MaterialPledgeSummary[]>([]);
   const [contributions, setContributions] = useState<MaterialContributionSummary[]>([]);
   const [error, setError] = useState("");
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const abort = new AbortController();
+    let pending = 2;
+    const mark = () => {
+      pending -= 1;
+      if (pending === 0 && !abort.signal.aborted) setLoaded(true);
+    };
     void listMyMaterialPledges(token, abort.signal)
       .then((pledges) => {
         if (!abort.signal.aborted) setItems(pledges.items);
@@ -306,14 +316,16 @@ function MaterialHistory({ token }: { token: string }) {
       .catch(() => {
         if (!abort.signal.aborted)
           setError("No se pudieron cargar los aportes materiales.");
-      });
+      })
+      .finally(mark);
     void listMyMaterialContributions(token, abort.signal)
       .then((next) => {
         if (!abort.signal.aborted) setContributions(next.items);
       })
       .catch(() => {
         if (!abort.signal.aborted) setContributions([]);
-      });
+      })
+      .finally(mark);
     return () => abort.abort();
   }, [token]);
 
@@ -322,6 +334,9 @@ function MaterialHistory({ token }: { token: string }) {
   return (
     <Stack spacing={2}>
       {error && <Alert severity="error">{error}</Alert>}
+      {!loaded && !error && <CoraLoading message={CORA_LOADING.donations} />}
+      {loaded && (
+      <>
       <Box sx={{ bgcolor: "background.default", border: 1, borderColor: "divider", px: { xs: 2, md: 3 }, py: 2.5 }}>
         <Typography sx={{ fontFamily: "var(--font-anton), Impact, sans-serif", fontSize: { xs: 36, md: 42 }, color: "secondary.main" }}>
           {total}
@@ -401,6 +416,8 @@ function MaterialHistory({ token }: { token: string }) {
           ))}
         </Stack>
       )}
+      </>
+      )}
     </Stack>
   );
 }
@@ -461,7 +478,7 @@ export default function History() {
           </Button>
         </Stack>
         <Box sx={{ mt: 3 }}>
-          {!ready && <Typography role="status">Consultando sesión…</Typography>}
+          {!ready && <CoraLoading message={CORA_LOADING.donations} />}
           {ready && !session && (
             <Button
               component={Link}

@@ -21,6 +21,7 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ContactProfileForm } from "../../src/auth/ContactProfileForm";
+import { CORA_LOADING, CoraLoading } from "../../src/components/CoraLoading";
 import { SiteHeader } from "../../src/components/SiteHeader";
 import { grayscaleTheme } from "../../src/theme/grayscaleTheme";
 import { AuthScreen } from "./AuthScreen";
@@ -215,7 +216,7 @@ export default function Account({ googleAuthReady }: { googleAuthReady: boolean 
   if (!mounted || !ready) {
     return (
       <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", px: 2, py: 6 }}>
-        <Typography role="status">Consultando sesión…</Typography>
+        <CoraLoading message={CORA_LOADING.account} size="page" />
       </Box>
     );
   }
@@ -264,7 +265,7 @@ export default function Account({ googleAuthReady }: { googleAuthReady: boolean 
           </Typography>
           <Box
             component="img"
-            src="/brand/hummingbird-orange.svg"
+            src="/brand/hummingbird-black.svg"
             alt=""
             sx={{
               width: { xs: 120, md: 180 },

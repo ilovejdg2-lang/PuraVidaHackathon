@@ -68,6 +68,7 @@ export function SiteHeader() {
             zIndex: 1,
             ...motionSx,
             "&:hover": { color: "secondary.main" },
+            "&:focus-visible": { outline: "2px solid #191919", outlineOffset: 3 },
           }}
         >
           <Box
@@ -215,6 +216,7 @@ function NavLink({
         textDecoration: "none",
         ...motionSx,
         "&:hover": { color: "secondary.main" },
+        "&:focus-visible": { outline: "2px solid #191919", outlineOffset: 3 },
         "&::after": {
           content: '""',
           position: "absolute",
