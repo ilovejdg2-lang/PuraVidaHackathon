@@ -63,3 +63,25 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+
+  # Proxy (apps/proxy) — Next.js con solo rutas API server-side (app/api/escrow/*).
+  # Despliegue: mismo runtime node + monorepo root que la API. `next start` corre
+  # en :3010 (PORT interno). No hay healthCheckPath: las rutas del proxy son POST
+  # /api/escrow/* sin endpoint GET idempotente; Render omite health checks si la
+  # clave falta. API_URL debe apuntar al servicio puravida-api (o su preview).
+  - type: web
+    name: puravida-proxy
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: corepack enable && corepack prepare pnpm@11.1.2 --activate && pnpm install --frozen-lockfile && pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/proxy build
+    startCommand: pnpm --filter @humanitarian-platform/proxy start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3010"
+      - key: API_URL
+        sync: false
+      - key: TRUSTLESS_WORK_API_KEY
+        sync: false

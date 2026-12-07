@@ -25,6 +25,8 @@ WEB_NAME ?= puravida-web
 WEB_PORT ?= 3000
 API_NAME ?= puravida-api
 API_PORT ?= 3001
+PROXY_NAME ?= puravida-proxy
+PROXY_PORT ?= 3010
 STELLAR_NAME ?= puravida-stellar
 STELLAR_PORT ?= 8000
 STELLAR_IMAGE ?= docker.io/stellar/quickstart:latest
@@ -38,7 +40,7 @@ PODMAN_STELLAR := bash "$(ROOT)/.agents/scripts/podman-stellar-quickstart.sh"
 	tokens domain presentation application infra-ts infra-onchain docs \
 	install build lint typecheck lint-shell \
 	sync-agents symlink-build image-node \
-	dev dev-web dev-api down \
+	dev dev-web dev-api dev-proxy-up dev-proxy-down down \
 	docs-up docs-down docs-logs docs-status \
 	stellar-up stellar-down stellar-status \
 	contracts-check contracts-build contracts-test
@@ -66,7 +68,7 @@ help:
 	@echo "  make docs-bootstrap | docs | docs-up | docs-down | docs-logs | docs-status"
 	@echo ""
 	@echo "Dev (contenedores)"
-	@echo "  make dev | dev-web | dev-api | down"
+	@echo "  make dev | dev-web | dev-api | dev-proxy-up | dev-proxy-down | down"
 	@echo "  make contracts-check | contracts-build"
 
 # ============================ LOCAL — doctor / bootstrap ============================
@@ -259,14 +261,26 @@ dev-api-down:
 
 dev-api: dev-api-up
 
+dev-proxy-up: tokens domain
+	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) \
+		--detach $(PROXY_NAME) --publish $(PROXY_PORT):$(PROXY_PORT) \
+		pnpm --filter @humanitarian-platform/proxy dev --hostname 0.0.0.0
+	@echo "proxy Podman → http://127.0.0.1:$(PROXY_PORT)  (name=$(PROXY_NAME))"
+
+dev-proxy-down:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) rm -f $(PROXY_NAME) >"$(LOG_DIR)/make-devproxy-down.out" 2>"$(LOG_DIR)/make-devproxy-down.err" || true
+	@echo "proxy down ($(PROXY_NAME))"
+
 dev: tokens domain infra-ts
 	@$(MAKE) dev-api-up
 	@$(MAKE) dev-web-up
-	@echo "dev OK — web :$(WEB_PORT) api :$(API_PORT) (Podman rootless)"
+	@$(MAKE) dev-proxy-up
+	@echo "dev OK — web :$(WEB_PORT) api :$(API_PORT) proxy :$(PROXY_PORT) (Podman rootless)"
 
 down:
 	@mkdir -p "$(LOG_DIR)"
-	@$(PODMAN) rm -f $(WEB_NAME) $(API_NAME) $(HOLOCRON_NAME) $(STELLAR_NAME) \
+	@$(PODMAN) rm -f $(WEB_NAME) $(API_NAME) $(PROXY_NAME) $(HOLOCRON_NAME) $(STELLAR_NAME) \
 		>"$(LOG_DIR)/make-down.out" 2>"$(LOG_DIR)/make-down.err" || true
 	@echo "down OK"
 
