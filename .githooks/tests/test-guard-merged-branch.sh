@@ -42,7 +42,8 @@ check() {
 
 # make_repo <dir> -> crea repo con origin y dev, main working tree en dev.
 make_repo() {
-  local sb="$1" main="$sb/main" origin="$sb/origin.git"
+  local sb="$1"
+  local main="$sb/main" origin="$sb/origin.git"
   git init -q -b dev "$main"
   git -C "$main" config user.email t@example.com
   git -C "$main" config user.name test

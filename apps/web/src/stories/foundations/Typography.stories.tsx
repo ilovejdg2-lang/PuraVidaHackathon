@@ -11,8 +11,13 @@ import { brandedTheme } from '../../theme/brandedTheme';
  * que cada nivel muestra su texto de ejemplo y la fuente real aplicada.
  */
 
+type VariantKey =
+  | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+  | 'body1'
+  | 'button';
+
 interface Specimen {
-  level: keyof typeof brandedTheme.typography;
+  level: VariantKey;
   text: string;
   font: 'Anton' | 'Inter';
 }
@@ -48,6 +53,7 @@ export const Scale: Story = {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {SPECIMENS.map(({ level, text, font }) => {
         const variant = brandedTheme.typography[level];
+        if (!variant) return null;
         return (
           <div key={level} style={{ borderBottom: '1px dashed var(--mui-palette-divider)', paddingBottom: 8 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, opacity: 0.6 }}>
