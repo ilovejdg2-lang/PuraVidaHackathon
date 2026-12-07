@@ -1,5 +1,5 @@
 IGNORE_GITIGNORED_FILES: true
-FILTER_REGEX_EXCLUDE: '(node_modules|\.next|dist|\.git|openspec/|business/|playbooks/|tokens/|docs-site/|\.agents/evidence/)/'
+FILTER_REGEX_EXCLUDE: '(node_modules|\.next|dist|\.git|openspec/|business/|playbooks/|tokens/|docs-site/|\.agents/evidence/|pnpm-lock\.yaml|pnpm-workspace\.yaml)(/|$)'
 
 ENABLE_LINTERS:
   - MARKDOWN_MARKDOWNLINT
