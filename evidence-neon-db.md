@@ -14,9 +14,9 @@ Preparar el backend para usar **Neon (Postgres)** como base de datos, sin cambia
 | --- | --- |
 | `.env.example` | `DATABASE_URL` documentada para apuntar a Neon; comentario sobre `DATABASE_SSL_CA`; se aclara que `SUPABASE_URL` se conserva para auth |
 | `README.md` | Nueva sección «Base de datos (Neon / Postgres)» con enlace al how-to y a la aplicación de migraciones |
-| `docs.json` | Grupo «Base de datos / Neon» en el tab How-to, apuntando a `how-to/database/neon-postgres` |
+| `docs.json` | Grupo «Base de datos / Neon» en el tab How-to, apuntando a `docs/how-to/database/neon-postgres` |
 | `apps/api/scripts/apply-neon-migrations.mjs` | **Nuevo** script que aplica todos los `supabase/migrations/*.sql` en orden |
-| `how-to/database/neon-postgres.md` | **Nuevo** how-to: conexión Neon, `DATABASE_URL`/`DATABASE_SSL_CA`, aplicación de migraciones, caveat `auth` y verificación |
+| `docs/how-to/database/neon-postgres.md` | **Nuevo** how-to: conexión Neon, `DATABASE_URL`/`DATABASE_SSL_CA`, aplicación de migraciones, caveat `auth` y verificación |
 
 **No tocado:** `supabase/migrations/*.sql` (SQL sin modificar), `apps/web`, migración del auth, queries/esquema.
 

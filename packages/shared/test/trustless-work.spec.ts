@@ -1,7 +1,9 @@
 import {
   address,
   amount,
+  assertBasisPoints,
   deployPayload,
+  feeFromBasisPoints,
   fundPayload,
   USDC_ISSUER,
 } from "../src/trustless-work.js";
@@ -107,6 +109,49 @@ describe("deployPayload", () => {
     expect(() =>
       deployPayload({ ...baseInput, approver: baseInput.signer }),
     ).toThrow("La organización beneficiaria no puede aprobar");
+  });
+
+  it("Given a platform fee override, When building the payload, Then it computes the fee from basis points", () => {
+    const payload = deployPayload({ ...baseInput, platformFeeBps: 250 });
+    expect(payload.platformFee).toBe(12.5); // 500 * 250 / 10000
+  });
+
+  it("Given an out-of-range platform fee, When building the payload, Then it throws", () => {
+    expect(() => deployPayload({ ...baseInput, platformFeeBps: 10001 })).toThrow(
+      "entre 0 y 10000",
+    );
+    expect(() => deployPayload({ ...baseInput, platformFeeBps: -1 })).toThrow(
+      "entre 0 y 10000",
+    );
+    expect(() => deployPayload({ ...baseInput, platformFeeBps: 5.5 })).toThrow(
+      "entre 0 y 10000",
+    );
+  });
+});
+
+describe("feeFromBasisPoints", () => {
+  it("Given a base amount and basis points, When computing, Then it returns the fee amount", () => {
+    expect(feeFromBasisPoints(100, 0)).toBe(0);
+    expect(feeFromBasisPoints(100, 150)).toBe(1.5);
+    expect(feeFromBasisPoints(100, 10000)).toBe(100);
+  });
+
+  it("Given an invalid bps, When computing, Then it throws", () => {
+    expect(() => feeFromBasisPoints(100, 10001)).toThrow();
+  });
+});
+
+describe("assertBasisPoints", () => {
+  it("Given a valid value, When validating, Then it returns it", () => {
+    expect(assertBasisPoints(0)).toBe(0);
+    expect(assertBasisPoints(10000)).toBe(10000);
+  });
+
+  it("Given an invalid value, When validating, Then it throws", () => {
+    expect(() => assertBasisPoints(-1)).toThrow();
+    expect(() => assertBasisPoints(10001)).toThrow();
+    expect(() => assertBasisPoints(1.5)).toThrow();
+    expect(() => assertBasisPoints(Number.NaN)).toThrow();
   });
 });
 

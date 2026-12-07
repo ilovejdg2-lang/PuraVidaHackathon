@@ -119,6 +119,38 @@ export class TransparencyService {
     };
   }
 
+  /**
+   * Métricas de impacto humanitario, derivadas de las tablas del módulo de
+   * transparencia (no financieras): cuánto se pagó a beneficiarios/proveedores
+   * y cuánta evidencia aprobada respalda la campaña.
+   */
+  private async impactCounts(db: PoolClient, campaignId: string) {
+    const confirmed = await db.query(
+      `select count(*)::int as total
+       from resq.campaign_disbursements
+       where campaign_id=$1 and status='confirmed'`,
+      [campaignId],
+    );
+    const suppliers = await db.query(
+      `select count(*)::int as total
+       from resq.campaign_disbursements
+       where campaign_id=$1 and status='confirmed'
+         and recipient_org_id is not null`,
+      [campaignId],
+    );
+    const evidences = await db.query(
+      `select count(*)::int as total
+       from resq.campaign_evidences
+       where campaign_id=$1 and review_status='approved'`,
+      [campaignId],
+    );
+    return {
+      disbursementsConfirmed: confirmed.rows[0]?.total ?? 0,
+      suppliersPaid: suppliers.rows[0]?.total ?? 0,
+      evidencesApproved: evidences.rows[0]?.total ?? 0,
+    };
+  }
+
   private async ensureSync(db: PoolClient, campaignId: string) {
     await db.query(
       `insert into resq.campaign_sync_state(campaign_id, sync_status, last_synced_at, source_note)
@@ -140,9 +172,11 @@ export class TransparencyService {
       const campaign = await this.publicCampaign(db, campaignId);
       const totals = await this.totals(db, campaignId);
       const sync = await this.ensureSync(db, campaignId);
+      const impact = await this.impactCounts(db, campaignId);
       const metrics = buildTransparencyMetrics({
         ...totals,
         goalAmount: formatMoney(parseMoney(String(campaign.goal_amount))),
+        impact,
       });
       const escrowContractId = campaign.escrow_contract_id as string | null;
       let contractExplorer: string | null = null;

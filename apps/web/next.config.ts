@@ -18,6 +18,10 @@ if (fs.existsSync(secretsPath)) {
 const stub = () => path.join(import.meta.dirname, "compat-router-stub.mjs");
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    const proxy = (process.env.NEXT_PUBLIC_PROXY_URL ?? "http://localhost:3010").replace(/\/$/, "");
+    return [{ source: "/api/auth/:path*", destination: `${proxy}/api/auth/:path*` }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   // @mui/material-nextjs (incl. v16-appRouter) importa `useRouter` desde

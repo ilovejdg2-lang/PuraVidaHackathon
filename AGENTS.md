@@ -212,7 +212,7 @@ Soroban paths.
 | Shared helpers | `packages/shared` materials / QR label / geo-mail |
 | Web donor | `/campanas/[id]/aportar`, `/cuenta/donativos` (Materiales), `…/aportes/[id]`, `…/etiquetas` |
 | Web org | `/organizacion/campanas/[id]/materiales` |
-| Docs | `how-to/materials/*`, `api/materials.md` |
+| Docs | `docs/how-to/materials/*`, `api/materials.md` |
 | OpenSpec | change `material-tracking-chat-geo`; main spec `openspec/specs/material-tracking/` |
 | Dogfood notes | `.agents/evidence/material-tracking-20261205/` |
 

@@ -7,7 +7,7 @@
 ## Alcance
 - Conexión: asegurarse de que la API usa `DATABASE_URL` (vía `packages/shared/src/postgres.ts` y `apps/api/src/identity/database.ts`) y que no hay dependencia del host de Supabase para la DB.
 - Migraciones: proveer un script/instrucciones para aplicar `supabase/migrations/*.sql` (SQL plano, compatible Postgres) a un proyecto Neon. No modificar el SQL.
-- Env/documentación: actualizar ejemplos de `.env`/docs (`how-to/`, `README.md`) con `DATABASE_URL` y `DATABASE_SSL_CA` de Neon, dejando claro que `SUPABASE_URL` sigue siendo necesario para auth.
+- Env/documentación: actualizar ejemplos de `.env`/docs (`docs/how-to/`, `README.md`) con `DATABASE_URL` y `DATABASE_SSL_CA` de Neon, dejando claro que `SUPABASE_URL` sigue siendo necesario para auth.
 - Verificación: `pnpm --filter @humanitarian-platform/api typecheck` verde; documentar el paso de aplicar migraciones. La verificación en vivo contra un proyecto Neon real queda pendiente de credenciales (externas).
 
 ## Fuera de alcance

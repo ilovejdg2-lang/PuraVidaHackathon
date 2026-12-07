@@ -23,4 +23,4 @@ Borrador para Humanitarian Platform, alineado al [JTBD de desembolsos](../01-pro
 
 ## Diferenciador
 
-Vincular **cada aporte económico** a una necesidad específica y un proceso de cumplimiento verificable (escrow Trustless Work + confirmación de org autorizada), sin sustituir autoridades ni sistemas humanitarios existentes.
+Demostrar el **desembolso con evidencia**: fondos liberados solo contra entrega verificada (fotos/PDF con hash) y aprobación independiente — no contra promesas. El escrow es el medio, la evidencia es el mensaje. Sin sustituir autoridades ni sistemas humanitarios existentes.

@@ -21,6 +21,7 @@
     "dev": "pnpm --filter \"./packages/*\" build && pnpm --parallel --filter @humanitarian-platform/web --filter @humanitarian-platform/api dev",
     "dev:web": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/web dev",
     "dev:api": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/api dev",
+    "dev:proxy": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/proxy dev",
     "build": "pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" build",
     "lint": "pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" lint",
     "typecheck": "pnpm --filter \"./packages/*\" build && pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" typecheck",

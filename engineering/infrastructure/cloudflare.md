@@ -60,7 +60,7 @@ Más contexto de arquitectura: [Arquitectura en capas](../../business/02-solucio
 | `apps/api` | `nest start --watch` | Detrás del mismo dominio en subruta o subdominio, **sin** Worker hasta diseño cerrado |
 | Contratos Soroban | Stellar local | No pasan por Cloudflare |
 
-Si solo quieres leer docs: [Empezar](../../how-to/getting-started/index) → `make docs-bootstrap`.
+Si solo quieres leer docs: [Empezar](../../docs/how-to/getting-started/index) → `make docs-bootstrap`.
 
 ## Paso a paso — zona y proxy (cualquier entorno)
 
@@ -158,7 +158,7 @@ Enlaces oficiales: [Límites Workers](https://developers.cloudflare.com/workers/
 ## Enlaces en este monorepo
 
 - [Conceptos clave](../architecture/key-concepts)
-- [Empezar en local](../../how-to/getting-started/index)
+- [Empezar en local](../../docs/how-to/getting-started/index)
 - [Tokens de diseño](../../tokens/README) — CSS generado para Holocron
 
 ## Referencias externas

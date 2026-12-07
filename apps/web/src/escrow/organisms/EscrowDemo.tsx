@@ -8,12 +8,13 @@ import { SiteHeader } from "../../platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../auth/useSessionProfile";
 import { updateCampaignEscrow } from "../../campaigns/api";
 import { fundPayload, USDC_ISSUER } from "@humanitarian-platform/shared";
+import { proxyBase } from "../../lib/api-config";
 
 type Build = { unsignedXdr: string; txHash: string; contractId?: string };
 type Submitted = { txHash: string; ledger: number; contractId?: string; code?: string };
 
 async function post<T>(path: string, body: unknown): Promise<T> {
-  const response = await fetch(`/api/escrow/${path}`, {
+  const response = await fetch(`${proxyBase()}/api/escrow/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

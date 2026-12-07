@@ -2,7 +2,7 @@ import {
   BadRequestException, ConflictException, ForbiddenException, Inject, Injectable,
   NotFoundException, ServiceUnavailableException,
 } from '@nestjs/common';
-import { formatMoney, parseMoney } from '@humanitarian-platform/shared';
+import { feeFromBasisPoints, formatMoney, parseMoney } from '@humanitarian-platform/shared';
 import { verifyPreparedTestnetTransaction } from '@humanitarian-platform/stellar';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
@@ -10,6 +10,7 @@ import { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
 import { CampaignsService } from '../campaigns/service.js';
 import { StoragePort, STORAGE_PORT } from '../storage/storage.js';
+import { PLATFORM_FEE_CONFIG, type PlatformFeeConfig } from './platform-fee.config.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
 
 type Campaign = { id: string; organization_id: string; escrow_contract_id: string | null; status: string };
@@ -22,6 +23,7 @@ export class CustodyService {
     @Inject(TrustlessWork) private readonly tw: TrustlessWork,
     @Inject(CampaignsService) private readonly campaigns: CampaignsService,
     @Inject(STORAGE_PORT) private readonly storage: StoragePort,
+    @Inject(PLATFORM_FEE_CONFIG) private readonly platformFee: PlatformFeeConfig,
   ) {}
 
   async prepareDeploy(user: string, id: string, roles: {
@@ -56,7 +58,8 @@ export class CustodyService {
         throw new BadRequestException('Meta fuera del rango seguro para USDC');
       const built = await this.tw.buildDeploy({
         signer: roles.signer, engagementId: id, title: campaign.name,
-        description: campaign.emergency_description, amount: Number(campaign.goal_amount), platformFee: 0,
+        description: campaign.emergency_description, amount: Number(campaign.goal_amount),
+        platformFee: feeFromBasisPoints(Number(campaign.goal_amount), this.platformFee.basisPoints),
         roles: { admin: roles.admin, serviceProviders: [roles.signer], receiver: roles.signer,
           approvers: [roles.approver], releaseSigners: [roles.releaseSigner],
           disputeResolvers: [roles.disputeResolver], platform: roles.platform },

@@ -37,6 +37,39 @@ describe("buildTransparencyMetrics", () => {
     expect(metrics.network).toBe("testnet");
   });
 
+  it("Given impact counts, When computing, Then they are carried into the metrics", () => {
+    const metrics = buildTransparencyMetrics({
+      raisedConfirmed: "100",
+      disbursedConfirmed: "30",
+      refundedConfirmed: "10",
+      goalAmount: "200",
+      impact: {
+        disbursementsConfirmed: 4,
+        suppliersPaid: 3,
+        evidencesApproved: 7,
+      },
+    });
+    expect(metrics.impact).toEqual({
+      disbursementsConfirmed: 4,
+      suppliersPaid: 3,
+      evidencesApproved: 7,
+    });
+  });
+
+  it("Given no impact counts, When computing, Then they default to zero", () => {
+    const metrics = buildTransparencyMetrics({
+      raisedConfirmed: "100",
+      disbursedConfirmed: "30",
+      refundedConfirmed: "10",
+      goalAmount: "200",
+    });
+    expect(metrics.impact).toEqual({
+      disbursementsConfirmed: 0,
+      suppliersPaid: 0,
+      evidencesApproved: 0,
+    });
+  });
+
   it("Given disbursements exceeding raised funds, When computing, Then custody is floored at zero", () => {
     const metrics = buildTransparencyMetrics({
       raisedConfirmed: "50",

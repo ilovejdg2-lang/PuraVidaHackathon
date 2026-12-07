@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { proxyBase } from "../../../../src/lib/api-config";
 import { useCavos } from "@cavos/kit/react";
 import {
   Alert,
@@ -89,7 +90,7 @@ async function escrow<T>(
   body: object,
   key?: string,
 ): Promise<T> {
-  const response = await fetch("/api/escrow/" + path, {
+  const response = await fetch(`${proxyBase()}/api/escrow/${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

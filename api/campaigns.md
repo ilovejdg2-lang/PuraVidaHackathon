@@ -38,7 +38,7 @@ El detalle de campaña también expone necesidades duales y puntos de entrega/co
 | GET | `/v1/campaigns/:id/needs` | Económicas + materiales (cobertura) |
 | GET | `/v1/campaigns/:id/material-points` | Dropoff / purchase (`demo` en Liberia) |
 
-Documentación del módulo completo: [api/materials](./materials). How-to: [materiales](../how-to/materials/index).
+Documentación del módulo completo: [api/materials](./materials). How-to: [materiales](../docs/how-to/materials/index).
 
 ## UI
 - `/campanas` listado público

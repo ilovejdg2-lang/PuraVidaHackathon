@@ -5,7 +5,7 @@
   ```bash
   node apps/api/scripts/apply-neon-migrations.mjs
   ```
-- Ver `how-to/database/neon-postgres.md`.
+- Ver `docs/how-to/database/neon-postgres.md`.
 
 ## Auth.js + Neon
 
