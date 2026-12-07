@@ -53,7 +53,7 @@ err="$LOG_DIR/podman-rust-${stamp}.err"
   -v "$CARGO_HOME_HOST:/cargo-home:Z" \
   -v "$STELLAR_PREFIX_HOST:/opt/stellar-cli:Z" \
   -w /work \
-  "$RUST_IMAGE" bash -lc "$inner" >"$out" 2>"$err"
+  "$RUST_IMAGE" bash -c "$inner" >"$out" 2>"$err"
 ec=$?
 cat "$out"
 if [[ -s "$err" ]]; then cat "$err" >&2; fi
