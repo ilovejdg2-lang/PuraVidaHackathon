@@ -2,6 +2,7 @@ import type { NextAuthConfig } from "next-auth";
 import { authjsProfileId } from "@humanitarian-platform/shared";
 import { decodeAuthJwt, encodeAuthJwt } from "./jwt";
 import { buildAuthProviders } from "./providers";
+import { googleWalletEnabled, googleWalletSubject, sealGoogleWalletProof } from "./cavos-google";
 
 /** Session lifetime — the JWT `exp` claim the API trusts. */
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
@@ -30,7 +31,7 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
  * profiles — each provider:subject pair is a distinct identity.
  *
  * Providers are included only when both `AUTH_*_ID` and `AUTH_*_SECRET` are
- * set. Cavos wallet login stays independent (see CavosSessionProvider).
+ * set. The Google proof for Cavos stays sealed inside the session cookie.
  */
 export const authConfig: NextAuthConfig = {
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE },
@@ -54,7 +55,7 @@ export const authConfig: NextAuthConfig = {
     },
   },
   callbacks: {
-    jwt({ token, user, account }) {
+    async jwt({ token, user, account }) {
       // Map provider user id → stable UUID for DB + API Bearer subject.
       if (user?.id) {
         const provider = account?.provider ?? "github";
@@ -62,20 +63,35 @@ export const authConfig: NextAuthConfig = {
         token.providerUserId = String(user.id);
         token.authProvider = provider;
       }
+      if (account) {
+        delete token.cavosGoogleProof;
+        delete token.cavosGoogleSubject;
+        const idToken = account.provider === "google" ? account.id_token : undefined;
+        const clientId = process.env.AUTH_GOOGLE_ID;
+        const secret = process.env.AUTH_SECRET;
+        if (googleWalletEnabled() && idToken && clientId && secret) {
+          const subject = googleWalletSubject(idToken, clientId);
+          if (subject && subject === account.providerAccountId) {
+            token.cavosGoogleSubject = subject;
+            token.cavosGoogleProof = await sealGoogleWalletProof(idToken, secret);
+          }
+        }
+      }
       return token;
     },
     async session({ session, token }) {
       if (session.user && token.sub) session.user.id = String(token.sub);
+      if (googleWalletEnabled() && token.authProvider === "google" && typeof token.cavosGoogleSubject === "string")
+        session.cavosGoogleSubject = token.cavosGoogleSubject;
       // Embed the raw signed JWT so client code can call the REST API with
       // `Bearer <token>` (the session cookie is httpOnly, not readable in JS).
       const secret = process.env.AUTH_SECRET;
       if (secret && token) {
         try {
-          session.authToken = await encodeAuthJwt(
-            token,
-            secret,
-            SESSION_MAX_AGE,
-          );
+          const apiToken = { ...token };
+          delete apiToken.cavosGoogleProof;
+          delete apiToken.cavosGoogleSubject;
+          session.authToken = await encodeAuthJwt(apiToken, secret, SESSION_MAX_AGE);
         } catch {
           /* leave authToken undefined on failure */
         }

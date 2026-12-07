@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { Session } from "next-auth";
+import { signIn } from "next-auth/react";
 import { stellarExplorerTxUrl } from "@humanitarian-platform/shared";
 import type {
   ActorProfile,
@@ -42,9 +43,11 @@ const balanceMessages = {
 function LinkWallet({
   getToken,
   appSessionEmail,
+  googleWallet,
 }: {
   getToken: () => Promise<string>;
   appSessionEmail?: string | null;
+  googleWallet: boolean;
 }) {
   const {
     wallet,
@@ -228,7 +231,7 @@ function LinkWallet({
     }
   }
 
-  const walletReady = Boolean(wallet?.address && wallet.chain === "stellar");
+  const walletReady = Boolean(wallet?.address && wallet.chain === "stellar" && wallet.status !== "needs-device-approval");
   const cavosPending = !walletReady && !authError && isLoading;
   const testnetWallet =
     wallet?.chain === "stellar" && wallet.network === "stellar-testnet"
@@ -248,17 +251,14 @@ function LinkWallet({
       </Typography>
       <Stack spacing={1} sx={{ "& > .MuiButton-root": { alignSelf: "flex-start" } }}>
         <Alert severity="info">
-          Sesión de la app (Auth.js: Google o GitHub)
-          {appSessionEmail ? `: ${appSessionEmail}` : ""} — distinta de la
-          sesión Cavos que abre la bóveda para firmar. Entrar con Google en
-          la app no conecta sola la billetera.
+          {googleWallet
+            ? "Tu billetera se abre con la cuenta de Google que usaste para entrar a CORA."
+            : `Conectá tu billetera para firmar con Cavos${appSessionEmail ? ` (${appSessionEmail})` : ""}.`}
         </Alert>
         {authError && (
           <Alert severity="warning">
-            Cavos no pudo abrir la bóveda. Si ves «sign in to open this
-            wallet», la app no debe enviar el JWT de Auth.js a Cavos hasta
-            registrar ese emisor en el panel de Cavos. Usá «Abrir Cavos» para
-            la sesión de billetera. Detalle: {authError}
+            {googleWallet ? "No pudimos abrir tu billetera. Volvé a entrar con Google para renovar el acceso."
+              : "No pudimos abrir tu billetera. Podés volver a conectar con Cavos."}
           </Alert>
         )}
         {wallet?.address ? (
@@ -278,12 +278,17 @@ function LinkWallet({
           </p>
         )}
         {wallet?.status && <p>Estado Cavos: {wallet.status}</p>}
-        {!walletReady && (
+        {!walletReady && !googleWallet && (
           <Button variant="contained" onClick={() => openModal()}>
             Abrir Cavos (sesión de billetera)
           </Button>
         )}
-        {isAuthenticated && (
+        {!walletReady && googleWallet && !isLoading && (
+          <Button variant="contained" onClick={() => void signIn("google", { redirectTo: window.location.href })}>
+            Renovar acceso con Google
+          </Button>
+        )}
+        {isAuthenticated && !googleWallet && (
           <Button
             disabled={busy}
             onClick={async () => {
@@ -413,6 +418,7 @@ export default function Wallet({
     <LinkWallet
       key={session.user.id}
       appSessionEmail={session.user.email}
+      googleWallet={Boolean(session.cavosGoogleSubject)}
       getToken={getToken}
     />
   );

@@ -72,6 +72,13 @@ pnpm db:seed
 - Blueprint: `infra/render/render.yaml` (`rootDir: .`, build shared+stellar+api).
 - Health: `https://<api>/v1/health`.
 
+## Google y billetera Cavos en la misma sesión
+
+- Serví `/api/auth/*` desde el mismo origen de CORA. Next reenvía esas rutas mediante `NEXT_PUBLIC_PROXY_URL` al proxy. En local configurá `AUTH_URL=http://localhost:3000` en el proxy y autorizá `http://localhost:3000/api/auth/callback/google` en el cliente Web de Google. En despliegue usá la URL pública de CORA en ambos lugares.
+- Configurá `AUTH_GOOGLE_ID` y `AUTH_GOOGLE_SECRET` en el servidor del proxy. Compartí `AUTH_SECRET` entre el proxy y Nest. El ID público de la app de Cavos se configura en la web con `NEXT_PUBLIC_CAVOS_APP_ID`.
+- En el entorno Cavos Development de Testnet, registrá **Your own sign-in** con emisor `https://accounts.google.com`, JWKS `https://www.googleapis.com/oauth2/v3/certs` y audiencia igual a `AUTH_GOOGLE_ID`. Habilitá la recuperación social y registrá el mismo Google Client ID en **Bring your own auth**. Incluí el origen de CORA entre los orígenes web permitidos.
+- Activá `CAVOS_USE_GOOGLE_IDENTITY=true` en el proxy y reinicialo. El SDK usa el `sub` de Google para identificar la billetera. Conservá el mismo entorno de Cavos y probá con una cuenta de demo en dos navegadores. Antes de habilitarlo para cuentas existentes, compará su dirección Stellar con la anterior. Si la identidad histórica difiere, conservá el flujo anterior para esa cohorte hasta acordar la vinculación.
+
 ## Local sin Podman (Windows)
 
 ```bash

@@ -25,7 +25,7 @@ export async function encodeAuthJwt(
   return new SignJWT(token)
     .setProtectedHeader({ alg: ALG })
     .setIssuedAt()
-    .setExpirationTime(Math.floor(maxAge))
+    .setExpirationTime(`${Math.floor(maxAge)}s`)
     .sign(encoder.encode(secret));
 }
 
