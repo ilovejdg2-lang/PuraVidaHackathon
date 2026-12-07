@@ -13,4 +13,13 @@
     --font-anton: 'Anton', sans-serif;
     --font-inter: 'Inter', sans-serif;
   }
+
+  /* La app fija la fuente base en <body className={inter.className}> (layout.tsx).
+     Storybook no ejecuta ese layout; aquí replicamos la fuente base para que todo
+     texto sin font-family explícito (p.ej. labels de las stories) use Inter y no
+     caiga al fallback serif (Times New Roman). */
+  html,
+  body {
+    font-family: var(--font-inter);
+  }
 </style>
