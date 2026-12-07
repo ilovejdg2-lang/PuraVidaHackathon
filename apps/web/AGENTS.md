@@ -15,3 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Code conventions — MUI + Next.js
+
+Aplicar el skill `.agents/skills/mui-nextjs/` (fuente: mui.com/material-ui/integrations/nextjs y material-ui-nextjs skill).
+
+- `AppRouterCacheProvider` desde `@mui/material-nextjs/v16-appRouter` (matchear major de Next), con `enableCssLayer` si hay Tailwind/CSS global.
+- `useSearchParams` dentro de `<Suspense>`; no `fallback={null}` para UI de layout (usar `Skeleton`).
+- `next/font`: Roboto vía `className` en `<html>` (sin `typography.fontFamily`); custom fonts vía `variable: '--font-…'` + `'use client'` theme.
+- `component={Link}` requiere wrapper client de `next/link` en Next 16.
+- `cssVariables: true` + `suppressHydrationWarning` con `colorSchemes`.
