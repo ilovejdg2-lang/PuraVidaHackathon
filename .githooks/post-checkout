@@ -23,9 +23,9 @@ if [[ -t 2 ]]; then
   if [[ "${CUR_GIT_DIR}" != "${MAIN_GIT_DIR}" ]]; then
     WT_ROOT="$(git rev-parse --show-toplevel)"
     if [[ ! -L "${WT_ROOT}/node_modules" ]]; then
-      echo "post-checkout: this worktree has no node_modules symlink. Run:" >&2
+      echo "post-checkout: this worktree has no node_modules symlink (required, BGI/WTD)." >&2
       echo "  make symlink-build" >&2
-      echo "  # or: bash .agents/scripts/worktree-symlink-pnpm-build.sh \"${WT_ROOT}\"" >&2
+      echo "  # pre-commit / pre-push will block until it is present." >&2
     fi
   fi
 fi
