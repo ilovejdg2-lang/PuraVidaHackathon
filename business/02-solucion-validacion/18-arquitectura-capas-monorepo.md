@@ -16,10 +16,15 @@ Para alinear con negocio e ingeniería: **dónde está la UI, el middleware Type
 
 | Rol | Path | Lenguaje | Qué es |
 | --- | --- | --- | --- |
-| **UI web (capa 0)** | `apps/web` | TypeScript (Next) | Solo navegador: pantallas, tema MUI, **Cavos embebido** (firma en el browser). Sin secretos ni acceso externo directo. |
-| **Servidor de la web (capa 1)** | `apps/web` (route handlers `/api/*`) | TypeScript (Next server) | Auth/session, guard de origen, forward a Nest. Sin negocio. No es un segundo backend. |
-| **Application (capa 2)** | `apps/api` | TypeScript (Nest) | Dominio/casos de uso: custodia, escrow, transparencia, identidad. Dueño de secretos. |
-| **Infraestructura (capa 3)** | `packages/stellar` · adapters · `contracts/*` | — | Adapters externos (Postgres/Neon, Trustless Work, Stellar) + contratos Soroban (Rust WASM). |
+| **Cliente (capa 0)** | `apps/web` (runtime navegador) | TypeScript (Next) | Solo navegador: pantallas, tema MUI, **Cavos embebido** (firma en el browser). Sin secretos ni acceso externo directo. |
+| **Proxy (capa 1)** | `apps/web` (runtime servidor Next) | TypeScript (Next server) | Auth/session, guard de origen, forward a Nest. Sin negocio. No es un segundo backend. |
+| **Backend (capa 2)** | `apps/api` | TypeScript (Nest) | API con casos de uso + dominio: custodia, escrow, transparencia, identidad. Dueño de secretos. |
+| **Contratos (capa 3)** | `contracts/*` | Rust (Soroban WASM) | Smart contracts on-chain en el ledger Stellar; se invocan por transacción. |
+
+> **Cliente y Proxy no son carpetas aparte:** comparten `apps/web`; son dos
+> runtimes del mismo deployable (navegador vs servidor Next). Los servicios
+> externos (Postgres/Neon, Trustless Work, Stellar/Horizon) son **adapters** que
+> usan las capas 2 y 3, no capas.
 
 Complemento (paquete, no app): `packages/stellar` — SDK / Horizon / RPC hacia el contrato.
 
@@ -39,7 +44,7 @@ Por eso el monorepo deja `contracts/` como **hermano** de `apps/` y `packages/` 
 ## Flujo (un solo límite browser→backend)
 
 ```text
-Navegador (capa 0) → Servidor de la web (capa 1) → Nest (capa 2) → Infra (capa 3)
+Navegador (capa 0) → Proxy (capa 1) → Nest (capa 2) → Infra (capa 3)
 
   Usuario → apps/web UI (+ Cavos firma)
          → server/route handlers (gateway)

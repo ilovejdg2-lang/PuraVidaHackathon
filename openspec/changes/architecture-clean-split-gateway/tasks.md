@@ -10,7 +10,7 @@
 
 - [ ] 2.1 Eliminar llamadas directas a `NEXT_PUBLIC_API_URL` desde componentes
       client (campañas, transparencia, materials, `EscrowProduction`, `cuenta`).
-- [ ] 2.2 Rerutear esas llamadas por el gateway (`/api/v1/*` o el prefijo del servidor de la web).
+- [ ] 2.2 Rerutear esas llamadas por el gateway (`/api/v1/*` o el prefijo del Proxy).
 - [ ] 2.3 Asegurar que `apiBase()` solo se use server-side (gateway), no en client.
 
 ## 3. Endurecer invariantes de seguridad

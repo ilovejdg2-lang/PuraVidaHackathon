@@ -3,7 +3,7 @@
 ## Purpose
 
 El sistema separa de forma explícita lo que corre en el navegador (capa 0) del
-servidor, con el servidor de la web (Next) como único puerto de entrada desde la UI hacia el
+servidor, con el Proxy (servidor de la web) como único puerto de entrada desde la UI hacia el
 backend NestJS. Se establece una frontera única y una arquitectura hexagonal
 (Ports & Adapters).
 
@@ -34,7 +34,7 @@ componentes de presentación.
 #### Scenario: Ubicación del gateway
 
 - **WHEN** se inspecciona `apps/web`
-- **THEN** SHALL existir un módulo del servidor de la web (p. ej. `src/server/gateway/`) que
+- **THEN** SHALL existir un módulo Proxy (p. ej. `src/server/gateway/`) que
   contenga los route handlers y el guard de origen, sin mezclarse con la UI
 
 ### Requirement: Secretos solo en servidor

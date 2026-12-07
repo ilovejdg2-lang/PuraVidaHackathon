@@ -15,12 +15,12 @@ con un único puerto de entrada desde la UI hacia un gateway explícito.
 ## What Changes
 
 - Definir 4 capas explícitas: **client** (`apps/web`, solo browser) → **gateway**
-  (servidor de la web / gateway delgado) → **application** (`apps/api`, Nest) →
+  (Proxy / gateway delgado) → **backend** (`apps/api`, Nest) →
   **infraestructura** (adapters externos).
 - Unificar el tráfico browser→Nest para que pase **todo por el gateway**; eliminar
   las llamadas directas `NEXT_PUBLIC_API_URL` desde componentes client.
 - Mover el gateway (`src/escrow/proxy.ts`, `src/escrow/guard.ts`,
-  `app/api/escrow/*`) al servidor de la web (Next) como gateway delgado.
+  `app/api/escrow/*`) al Proxy (servidor de la web) como gateway delgado.
 - Codificar los puertos/adapters (hexagonal) también del lado *driving* (UI→gateway).
 
 ## Capabilities

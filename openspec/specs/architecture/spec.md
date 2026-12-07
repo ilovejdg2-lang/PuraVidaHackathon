@@ -6,7 +6,7 @@ Esta es la especificación **viva** de la arquitectura **objetivo** del sistema.
 Documenta a dónde apuntamos llegar, no el estado actual de la implementación:
 una arquitectura hexagonal (Ports & Adapters) sobre un monolito NestJS, con
 bounded contexts, y el navegador conectado al backend únicamente a través del
-servidor de la propia web (Next), que actúa como gateway delgado.
+servidor de la propia web (Next), que actúa como proxy delgado.
 
 ## Requirements
 
@@ -14,21 +14,27 @@ servidor de la propia web (Next), que actúa como gateway delgado.
 
 El sistema SHALL organizarse en las siguientes capas de ejecución:
 
-- **Capa 0 · Client** — `apps/web` (UI pura). Corre solo en el navegador; sin
+- **Capa 0 · Cliente** — `apps/web` (UI pura). Corre solo en el navegador; sin
   secretos; sin SDK de cadena; sin acceso externo directo.
-- **Capa 1 · Servidor de la web (Next)** — los route handlers `/api/*` de la
-  misma aplicación web. Session/auth, guard de origen, `forward` a Nest. Sin
-  negocio. No es un segundo backend.
-- **Capa 2 · Application** — `apps/api` (NestJS). Casos de uso + dominio
+- **Capa 1 · Proxy** — los route handlers `/api/*` del servidor de la web (Next).
+  Session/auth, guard de origen, `forward` a Nest. Sin negocio. No es un segundo
+  backend.
+- **Capa 2 · Backend** — `apps/api` (NestJS). API con casos de uso + dominio
   (custodia, escrow, transparencia, identidad). Dueño de secretos.
-- **Capa 3 · Infraestructura** — adapters externos: Postgres/Neon, Trustless
-  Work, Stellar (`packages/stellar`), contratos Soroban (`contracts/*`).
+- **Capa 3 · Contratos (on-chain)** — smart contracts Soroban en `contracts/*`
+  (WASM) desplegados en el ledger Stellar; se invocan por transacción, no corren
+  como servicio Node.
+
+Las capas 0 y 1 **no** son carpetas aparte: comparten `apps/web`; son dos
+runtimes del mismo deployable (navegador vs servidor Next). Los servicios externos
+(Postgres/Neon, Trustless Work, Stellar/Horizon) **no** son capas: son
+**adapters** que usan las capas 2 y 3.
 
 #### Scenario: Mapeo de capas
 
 - **WHEN** se inspecciona el monorepo
-- **THEN** SHALL existir `apps/web` (client + servidor Next), `apps/api`
-  (application), `packages/stellar` y `contracts/*` (infraestructura)
+- **THEN** SHALL existir `apps/web` (cliente + proxy), `apps/api` (backend) y
+  `contracts/*` (contratos on-chain)
 
 ### Requirement: La capa intermedia no es un BFF ni un API Gateway
 
@@ -41,18 +47,18 @@ reenvían a Nest; es parte de la misma aplicación web, no un segundo backend.
 #### Scenario: Naming de la capa intermedia
 
 - **WHEN** se refiere a la capa 1
-- **THEN** SHALL describirse como "servidor de la web (Next)" / "gateway delgado
-  server-side", y no como "BFF" ni como "API Gateway"
+- **THEN** SHALL denominarse "Proxy" (proxy delgado del servidor de la web hacia
+  Nest), y no como "BFF" ni como "API Gateway"
 
 ### Requirement: Límite único navegador↔backend
 
-La UI (capa 0) MUST comunicarse únicamente con el servidor de la web (Next);
+La UI (capa 0) MUST comunicarse únicamente con el Proxy (servidor de la web);
 MUST NOT llamar directo a Nest ni a servicios externos.
 
 #### Scenario: La UI no llama a Nest directo
 
 - **WHEN** un componente client (capa 0) necesita datos o acciones de backend
-- **THEN** SHALL emitir una petición al servidor de la web (`/api/*`), no a
+- **THEN** SHALL emitir una petición al Proxy (`/api/*`), no a
   `NEXT_PUBLIC_API_URL` ni a Trustless Work/Horizon/Stellar
 
 #### Scenario: Inspección de llamadas client
@@ -97,5 +103,5 @@ que ya consumen los clientes.
 
 #### Scenario: Contrato preservado
 
-- **WHEN** el servidor de la web reenvía a Nest
+- **WHEN** el Proxy reenvía a Nest
 - **THEN** SHALL mantener la misma forma de respuesta y códigos HTTP previos
