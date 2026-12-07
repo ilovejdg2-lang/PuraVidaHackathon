@@ -2,10 +2,17 @@
 
 Este piloto usa **Trustless Work Core API V2 beta** (Single Release v2) y **Cavos**. No despliega el contrato Rust `donation-manager` del repositorio: Trustless Work despliega su propio contrato Soroban al firmar la organización (el crate `contracts/donation-manager` queda como placeholder). Los fondos son exclusivamente de Testnet — no hay transacciones reales con dinero real — y el flujo completo de custodia y desembolso está implementado en la API NestJS (ver «Flujo completo de custodia» más abajo).
 
+## URLS y entorno (verificadas)
+
+- **API base (V2 testnet):** `https://beta.api.trustlesswork.com` — la que usa el código.
+- **Consola de API keys:** `https://dapp.trustlesswork.com/settings?tab=api-keys` (elige **Testnet**).
+- **Header de autenticación:** `x-api-key: <id>.<secret>` (el botón único de copiar ya da el valor completo; no concatenes a mano).
+- **Entornos NO intercambiables:** `beta.api` (V2 testnet) vs `api.trustlesswork.com` (mainnet) vs `dev.api.trustlesswork.com` (V1 testnet). Una key de un entorno no sirve en otro.
+
 ## Preparación
 
-1. Solicita una clave de **Core API V2 beta** en Trustless Work (no sirve la clave de V1). Crea una app Cavos en el entorno **development** con Stellar Testnet y registra `http://localhost:3000` como origen autorizado.
-2. Copia `apps/web/.env.example` a `apps/web/.env.local` y configura `TRUSTLESS_WORK_API_KEY`, `NEXT_PUBLIC_CAVOS_APP_ID` y un `NEXT_PUBLIC_CAVOS_APP_SALT` estable. La clave Trustless Work es **solo de servidor**; jamás debe tener prefijo `NEXT_PUBLIC_`.
+1. Solicita una clave de **Core API V2 beta (Testnet)** en `https://dapp.trustlesswork.com/settings?tab=api-keys` (elige **Testnet**, completa el Use Case y copia con el botón único — el valor es `ID.secret`). La clave de V1 no sirve. Crea una app Cavos en el entorno **development** con Stellar Testnet y registra `http://localhost:3000` como origen autorizado.
+2. Configura la clave **solo server-side**: `TRUSTLESS_WORK_API_KEY=<ID.secret>` en `apps/api/.env` y `apps/proxy/.env.local` (gitignored). En web solo van `NEXT_PUBLIC_CAVOS_APP_ID` y `NEXT_PUBLIC_CAVOS_APP_SALT`; la clave Trustless Work jamás con prefijo `NEXT_PUBLIC_`.
 3. Desde la raíz: `pnpm install --frozen-lockfile` y `pnpm dev`. Abre `http://localhost:3000/escrow`. Necesitas Node >=24.9.0 y pnpm 11.1.2.
 4. Prepara billeteras Testnet diferentes: organización (beneficiaria y service provider), administrador, verificador, firmante de liberación, plataforma y responsable de disputas. El administrador y el responsable de disputas deben ser independientes; la organización **no puede** ser verificador ni firmante de liberación. Los donantes pueden tener billeteras distintas sin ocupar un rol técnico.
 5. Las cuentas Cavos deben estar creadas en Testnet y tener trustline para `USDC` del emisor `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. El demo crea la cuenta y solicita la trustline del donante; recarga USDC de prueba mediante [Circle Faucet](https://faucet.circle.com/). La organización beneficiaria también necesitará una trustline antes de recibir un futuro desembolso.
@@ -41,4 +48,4 @@ Invariantes clave:
 - **Seguridad de claves:** `TRUSTLESS_WORK_API_KEY` es solo de servidor (jamás con prefijo `NEXT_PUBLIC_`); la API key del Financial Controller tampoco debe llegar al navegador.
 - No se hicieron transacciones reales con credenciales del equipo durante el desarrollo. Ejecuta el flujo anterior antes de considerar completa la integración end-to-end.
 
-Referencias: [Deploy V2](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/deploy/initialize-escrow.md), [Fund V2](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/deploy/fund-escrow.md), [Send transaction](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/stellar/send-transaction.md), [Cavos Stellar](https://docs.cavos.xyz/docs/stellar).
+Referencias: [Base URLs / auth (V2)](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/introduction.md), [Request API Key](https://docs.trustlesswork.com/trustless-work/v2-en/introduction/developer-resources/request-api-key.md), [Escrow Information (reads)](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/escrow-information.md), [Error AUTH_INVALID_CREDENTIAL](https://docs.trustlesswork.com/trustless-work/v2-en/api-rest/errors/auth-and-api-keys/auth-invalid-credential.md), [Cavos Stellar](https://docs.cavos.xyz/docs/stellar).
