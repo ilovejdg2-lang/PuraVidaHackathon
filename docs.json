@@ -109,7 +109,10 @@
           },
           {
             "group": "Infraestructura",
-            "pages": ["engineering/infrastructure/cloudflare"]
+            "pages": [
+              "engineering/infrastructure/cloudflare",
+              "engineering/infrastructure/vercel-deployment"
+            ]
           },
           {
             "group": "Tokens",
