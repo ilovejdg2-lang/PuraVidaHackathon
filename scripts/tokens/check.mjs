@@ -5,10 +5,10 @@
  *  1. Hardcoded hex in apps/web/src | apps/web/app that is not a resolved token
  *     value and is not in a documented " justified-exception file.
  *  2. docs.json -> colors does not match the resolved token values.
- *  3. tokens/README.md is not in sync with tokens/tokens.json (regenerated in
+ *  3. design/README.md is not in sync with tokens/tokens.json (regenerated in
  *     memory and compared).
  *
- * Allowed hex sources: tokens/generated/, apps/web/src/theme/generated/, plus the
+ * Allowed hex sources: docs-site/generated/, apps/web/src/theme/generated/, plus the
  * justified exceptions listed below (functional contrast / external brand asset).
  */
 import { readFile, readdir } from "node:fs/promises";
@@ -79,7 +79,7 @@ async function checkHardcodedHex(dict) {
     for (const file of files) {
       const rel = path.relative(root, file);
       // Skip generated artifacts (owned by the build).
-      if (rel.includes("theme/generated") || rel.includes("tokens/generated")) continue;
+      if (rel.includes("theme/generated") || rel.includes("tokens/generated") || rel.includes("docs-site/generated")) continue;
 
       const content = await readFile(file, "utf8");
       const relPosix = rel.split(path.sep).join("/");
@@ -124,11 +124,11 @@ async function checkDocsColors(dict) {
 }
 
 async function checkReadmeSync(dict) {
-  const current = await readFile(path.join(root, "tokens/README.md"), "utf8");
+  const current = await readFile(path.join(root, "design/README.md"), "utf8");
   const regenerated = renderReadme(dict);
   if (current !== regenerated) {
     fail(
-      "tokens/README.md is out of sync with tokens/tokens.json. Run `pnpm tokens:build` " +
+      "design/README.md is out of sync with tokens/tokens.json. Run `pnpm tokens:build` " +
         "(or `pnpm tokens:readme`) and commit the regenerated README.",
     );
   }

@@ -1,10 +1,9 @@
 /* Holocron custom CSS — tokens SSOT + full-width + Pele Mermaid bridge.
- * Generated color vars: tokens/generated/holocron-tokens.css (pnpm tokens:build)
+ * Las variables de color se inyectan en build desde design/tokens.json
+ * (ver docs-site/inject-tokens-plugin.mjs) — sin archivo generado.
  */
 @reference "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
-
-@import "./tokens/generated/holocron-tokens.css";
 
 :root {
   /* Wide layout with Holocron shell gutter (30px/side via 100vw - 60px).

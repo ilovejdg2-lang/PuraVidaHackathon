@@ -4,7 +4,7 @@
  * CORA: square corners, Anton for headings, Inter for UI, flat buttons.
  */
 import { createTheme, type PaletteOptions } from "@mui/material/styles";
-import muiPalette from "./generated/mui-palette.json";
+import { muiPalette } from "./fromTokens";
 
 const heading = "var(--font-anton), Anton, sans-serif";
 const body = "var(--font-inter), Inter, sans-serif";

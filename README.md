@@ -2,7 +2,7 @@
 
 Monorepo de la **Humanitarian Platform** (PuraVida / Stellar Hackathon 2026): presentación, API, paquetes compartidos e infraestructura on-chain, más contratos Soroban.
 
-Esta entrega deja **tokens grayscale SSOT** (`tokens/tokens.json` → Holocron + MUI + Pele), layout Holocron full-width, Diátaxis (How-to / Desarrollo / API Reference / Modelo de Negocio), el primer OpenSpec para `/opsx-apply`, y un **backend desacoplamiento del frontend** (la lógica de DB/escrow vive en el API, no en web).
+Esta entrega deja **tokens grayscale SSOT** (`design/tokens.json` → Holocron + MUI + Pele), layout Holocron full-width, Diátaxis (How-to / Desarrollo / API Reference / Modelo de Negocio), el primer OpenSpec para `/opsx-apply`, y un **backend desacoplamiento del frontend** (la lógica de DB/escrow vive en el API, no en web).
 
 ## Arranque rápido
 

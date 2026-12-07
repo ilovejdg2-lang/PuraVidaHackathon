@@ -80,3 +80,4 @@ infra/neon/opentofu/.terraform/
 
 # Agent/agent artifacts (cursor) — not tracked
 .cursor/agents/
+
