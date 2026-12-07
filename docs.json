@@ -98,7 +98,7 @@
           {
             "group": "Evidencias",
             "expanded": true,
-            "pages": ["bitacora/identity-persistence-testnet-gaddress"]
+            "pages": ["docs/engineering/findings/2026-12-07-hackathon-bitacora-gaddress"]
           }
         ]
       },
