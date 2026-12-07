@@ -65,7 +65,8 @@ cache_has_bindings() {
   for binding in $(expected_bindings); do
     local pkg
     pkg="$(printf '%s' "$binding" | tr '/' '+')"
-    if ! ls "$dir/.pnpm/" | grep -q "^@${pkg}"; then
+    # Robust match by prefix (no `ls | grep`, no fragile glob on `+`/`@`).
+    if [ -z "$(find "$dir/.pnpm" -maxdepth 1 -name "@${pkg}*" -print -quit)" ]; then
       echo "  MISSING binding: $binding" | tee -a "$LOG"
       return 1
     fi
