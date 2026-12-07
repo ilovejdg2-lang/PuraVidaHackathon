@@ -1,7 +1,9 @@
 import { definePreview } from '@storybook/nextjs-vite';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
+import { CssBaseline, ThemeProvider } from '@mui/material';
 import { Anton, Inter } from 'next/font/google';
+import { brandedTheme } from '../src/theme/brandedTheme';
 
 // Las fondos CORA se cargan igual que en `app/layout.tsx` vía `next/font/google`.
 // Storybook no ejecuta el layout; re-creamos aquí las mismas variables
@@ -29,12 +31,15 @@ export default definePreview({
     // fuente base Inter para que todo texto sin font-family explícito (p.ej. las
     // labels de Colors) herede Inter y no caiga al serif por defecto.
     (Story) => (
-      <div
-        className={`${anton.variable} ${inter.variable}`}
-        style={{ fontFamily: 'var(--font-inter)' }}
-      >
-        <Story />
-      </div>
+      <ThemeProvider theme={brandedTheme}>
+        <CssBaseline />
+        <div
+          className={`${anton.variable} ${inter.variable}`}
+          style={{ fontFamily: 'var(--font-inter)' }}
+        >
+          <Story />
+        </div>
+      </ThemeProvider>
     ),
   ],
   parameters: {

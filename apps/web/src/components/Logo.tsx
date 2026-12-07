@@ -6,13 +6,16 @@ import type { SxProps, Theme } from "@mui/material/styles";
  * naranja). Reutilizable en header, boot/loading y auth. Props controlan el
  * tamaño del isotipo (birdWidth) y del texto (textFontSize).
  */
+/** Valor dimensionable, pudiendo ser un objeto responsive `{ xs, sm, … }`. */
+type ResponsiveSize = number | string | { [breakpoint: string]: number | string };
+
 export function Logo({
   birdWidth = 48,
   textFontSize = 33,
   sx,
 }: {
-  birdWidth?: number | string;
-  textFontSize?: number | string;
+  birdWidth?: ResponsiveSize;
+  textFontSize?: ResponsiveSize;
   sx?: SxProps<Theme>;
 }) {
   return (
