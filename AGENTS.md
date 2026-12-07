@@ -71,7 +71,7 @@ Rules:
 - **The main working tree stays on `dev` and clean**: it holds no uncommitted changes. All new work happens in a dedicated worktree at `.agents/worktrees/<slug>` (1 issue = 1 feature branch = 1 PR), branched fresh from `origin/dev`.
 - `/sweep-unstaged` treats `main`/`dev` as base branches (PR-coverage exempt).
 - **Always branch from fresh `dev`**: run `git fetch origin dev` first and branch from `origin/dev`, so work never starts from a stale base.
-- **Never work on a merged or stale branch**: if the current branch was already merged into `dev`, create a new feature branch from `dev` before doing more work.
+- **Never work on a merged or stale branch**: if the current branch was already merged into `dev`, create a new feature branch from `dev` before doing more work. "Already merged" is judged by **patch-equivalence** (`git cherry origin/dev <branch>` shows no `+`), not by commit ancestry, because squash/rebase merges rewrite hashes.
 - **Delete branches after merge**: once a feature branch is merged, delete it both locally and remotely — except `main`/`dev`.
 
 Git hooks (`.githooks/`) enforce the hard rules above. Activate them once per clone:
