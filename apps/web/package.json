@@ -10,7 +10,12 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:escrow": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "storybook:check-titles": "node scripts/stories/check-titles.mjs",
+    "test:storybook": "vitest run --project storybook",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@cavos/kit": "0.7.0",
@@ -36,6 +41,18 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "typescript": "^5",
-    "vitest": "^4.1.2"
+    "vitest": "^4.1.2",
+    "storybook": "^11.0.2",
+    "@storybook/nextjs-vite": "^11.0.2",
+    "@chromatic-com/storybook": "latest",
+    "@storybook/addon-vitest": "^11.0.2",
+    "@storybook/addon-a11y": "^11.0.2",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/react": "^11.0.2",
+    "vite": "latest",
+    "eslint-plugin-storybook": "^11.0.2",
+    "@vitest/browser-playwright": "4.1.12",
+    "playwright": "latest",
+    "@playwright/test": "^1.65.2"
   }
 }
