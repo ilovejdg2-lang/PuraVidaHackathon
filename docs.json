@@ -115,8 +115,8 @@
             ]
           },
           {
-            "group": "Tokens",
-            "pages": ["tokens/README"]
+            "group": "Diseño",
+            "pages": ["design/README"]
           }
         ]
       },

@@ -49,8 +49,8 @@ export function renderReadme(raw) {
 
   return `---
 rendering: static
-title: Tokens de diseño
-description: Fuente única de verdad (SSOT) — paleta CORA y forma del monorepo.
+title: Diseño
+description: Design system del monorepo — SSOT (design/tokens.json), paleta CORA y forma.
 ---
 
 # Tokens de diseño
