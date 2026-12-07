@@ -3,6 +3,7 @@ import type { PoolClient } from 'pg';
 import type { IdentityDatabase } from '../identity/database.js';
 import type { IdentityService } from '../identity/service.js';
 import type { CampaignsService } from '../campaigns/service.js';
+import type { StoragePort } from '../storage/storage.js';
 import { CustodyService } from './service.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
 
@@ -40,7 +41,11 @@ function setup(overrides: Record<string, unknown> = {}) {
     submit: vi.fn(), transactionConfirmed: vi.fn() };
   Object.assign(tw, overrides);
   const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
-  return { service: new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns), db, tw, identity, campaigns };
+  const storage = { signObject: vi.fn(), putObject: vi.fn(), deleteObject: vi.fn() } as unknown as StoragePort;
+  return {
+    service: new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns, storage),
+    db, tw, identity, campaigns, storage,
+  };
 }
 
 beforeEach(() => {
@@ -295,7 +300,8 @@ describe('Custody', () => {
     const tw = { state: vi.fn().mockResolvedValue(chain), balance: vi.fn().mockResolvedValue('100.0000000'),
       financial: vi.fn(), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn(), submit: vi.fn(), transactionConfirmed: vi.fn() };
     const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
-    const svc = new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns);
+    const storage = { signObject: vi.fn(), putObject: vi.fn(), deleteObject: vi.fn() } as unknown as StoragePort;
+    const svc = new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns, storage);
     await expect(svc.request('operator', campaignId, 'Documented delivery by verified supplier', ['evidence-1'], 'supplier-org'))
       .rejects.toThrow('billetera designada');
   });
