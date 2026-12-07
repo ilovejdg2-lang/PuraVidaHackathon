@@ -66,25 +66,6 @@ pnpm db:seed
   `https://<alias-estable>/api/auth/callback/google`.  
   Preferí el alias de rama Vercel; ver `infra/gcp/README.md`.
 
-### Previews (Vercel)
-
-Los previews por PR requieren tres cosas. Ninguna es un archivo del repo: la
-config del proyecto se hace en el **dashboard de Vercel** (la ausencia de esto
-provocó el check `Vercel` en rojo).
-
-1. **Habilitar previews** — proyecto Vercel → *Settings → Git → Preview
-   Deployments* → habilitar para *all branches / pull requests*. Sin esto, el
-   deploy de preview no se genera (o falla).
-2. **Env del entorno Preview** — copiar las mismas variables que Production
-   (`AUTH_SECRET` idéntico, `AUTH_GITHUB_/GOOGLE_ID/SECRET`,
-   `NEXT_PUBLIC_API_URL`). Si la API usa una base Neon `claim` temporal,
-   ajustar `DATABASE_URL` en la API (Render). Ver `.env.preview.example`.
-3. **Callbacks OAuth de preview** — registrar el alias estable de rama
-   (`https://<alias>.vercel.app/api/auth/callback/{github,google}`) en Google
-   y GitHub. Google no admite comodines; ver `infra/gcp/README.md`.
-
-Verificación post-merge a `dev`: abrir el preview link y probar login OAuth.
-
 ## Render
 
 - Blueprint: `infra/render/render.yaml` (`rootDir: .`, build shared+stellar+api).
