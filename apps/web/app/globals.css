@@ -1,0 +1,8 @@
+/* Fuentes CORA auto-hospedadas (subconjunto latin). */
+@font-face {
+  font-family: 'Momo Signature';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/momo-signature-latin.woff2') format('woff2');
+}
