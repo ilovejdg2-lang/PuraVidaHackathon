@@ -77,6 +77,7 @@
             "expanded": true,
             "pages": [
               "how-to/stellar/clone-checklist",
+              "how-to/stellar/testnet-gaddress-cli",
               "how-to/stellar/local-network",
               "how-to/stellar/contract-testing",
               "how-to/stellar/unit-tests",
