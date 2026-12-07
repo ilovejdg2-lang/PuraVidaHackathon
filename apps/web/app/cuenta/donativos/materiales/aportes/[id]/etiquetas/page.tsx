@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { CORA_LOADING, CoraLoadingFallback } from "../../../../../../../src/components/CoraLoading";
+import { CORA_LOADING, CoraLoadingFallback } from "../../../../../../../src/platform/molecules/CoraLoading";
 import LabelsPrintView from "./LabelsPrintView";
 
 async function Labels({ params }: { params: Promise<{ id: string }> }) {

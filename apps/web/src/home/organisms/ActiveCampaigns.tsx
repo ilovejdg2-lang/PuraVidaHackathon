@@ -3,10 +3,10 @@
 import { Alert, Box, Button, Typography } from "@mui/material";
 import Link from "next/link";
 import type { CampaignSummary } from "@humanitarian-platform/shared";
-import { CORA_LOADING, CoraLoading } from "../components/CoraLoading";
-import { CampaignPoster, CARD_BANDS } from "./CampaignPoster";
-import { typeMaskSx, maskY } from "./landingMotion";
-import { gutter } from "./homeLayout";
+import { CORA_LOADING, CoraLoading } from "../../platform/molecules/CoraLoading";
+import { CampaignPoster, CARD_BANDS } from "../molecules/CampaignPoster";
+import { typeMaskSx, maskY } from "../landingMotion";
+import { gutter } from "../homeLayout";
 
 export type ActiveCampaignsProps = {
   campaigns: CampaignSummary[] | null;

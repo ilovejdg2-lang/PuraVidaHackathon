@@ -3,7 +3,7 @@
 import { Box, Button, Typography } from "@mui/material";
 import Link from "next/link";
 import type { CampaignSummary } from "@humanitarian-platform/shared";
-import { statusLabel } from "../campaigns/labels";
+import { statusLabel } from "../../campaigns/labels";
 
 /** Bandas del frame 5:14 que el generador MUI todavía no expone como claves de paleta. */
 export const CARD_BANDS = ["primary.main", "#DEDACB", "#E5CFBE"] as const;

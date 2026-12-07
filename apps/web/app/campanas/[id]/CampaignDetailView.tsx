@@ -8,8 +8,8 @@ import type {
   CampaignDetail,
   MaterialPointPublic,
 } from "@humanitarian-platform/shared";
-import { CORA_LOADING, CoraLoading } from "../../../src/components/CoraLoading";
-import { SiteHeader } from "../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../src/platform/organisms/SiteHeader";
 import { CampaignApiError, getCampaign } from "../../../src/campaigns/api";
 import {
   beneficiaryUnitLabel,

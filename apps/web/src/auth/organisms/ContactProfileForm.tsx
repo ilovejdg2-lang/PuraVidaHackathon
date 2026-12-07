@@ -19,7 +19,7 @@ import {
   isContactComplete,
   type ActorProfile,
 } from "@humanitarian-platform/shared";
-import { api } from "../../app/cuenta/api";
+import { api } from "../../../app/cuenta/api";
 
 export function ContactProfileForm({
   token,

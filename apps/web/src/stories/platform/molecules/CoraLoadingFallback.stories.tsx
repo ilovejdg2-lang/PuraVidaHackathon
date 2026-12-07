@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { CoraLoadingFallback } from '../../../components/CoraLoading';
+import { CoraLoadingFallback } from '../../../platform/molecules/CoraLoading';
 
 const meta: Meta = {
   title: 'Platform/Molecules/CoraLoadingFallback',

@@ -7,7 +7,7 @@ import {
   authProviderLabel,
   safeAuthRedirect,
   type AuthProviderId,
-} from "./providers";
+} from "../providers";
 
 type Props = {
   /** Relative path (e.g. `/cuenta?next=/mapa`) after Auth.js returns. */

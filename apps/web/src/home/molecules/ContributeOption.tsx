@@ -2,8 +2,8 @@
 
 import { Box, Typography } from "@mui/material";
 import Link from "next/link";
-import { panelClip } from "./landingMotion";
-import { textLinkSx } from "./homeLayout";
+import { panelClip } from "../landingMotion";
+import { textLinkSx } from "../homeLayout";
 
 export type ContributeOptionProps = {
   title: string;

@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { Box, Button } from "@mui/material";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSessionProfile } from "../auth/useSessionProfile";
-import { Logo } from "./Logo";
-import { NavLink, navLinkMotionSx } from "./NavLink";
+import { useSessionProfile } from "../../auth/useSessionProfile";
+import { Logo } from "../atoms/Logo";
+import { NavLink, navLinkMotionSx } from "../atoms/NavLink";
 
 const links = [
   { href: "/", label: "Inicio" },

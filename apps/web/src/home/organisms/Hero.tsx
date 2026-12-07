@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import Link from "next/link";
-import { textLinkSx } from "./homeLayout";
+import { textLinkSx } from "../homeLayout";
 
 const HERO_FILE =
   "https://commons.wikimedia.org/wiki/File:IBPA_134806_-_Entrega_de_cestas_b%C3%A1sicas_para_apoiar_os_abrigos_-_2024-05-13_-_Julio_Ferreira-PMPA.jpeg";

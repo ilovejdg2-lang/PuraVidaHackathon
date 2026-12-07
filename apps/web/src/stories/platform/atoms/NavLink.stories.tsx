@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { NavLink } from '../../../components/NavLink';
+import { NavLink } from '../../../platform/atoms/NavLink';
 
 const meta: Meta = {
   title: 'Platform/Atoms/NavLink',

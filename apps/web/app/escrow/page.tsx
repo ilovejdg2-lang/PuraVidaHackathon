@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { CORA_LOADING, CoraLoadingFallback } from "../../src/components/CoraLoading";
-import { EscrowDemo } from "../../src/escrow/EscrowDemo";
-import { EscrowProduction } from "../../src/escrow/EscrowProduction";
+import { CORA_LOADING, CoraLoadingFallback } from "../../src/platform/molecules/CoraLoading";
+import { EscrowDemo } from "../../src/escrow/organisms/EscrowDemo";
+import { EscrowProduction } from "../../src/escrow/organisms/EscrowProduction";
 
 export default function EscrowPage() {
   if (

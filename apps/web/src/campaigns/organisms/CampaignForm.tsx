@@ -12,9 +12,9 @@ import {
 } from "./CampaignForm/types";
 import { validate } from "./CampaignForm/validation";
 import { fieldSx } from "./CampaignForm/styles";
-import { EmergencyInfoFields } from "./CampaignForm/EmergencyInfoFields";
-import { ObjectiveFields } from "./CampaignForm/ObjectiveFields";
-import type { CampaignFormOnChange } from "./CampaignForm/EmergencyInfoFields";
+import { EmergencyInfoFields } from "../molecules/EmergencyInfoFields";
+import { ObjectiveFields } from "../molecules/ObjectiveFields";
+import type { CampaignFormOnChange } from "../molecules/EmergencyInfoFields";
 
 export type { CampaignFormValues } from "./CampaignForm/types";
 

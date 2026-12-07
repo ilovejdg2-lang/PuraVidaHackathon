@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent } from 'storybook/test';
-import { PasswordField } from '../../../auth/PasswordField';
+import { PasswordField } from '../../../auth/molecules/PasswordField';
 
 const meta: Meta = {
   title: 'Auth/Molecules/PasswordField',

@@ -4,9 +4,9 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import { Alert, Box, Button, Container, Paper, Stack, TextField, Typography } from "@mui/material";
-import { SiteHeader } from "../components/SiteHeader";
-import { useSessionProfile } from "../auth/useSessionProfile";
-import { updateCampaignEscrow } from "../campaigns/api";
+import { SiteHeader } from "../../platform/organisms/SiteHeader";
+import { useSessionProfile } from "../../auth/useSessionProfile";
+import { updateCampaignEscrow } from "../../campaigns/api";
 import { fundPayload, USDC_ISSUER } from "@humanitarian-platform/shared";
 
 type Build = { unsignedXdr: string; txHash: string; contractId?: string };

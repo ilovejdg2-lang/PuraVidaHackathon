@@ -3,9 +3,9 @@
 import { Box, Button, Typography } from "@mui/material";
 import Link from "next/link";
 import type { CampaignSummary } from "@humanitarian-platform/shared";
-import { EmergenciesMap } from "../map/EmergenciesMap";
-import { typeMaskSx, maskSoft, maskY, drawLine } from "./landingMotion";
-import { gutter } from "./homeLayout";
+import { EmergenciesMap } from "../../map/organisms/EmergenciesMap";
+import { typeMaskSx, maskSoft, maskY, drawLine } from "../landingMotion";
+import { gutter } from "../homeLayout";
 
 const NO_CAMPAIGNS: CampaignSummary[] = [];
 

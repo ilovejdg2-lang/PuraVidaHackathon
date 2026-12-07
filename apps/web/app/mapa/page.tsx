@@ -12,15 +12,15 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { LATAM_COUNTRIES } from "@humanitarian-platform/shared";
-import { CORA_LOADING, CoraLoading } from "../../src/components/CoraLoading";
-import { SiteHeader } from "../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../src/auth/useSessionProfile";
 import {
   CampaignApiError,
   listCampaigns,
   type CampaignListResponse,
 } from "../../src/campaigns/api";
-import { EmergenciesMap } from "../../src/map/EmergenciesMap";
+import { EmergenciesMap } from "../../src/map/organisms/EmergenciesMap";
 import { analytics } from "../../src/lib/analytics";
 
 type LoadState =

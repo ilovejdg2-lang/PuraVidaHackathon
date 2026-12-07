@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect } from 'storybook/test';
 import { buildCampaignProgress, type CampaignSummary } from '@humanitarian-platform/shared';
-import { CampaignCard } from '../../../campaigns/CampaignCard';
+import { CampaignCard } from '../../../campaigns/molecules/CampaignCard';
 import { statusLabel } from '../../../campaigns/labels';
 
 function makeCampaign(overrides: Partial<CampaignSummary> = {}): CampaignSummary {

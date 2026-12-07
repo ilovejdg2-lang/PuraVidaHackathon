@@ -15,8 +15,8 @@ import type {
   MaterialChatThread,
   MaterialContributionDetail,
 } from "@humanitarian-platform/shared";
-import { CORA_LOADING, CoraLoading } from "../../../../../../src/components/CoraLoading";
-import { SiteHeader } from "../../../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../../../src/auth/useSessionProfile";
 import {
   createMaterialPackages,

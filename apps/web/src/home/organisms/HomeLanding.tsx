@@ -3,16 +3,16 @@
 import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import type { CampaignSummary } from "@humanitarian-platform/shared";
-import { CampaignApiError, listCampaigns } from "../campaigns/api";
-import { SiteFooter } from "../components/SiteFooter";
-import { SiteHeader } from "../components/SiteHeader";
+import { CampaignApiError, listCampaigns } from "../../campaigns/api";
+import { SiteFooter } from "../../platform/organisms/SiteFooter";
+import { SiteHeader } from "../../platform/organisms/SiteHeader";
 import { Hero } from "./Hero";
-import { MissionStrip } from "./MissionStrip";
+import { MissionStrip } from "../molecules/MissionStrip";
 import { ActiveCampaigns } from "./ActiveCampaigns";
 import { HelpSection } from "./HelpSection";
-import { ContributeCards } from "./ContributeCards";
-import { CtaBanner } from "./CtaBanner";
-import { landingMotionRootSx } from "./landingMotion";
+import { ContributeCards } from "../molecules/ContributeCards";
+import { CtaBanner } from "../molecules/CtaBanner";
+import { landingMotionRootSx } from "../landingMotion";
 
 export function HomeLanding() {
   const [campaigns, setCampaigns] = useState<CampaignSummary[] | null>(null);

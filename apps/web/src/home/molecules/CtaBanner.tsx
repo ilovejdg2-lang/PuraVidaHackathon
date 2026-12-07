@@ -1,8 +1,8 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
-import { typeMaskSx, maskX, birdDriftSx } from "./landingMotion";
-import { gutter } from "./homeLayout";
+import { typeMaskSx, maskX, birdDriftSx } from "../landingMotion";
+import { gutter } from "../homeLayout";
 
 export function CtaBanner() {
   return (

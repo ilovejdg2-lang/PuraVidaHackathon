@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { SiteFooter } from '../../../components/SiteFooter';
+import { SiteFooter } from '../../../platform/organisms/SiteFooter';
 
 const meta: Meta = {
   title: 'Platform/Organisms/SiteFooter',

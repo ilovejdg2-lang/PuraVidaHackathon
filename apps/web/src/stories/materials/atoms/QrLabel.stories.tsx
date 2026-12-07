@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect } from 'storybook/test';
-import { QrLabel } from '../../../materials/QrLabel';
+import { QrLabel } from '../../../materials/atoms/QrLabel';
 
 const meta: Meta = {
   title: 'Materials/Atoms/QrLabel',

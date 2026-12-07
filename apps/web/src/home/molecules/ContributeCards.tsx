@@ -2,8 +2,8 @@
 
 import { Box, Typography } from "@mui/material";
 import { ContributeOption } from "./ContributeOption";
-import { typeMaskSx, maskY } from "./landingMotion";
-import { gutter } from "./homeLayout";
+import { typeMaskSx, maskY } from "../landingMotion";
+import { gutter } from "../homeLayout";
 
 export type ContributeCardsProps = {
   donateHref: string;

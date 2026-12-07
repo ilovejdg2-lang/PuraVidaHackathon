@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { ContributeOption, type ContributeOptionProps } from '../../../home/ContributeOption';
+import { ContributeOption, type ContributeOptionProps } from '../../../home/molecules/ContributeOption';
 
 const meta: Meta<ContributeOptionProps> = {
   title: 'Home/Molecules/ContributeOption',

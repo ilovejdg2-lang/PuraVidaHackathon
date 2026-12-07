@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { ObjectiveFields, type ObjectiveFieldsProps } from '../../../campaigns/CampaignForm/ObjectiveFields';
-import { empty } from '../../../campaigns/CampaignForm/types';
+import { ObjectiveFields, type ObjectiveFieldsProps } from '../../../campaigns/molecules/ObjectiveFields';
+import { empty } from '../../../campaigns/organisms/CampaignForm/types';
 
 const meta: Meta<ObjectiveFieldsProps> = {
   title: 'Campaigns/Molecules/ObjectiveFields',

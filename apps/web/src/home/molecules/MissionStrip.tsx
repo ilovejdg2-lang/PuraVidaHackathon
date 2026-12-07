@@ -1,8 +1,8 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
-import { bandShiftSx, birdQuietSx } from "./landingMotion";
-import { gutter } from "./homeLayout";
+import { bandShiftSx, birdQuietSx } from "../landingMotion";
+import { gutter } from "../homeLayout";
 
 export function MissionStrip() {
   return (

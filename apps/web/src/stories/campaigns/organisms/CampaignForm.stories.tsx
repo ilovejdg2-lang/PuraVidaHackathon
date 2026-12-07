@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { ActorProfile } from '@humanitarian-platform/shared';
-import { CampaignForm } from '../../../campaigns/CampaignForm';
+import { CampaignForm } from '../../../campaigns/organisms/CampaignForm';
 
 const profile: ActorProfile = {
   id: 'prof-cora-1',

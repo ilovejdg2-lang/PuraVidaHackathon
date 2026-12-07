@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Box, Typography } from "@mui/material";
-import { Logo } from "./Logo";
+import { Logo } from "../atoms/Logo";
 
 const INTRO_MS = 7000;
 

@@ -5,10 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import { Alert, Box, Button, Container, Paper, Stack, TextField, Typography } from "@mui/material";
 import Link from "next/link";
-import { getMyCampaign } from "../campaigns/api";
-import { useSessionProfile } from "../auth/useSessionProfile";
-import { SiteHeader } from "../components/SiteHeader";
-import { analytics } from "../lib/analytics";
+import { getMyCampaign } from "../../campaigns/api";
+import { useSessionProfile } from "../../auth/useSessionProfile";
+import { SiteHeader } from "../../platform/organisms/SiteHeader";
+import { analytics } from "../../lib/analytics";
 
 type Build = { unsignedXdr: string; contractId: string; txHash: string };
 type Receipt = { status: "ready" | "submitted"; contractId: string; txHash: string; ledger: number };

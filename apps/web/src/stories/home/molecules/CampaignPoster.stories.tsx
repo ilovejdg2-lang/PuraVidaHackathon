@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { buildCampaignProgress, type CampaignSummary } from '@humanitarian-platform/shared';
-import { CampaignPoster, CARD_BANDS } from '../../../home/CampaignPoster';
+import { CampaignPoster, CARD_BANDS } from '../../../home/molecules/CampaignPoster';
 
 function makeCampaign(overrides: Partial<CampaignSummary> = {}): CampaignSummary {
   const base = {

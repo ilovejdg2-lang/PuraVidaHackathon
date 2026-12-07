@@ -1,6 +1,6 @@
 import { Box, Button } from "@mui/material";
 import Link from "next/link";
-import { Logo } from "./Logo";
+import { Logo } from "../atoms/Logo";
 
 /** Landing footer from frame 5:14. Other routes keep their current layout. */
 export function SiteFooter() {

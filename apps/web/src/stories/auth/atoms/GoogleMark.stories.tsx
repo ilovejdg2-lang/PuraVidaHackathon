@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { GoogleMark } from '../../../auth/GoogleMark';
+import { GoogleMark } from '../../../auth/atoms/GoogleMark';
 
 const meta: Meta = {
   title: 'Auth/Atoms/GoogleMark',

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { Membership } from '@humanitarian-platform/shared';
-import { EmergencyInfoFields, type EmergencyInfoFieldsProps } from '../../../campaigns/CampaignForm/EmergencyInfoFields';
-import { empty } from '../../../campaigns/CampaignForm/types';
+import { EmergencyInfoFields, type EmergencyInfoFieldsProps } from '../../../campaigns/molecules/EmergencyInfoFields';
+import { empty } from '../../../campaigns/organisms/CampaignForm/types';
 
 const membership: Membership = {
   organizationId: 'org-cruz-roja',

@@ -9,9 +9,9 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import type { CampaignFormErrors, CampaignFormValues } from "./types";
+import type { CampaignFormErrors, CampaignFormValues } from "../organisms/CampaignForm/types";
 import { FormSectionTitle } from "./FormSectionTitle";
-import { panelSx } from "./styles";
+import { panelSx } from "../organisms/CampaignForm/styles";
 import type { CampaignFormOnChange } from "./EmergencyInfoFields";
 
 export type ObjectiveFieldsProps = {

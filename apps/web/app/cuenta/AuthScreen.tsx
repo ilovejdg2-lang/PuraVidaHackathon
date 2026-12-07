@@ -12,8 +12,8 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { GoogleMark } from "../../src/auth/GoogleMark";
-import { PasswordField, authFieldSx } from "../../src/auth/PasswordField";
+import { GoogleMark } from "../../src/auth/atoms/GoogleMark";
+import { PasswordField, authFieldSx } from "../../src/auth/molecules/PasswordField";
 
 const fieldSx = authFieldSx;
 

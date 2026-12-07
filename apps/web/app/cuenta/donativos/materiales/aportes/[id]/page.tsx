@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { CORA_LOADING, CoraLoadingFallback } from "../../../../../../src/components/CoraLoading";
+import { CORA_LOADING, CoraLoadingFallback } from "../../../../../../src/platform/molecules/CoraLoading";
 import ContributionTrackingView from "./ContributionTrackingView";
 
 async function Tracking({ params }: { params: Promise<{ id: string }> }) {

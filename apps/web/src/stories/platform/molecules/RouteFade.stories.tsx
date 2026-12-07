@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect } from 'storybook/test';
-import { RouteFade } from '../../../components/RouteFade';
+import { RouteFade } from '../../../platform/molecules/RouteFade';
 
 // RouteFade usa `usePathname` de `next/navigation`. Las stories corren en
 // Storybook (sin el router de Next), así que mockeamos el hook para devolver

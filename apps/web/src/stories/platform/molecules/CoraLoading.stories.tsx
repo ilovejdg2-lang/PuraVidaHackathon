@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect } from 'storybook/test';
-import { CoraLoading } from '../../../components/CoraLoading';
+import { CoraLoading } from '../../../platform/molecules/CoraLoading';
 
 const meta: Meta = {
   title: 'Platform/Molecules/CoraLoading',

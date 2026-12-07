@@ -11,7 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 import Link from "next/link";
-import { statusLabel } from "./labels";
+import { statusLabel } from "../labels";
 
 export function CampaignCard({ campaign }: { campaign: CampaignSummary }) {
   return (

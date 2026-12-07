@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { Logo } from '../../../components/Logo';
+import { Logo } from '../../../platform/atoms/Logo';
 
 const meta: Meta = {
   title: 'Platform/Atoms/Logo',

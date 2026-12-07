@@ -19,12 +19,12 @@ import {
   type LatamCountryCode,
   type Membership,
 } from "@humanitarian-platform/shared";
-import type { CampaignFormErrors, CampaignFormValues } from "./types";
+import type { CampaignFormErrors, CampaignFormValues } from "../organisms/CampaignForm/types";
 import { FormSectionTitle } from "./FormSectionTitle";
-import { panelSx } from "./styles";
+import { panelSx } from "../organisms/CampaignForm/styles";
 
 const LocationPicker = dynamic(
-  () => import("../../map/LocationPicker").then((module) => module.LocationPicker),
+  () => import("../../map/organisms/LocationPicker").then((module) => module.LocationPicker),
   { ssr: false },
 );
 
