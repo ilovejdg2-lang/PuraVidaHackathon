@@ -29,6 +29,15 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
  */
 export const authConfig: NextAuthConfig = {
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE },
+  cookies: {
+    sessionToken: {
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      },
+    },
+  },
   jwt: {
     encode: async ({ token, secret, maxAge }) => {
       if (!token) return "";
