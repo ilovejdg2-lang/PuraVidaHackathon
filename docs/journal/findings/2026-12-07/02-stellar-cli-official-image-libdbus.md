@@ -14,7 +14,7 @@ description: Hallazgo — el CLI Stellar en Podman fallaba por libdbus; existe i
 
 `make bootstrap` fallaba en `contracts-build` con `Error 127`:
 
-```
+```text
 stellar: error while loading shared libraries: libdbus-1.so.3:
 cannot open shared object file: No such file or directory
 ```

@@ -15,7 +15,7 @@ description: Hallazgo — el arranque de stellar-up fallaba por un flag deprecad
 En `make bootstrap`, el target `stellar-up` fallaba: el container `puravida-stellar`
 nunca llegaba a quedar healthy y Horizon no respondía. El log del container era:
 
-```
+```text
 Unknown container arg --enable-stellar-rpc
 ```
 
