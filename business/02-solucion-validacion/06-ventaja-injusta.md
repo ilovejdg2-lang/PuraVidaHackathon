@@ -24,6 +24,18 @@ description: Entregable del espacio 02 — Solución y validación — ventaja i
 4. **Equipo multidisciplinario a la vez en producto e ingeniería** (negocio +
    contratos + API + frontend).
 
+## Anclaje a Moats sostenibles (Cummings, "8 Moats")
+
+| Moat | Cómo aplica a CORA | Estado |
+| --- | --- | --- |
+| **Workflow** | Coordinar necesidad→entrega verificada es misión-crítico para ONGs; cuánto más embebido quede en la operación diaria, más difícil de reemplazar. | Por construir (depende de adopción). |
+| **Regulatory** | La trazabilidad on-chain auditable (evidencia con hash + aprobación multi-firmante + transparencia pública) genera confianza y apoyo a compliance — diferenciador en el sector humanitario. | Parcial (el flujo de evidencia ya existe). |
+| **Data** | Datos propietarios de operaciones humanitarias reales (necesidades, entregas, proveedores verificados). | Por acumular. |
+| **Network** | Efectos de red multi-lado: donantes ↔ ONGs ↔ proveedores; entre más actores, más valor. | Semilla (diseño multi-sided). |
+
+> No se anclan (fuera de fase hackathón): Distribution, Ecosystem, Physical Infrastructure,
+> Scale. El objetivo en v2 es avanzar a 2–3 de estos moats con adopción y datos reales.
+
 ## Lo que NO es aún una ventaja sostenible
 
 - Sin entrevistas ni validación de mercado (v2).

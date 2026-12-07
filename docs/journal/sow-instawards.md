@@ -52,6 +52,12 @@ y el Chapter Lead sobre qué se entregará, por qué importa y cómo se verifica
 | 2 | **API NestJS desacoplada** | Transparencia pública (recaudación, custodia, desembolsos, evidencias), identidad (Auth.js v5 GitHub/Google) y custodia. Sin secretos de desembolso en el navegador. | Separa dominio/seguridad del frontend y habilita la auditoría. |
 | 3 | **Frontend Next.js + Storybook** | Tokens SSOT (`design/tokens.json` → Holocron + MUI), atomic design, `/campanas`, transparencia y vista de custodia/desembolso. | UI consistente, testeable y lista para el público. |
 
+**Anclaje a moats sostenibles (Cummings):** el entregable 1 es la base para los
+moats **Workflow** (coordinación misión-crítico), **Regulatory** (trazabilidad
+on-chain auditable), **Data** (datos propietarios de operaciones humanitarias) y
+**Network** (efectos de red multi-lado). El escrow es el medio; la evidencia del
+desembolso es el producto y la defensa.
+
 **Out-of-Scope (explícitamente excluido):** producción en mainnet, pagos fiat
 (Supabase/Neon solo de respaldo), video/marketing, soporte multi-idioma.
 
