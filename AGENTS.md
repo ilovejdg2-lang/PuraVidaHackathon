@@ -58,11 +58,11 @@ The repo uses a **trunk-based model with GitFlow nuances**: two long-lived branc
 | Branch | Role | Merge type |
 | --- | --- | --- |
 | `main` | Release/stable — only receives integration PRs from `dev` | merge commit |
-| `dev` | Integration trunk — all feature PRs target this branch | rebase |
+| `dev` | Integration trunk — all feature PRs target this branch | merge commit |
 
 Rules:
 
-- Feature branches branch from `dev` and **open a draft PR immediately** against `dev` (rebase merge).
+- Feature branches branch from `dev` and **open a draft PR immediately** against `dev` (merged with a merge commit, `--merge`).
 - Never commit directly to `dev` or `main`; always via PR.
 - `dev` integrates work; `main` is updated from `dev` via a **merge commit** (never squash).
 - **Never merge a pull request with `--rebase` or `--squash`** — use `--merge` (merge commit) for both `dev` and `main`. A rebase is allowed only locally (or `git pull --rebase`) to update a feature branch onto `origin/dev` before opening/updating the PR.
@@ -232,3 +232,23 @@ artifacts.
 - `pnpm build` / `pnpm typecheck` (and `pnpm contracts:check` if Rust touched) green.
 - No new direct `@stellar/stellar-sdk` imports under `apps/*`.
 - Docs and comments explain **why**, not a restatement of the code.
+
+## Storybook
+
+Storybook vive en `apps/web` (framework `@storybook/nextjs-vite`).
+
+- **Taxonomía atomic pillar-first**: el título de cada story DEBEN ser
+  `<Pillar>/<AtomicLevel>/<Component>` (p.ej. `Platform/Foundations/Colors`).
+  Pillars y niveles se definen en `apps/web/.atomic-design-rules.json`.
+  El enforcement corre con `pnpm storybook:check-titles` (en CI).
+- **Tokens como fuente única**: las stories de Foundations leen los valores
+  reales desde `brandedTheme.ts` (generado del SSOT `tokens/tokens.json` vía
+  `pnpm tokens:build`). Prohibido hardcodear hex.
+- **Interaction testing**: usar `storybook/test` (play functions con `expect`,
+  `fn`, `userEvent`).
+- **Comandos**:
+  - `pnpm --filter @humanitarian-platform/web storybook` — dev server (puerto 6006).
+  - `pnpm --filter @humanitarian-platform/web build-storybook` — build estático.
+  - `pnpm --filter @humanitarian-platform/web storybook:check-titles` — taxonomy gate.
+  - `pnpm --filter @humanitarian-platform/web test:storybook` — test runner (Vitest + Playwright).
+  - `pnpm --filter @humanitarian-platform/web test:e2e` — Playwright e2e.
