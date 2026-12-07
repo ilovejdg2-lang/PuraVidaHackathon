@@ -48,6 +48,17 @@ style: |
   }
 ---
 
+<!--
+Estado (2026-12-07): el artefacto vivo es `apps/pitch` (Spectacle + MUI, 14
+diapositivas). Ese deck aplica el orden de los 10 mandamientos para un jurado
+con inversionistas locales: problema con datos → solución con insight →
+demo → tracción → por qué ahora / por qué Stellar → mercado bottom-up →
+modelo y números → competencia → valor 10x → GTM → equipo → visión → cierre.
+
+Este archivo queda como banco de contenido largo (MARP) para el leave-behind en
+PDF. Si cambia un número en un lado, cambia en el otro en el mismo PR.
+-->
+
 # **CORA**
 
 ## Humanitarian Platform
