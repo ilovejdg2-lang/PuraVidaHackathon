@@ -32,7 +32,7 @@ case "$ACTION" in
     cid="$("$PODMAN" run -d --name "$STELLAR_NAME" \
       -p "127.0.0.1:${STELLAR_PORT}:8000" \
       "$STELLAR_IMAGE" \
-      --local --enable-stellar-rpc)"
+      --local --enable core,horizon,rpc)"
     echo "$cid" | tee "$LOG_DIR/stellar-quickstart.cid"
     echo "stellar-up: waiting for Horizon…"
     ok=0
