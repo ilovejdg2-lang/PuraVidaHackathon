@@ -1,6 +1,6 @@
 import { defineMain } from '@storybook/nextjs-vite/node';
 
-import { dirname } from "path"
+import { dirname, resolve } from "path"
 
 import { fileURLToPath } from "url"
 
@@ -26,5 +26,15 @@ export default defineMain({
   "staticDirs": [
     "../public",
     { "from": "../../../design", "to": "/design" }
-  ]
+  ],
+  viteFinal(config) {
+    // Monorepo pnpm: resolve the shared workspace package explicitly so
+    // rolldown/vite can import `@humanitarian-platform/shared` from stories.
+    config.resolve = config.resolve ?? {};
+    config.resolve.alias = {
+      ...(config.resolve.alias ?? {}),
+      '@humanitarian-platform/shared': resolve(import.meta.dirname, '../../../packages/shared/dist'),
+    };
+    return config;
+  }
 });

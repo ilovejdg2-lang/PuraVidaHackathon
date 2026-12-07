@@ -20,9 +20,9 @@ const HEX_RE = /#[0-9a-fA-F]{3,8}\b/g;
 
 /** Files with hardcoded hex that are intentionally exempt. Each entry documents why. */
 const JUSTIFIED_EXCEPTIONS = {
-  "apps/web/src/materials/QrLabel.tsx":
+  "apps/web/src/materials/atoms/QrLabel.tsx":
     "QR / print label monochrome contrast (#333, #fafafa, #111, #fff) — functional contrast, not brand palette.",
-  "apps/web/app/cuenta/AuthScreen.tsx":
+  "apps/web/src/auth/atoms/GoogleMark.tsx":
     "Google identity provider logo SVG — official third-party brand colors (#FFC107, #FF3D00, #4CAF50, #1976D2).",
   "apps/web/app/cuenta/donativos/materiales/aportes/[id]/etiquetas/LabelsPrintView.tsx":
     "Printable label monochrome (#fff print surfaces, #191919 ink) — print rendering, not brand palette.",
