@@ -37,6 +37,9 @@ type MakeDbOpts = {
   disbursementStatus?: string;
   disbursementsRows?: Record<string, unknown>[];
   evidencesRows?: Record<string, unknown>[];
+  confirmedDisbursements?: number;
+  suppliersPaid?: number;
+  evidencesApproved?: number;
 };
 
 function makeDb(opts: MakeDbOpts = {}) {
@@ -48,6 +51,15 @@ function makeDb(opts: MakeDbOpts = {}) {
     if (sql.includes("status='refunded'")) return { rows: [{ value: opts.refunded ?? '0' }] };
     if (sql.includes('from resq.campaign_disbursements') && sql.includes('coalesce(sum')) {
       return { rows: [{ value: opts.disbursed ?? '0' }] };
+    }
+    if (sql.includes('from resq.campaign_disbursements') && sql.includes("status='confirmed'") && sql.includes('recipient_org_id is not null')) {
+      return { rows: [{ total: opts.suppliersPaid ?? 0 }] };
+    }
+    if (sql.includes('from resq.campaign_disbursements') && sql.includes("status='confirmed'")) {
+      return { rows: [{ total: opts.confirmedDisbursements ?? 0 }] };
+    }
+    if (sql.includes('from resq.campaign_evidences') && sql.includes("review_status='approved'")) {
+      return { rows: [{ total: opts.evidencesApproved ?? 0 }] };
     }
     if (sql.includes('from resq.campaign_contributions')) return { rows: [{ value: opts.raised ?? '0' }] };
     if (sql.includes('from resq.campaign_sync_state')) return { rows: [opts.syncRow ?? {
@@ -95,6 +107,27 @@ describe('TransparencyService.getTransparency', () => {
     expect(result.links.stellarContract).toContain('/contract/');
     expect(result.sync.status).toBe('local_only');
     expect(materials.listNeedsForCampaign).toHaveBeenCalled();
+    expect(result.metrics.impact).toEqual({
+      disbursementsConfirmed: 0,
+      suppliersPaid: 0,
+      evidencesApproved: 0,
+    });
+  });
+
+  it('Given confirmed disbursements and approved evidences, when reading transparency, then it returns impact metrics', async () => {
+    const { service } = setup({
+      campaign: campaignRow,
+      raised: '100', disbursed: '40', refunded: '0',
+      confirmedDisbursements: 4,
+      suppliersPaid: 3,
+      evidencesApproved: 7,
+    });
+    const result = await service.getTransparency(CAMPAIGN);
+    expect(result.metrics.impact).toEqual({
+      disbursementsConfirmed: 4,
+      suppliersPaid: 3,
+      evidencesApproved: 7,
+    });
   });
 
   it('Given a campaign that is not public, when reading transparency, then it is not found', async () => {

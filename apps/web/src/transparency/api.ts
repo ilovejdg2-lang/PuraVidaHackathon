@@ -63,6 +63,11 @@ export type TransparencyOverview = {
       inCustody: string;
       disbursedConfirmed: string;
     };
+    impact: {
+      disbursementsConfirmed: number;
+      suppliersPaid: number;
+      evidencesApproved: number;
+    };
   };
   materials?: {
     items: Array<{
