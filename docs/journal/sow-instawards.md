@@ -38,9 +38,9 @@ y el Chapter Lead sobre qué se entregará, por qué importa y cómo se verifica
 
 | Pregunta | Respuesta |
 | --- | --- |
-| **Problema** | Las organizaciones humanitarias no tienen una vía auditable y de bajo costo para recibir donaciones on-chain (USDC/Stellar) y desembolsarlas con custodia verificable. La infraestructura humanitaria en Stellar es incipiente: faltan contratos Soroban de campañas/escrow, una API desacoplada del frontend, y una capa consistente de tokens/identidad. |
-| **Objetivo (30 días)** | Un contrato Soroban de donaciones con escrow en testnet, una API NestJS desacoplada (lógica de DB/escrow en el API, no en web), y un frontend Next.js con sistema de diseño SSOT, autenticación Google/GitHub y Storybook — todo verificado por CI en Stellar testnet. |
-| **Por qué ahora** | Es la base para un SCF Build Award posterior; sin esta capa, el siguiente paso no tiene dónde apoyarse. |
+| **Problema** | Las organizaciones humanitarias no tienen una vía auditable y de bajo costo para demostrar qué pasó con el dinero recaudado **después** de una campaña de crowdfunding. Hoy no hay forma verificable de mostrar la cadena completa: fondos en custodia → evidencia de entrega → desembolso liberado on-chain a un destinatario (beneficiario o proveedor aprobado). Sin eso, la confianza del donante y el compliance siguen dependiendo de promesas off-chain. |
+| **Objetivo (30 días)** | **Demostrar, de extremo a extremo y verificable en Stellar testnet, el ciclo de desembolso posterior a una campaña de crowdfunding**: recaudación on-chain a escrow → evidencia de entrega → aprobación multi-firmante → liberación on-chain con hash auditable (a beneficiario o proveedor aprobado). Acompañado de una API NestJS desacoplada (lógica de DB/escrow en el API, no en web), un frontend Next.js con sistema de diseño SSOT y Storybook, y CI en Stellar testnet. |
+| **Por qué ahora** | Es el punto de prueba que desbloquea confianza y el SCF Build Award: la trazabilidad del **desembolso** post-campaña, no solo la recaudación. |
 
 ## 4. Scope of Work (30-Day Deliverables)
 
@@ -48,27 +48,33 @@ y el Chapter Lead sobre qué se entregará, por qué importa y cómo se verifica
 
 | # | Deliverable | Descripción | Por qué importa |
 | --- | --- | --- | --- |
-| 1 | **Contrato Soroban `donation-manager`** | Escrow con resolutores de aprobación/liberación; `stellar contract build` (WASM) + `cargo test`; Stellar CLI 30.0.1. | Pieza on-chain central: donaciones + custodia auditables. |
-| 2 | **API NestJS desacoplada** | Escrow, donaciones, custodia e identidad (Auth.js v5 GitHub/Google). Lógica de DB/escrow en el API, no en web. | Evita duplicación de dominio y habilita security bounds en backend. |
-| 3 | **Frontend Next.js** | Tokens SSOT (`design/tokens.json` → Holocron + MUI), atomic design, Storybook, `/campanas` y transparencia. | UI consistente, testeable y lista para público. |
+| 1 | **Demostración del desembolso post-crowdfunding (on-chain)** | Flujo completo de custodia en Stellar testnet: escrow de campaña, solicitud de liberación con earmark de proveedor aprobado, aprobación multi-firmante (signers distintos) y liberación on-chain verificable por hash. Implementado en el módulo de custodia de la API (`apps/api/src/custody/`) + integración Trustless Work, con pruebas BDD (Given/When/Then). | Es el hecho central que este Instaward debe probar: el dinero recaudado llega a un destinatario con evidencia y custodia verificable. |
+| 2 | **API NestJS desacoplada** | Transparencia pública (recaudación, custodia, desembolsos, evidencias), identidad (Auth.js v5 GitHub/Google) y custodia. Sin secretos de desembolso en el navegador. | Separa dominio/seguridad del frontend y habilita la auditoría. |
+| 3 | **Frontend Next.js + Storybook** | Tokens SSOT (`design/tokens.json` → Holocron + MUI), atomic design, `/campanas`, transparencia y vista de custodia/desembolso. | UI consistente, testeable y lista para el público. |
 
 **Out-of-Scope (explícitamente excluido):** producción en mainnet, pagos fiat
 (Supabase/Neon solo de respaldo), video/marketing, soporte multi-idioma.
+
+**Nota de veracidad técnica:** el escrow operativo del demo corre sobre **Trustless Work
+(Stellar testnet)** vía el módulo de custodia de la API. El crate Soroban
+`contracts/donation-manager` es hoy un template placeholder; migrar el escrow a un
+contrato Soroban propio excede el alcance de 30 días del Instaward y es candidato a
+SCF Build Award. Este SOW no declara esa migración como entregada.
 
 ### 4.2 Deliverable-Aligned Budget Request
 
 | Monto solicitado | Justificación |
 | --- | --- |
-| (a proponer; tope $5,000) | Desarrollo de contratos Soroban, API y frontend; infraestructura de CI/Stellar testnet; documentación y evidencia. |
+| **US$ 4,500** (propuesta; tope $5,000) | 5 builders × 30 días. Cubre: desarrollo e integración del flujo de custodia/desembolso on-chain (escrow + liberación), API NestJS, frontend Next.js + Storybook, tokens SSOT, CI en Stellar testnet, y documentación de evidencia/Diátaxis. El monto exacto lo confirma el Chapter Lead antes del envío. |
 
 ## 5. 30-Day Execution Plan & Timeline
 
 | Semana | Trabajo planificado | Salida esperada |
 | --- | --- | --- |
-| 1 | Contrato `donation-manager` + escrow; bootstrap monorepo; tokens SSOT grayscale. | WASM compilado + pruebas de contrato; `design/tokens.json` SSOT. |
-| 2 | API NestJS: escrow/donaciones/custodia/identidad; desacoplar web→API. | API con health + rutas mapeadas; tests de servicio. |
-| 3 | Frontend Next.js + MUI + atomic design; Storybook; `/campanas` + transparencia. | UI navegable; stories validadas por taxonomía pillar-first. |
-| 4 | Integración end-to-end testnet; CI verde (TypeScript/Storybook/contracts); documentación Diátaxis + hallazgos. | Evidencia completa; lista para entregar. |
+| 1 | Bootstrap monorepo; tokens SSOT; esqueleto de escrow de campaña + API de custodia (deploy/reconcile). | `design/tokens.json` SSOT; rutas de escrow de la API con tests. |
+| 2 | Flujo de desembolso on-chain: solicitud (earmark de proveedor), aprobación multi-firmante, preparación/firma, liberación y reconcile. | Desembolso liberado en testnet con hash verificable; tests BDD. |
+| 3 | Frontend: `/campanas`, transparencia y vista de custodia/desembolso; Storybook; MUI + tokens SSOT. | UI navegable; stories validadas por taxonomía pillar-first. |
+| 4 | Integración end-to-end testnet; CI verde (TypeScript/Storybook/contracts); resumen público de desembolsos; documentación Diátaxis + hallazgos + SOW final. | Evidencia completa; lista para entregar. |
 
 ## 6. Evidence of Completion
 
@@ -76,8 +82,8 @@ y el Chapter Lead sobre qué se entregará, por qué importa y cómo se verifica
 
 | Deliverable | Tipo de evidencia | Descripción |
 | --- | --- | --- |
-| 1 | Repo + WASM + prueba de contrato | `contracts/donation-manager/` con `stellar contract build` (WASM) y `cargo test`. |
-| 2 | API + tests | `apps/api/src/**` con `nest build` y Vitest; `/v1/health`. |
+| 1 | Demo on-chain + tx hashes | Campaña con escrow en testnet: solicitud → aprobación multi-firmante → liberación on-chain; enlaces explorador Stellar/Trustless Work de cada transacción (deploy, approve, release) + earmark de proveedor aprobado. |
+| 2 | API + tests | `apps/api/src/**` con `nest build` y Vitest (incluye spec de custodia/transparencia); `/v1/health`. |
 | 3 | Frontend + Storybook | `apps/web` (Next.js), `build-storybook`, preview Vercel. |
 
 ### 6.2 Verification Checklist (para el Ambassador)
