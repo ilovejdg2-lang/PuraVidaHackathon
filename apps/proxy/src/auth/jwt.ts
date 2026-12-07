@@ -9,6 +9,9 @@ import type { JWT } from "next-auth/jwt";
  * `encode` / `decode` (see `auth.config.ts`) to issue a plain signed JWT —
  * HS256 with the shared `AUTH_SECRET` — that the API verifies with `jose`
  * (see `apps/api/src/identity/session.ts`).
+ *
+ * Moved from `apps/web/src/auth/jwt.ts` to this proxy layer so the Auth.js
+ * session token is issued by the reverse-proxy origin (same-origin cookie).
  */
 const ALG = "HS256";
 const encoder = new TextEncoder();

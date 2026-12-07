@@ -7,7 +7,17 @@ import { buildAuthProviders } from "./providers";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 /**
- * Auth.js v5 configuration.
+ * Auth.js v5 configuration (proxy layer).
+ *
+ * IMPORTANT — same-origin requirement: the Auth.js session token is an
+ * httpOnly cookie. For the browser to send it back automatically, the proxy
+ * that issues it and the web app that consumes it MUST share the same origin.
+ * This means `apps/proxy` must be reached via a reverse proxy under the same
+ * host/path as the UI (e.g. `/api/*` → `apps/proxy`), so the cookie domain
+ * matches the web app's origin. If they are served from different origins the
+ * session cookie will not be attached and sign-in/session will break. This
+ * wiring is infra (reverse proxy / routing) and is intentionally NOT part of
+ * this auth move.
  *
  * JWT decision: default Auth.js encrypts the session token (JWE), which a
  * stateless API cannot verify without the wrapping key. We override `encode` /
@@ -18,11 +28,6 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
  * v5 so they fit `resq.profiles.id uuid references auth.users(id)` on
  * Neon/Postgres. The same email on Google vs GitHub does **not** merge
  * profiles — each provider:subject pair is a distinct identity.
- *
- * Known debt: profiles created before this UUID mapping used the raw provider
- * id (numeric, for GitHub) as `profiles.id` and are orphaned by the change —
- * no automatic re-map exists yet. See api/identity.md "Cambio a sujetos
- * UUID v5 (Auth.js)".
  *
  * Providers are included only when both `AUTH_*_ID` and `AUTH_*_SECRET` are
  * set. Cavos wallet login stays independent (see CavosSessionProvider).
