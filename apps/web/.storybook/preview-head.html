@@ -1,25 +1,31 @@
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&display=swap"
-  rel="stylesheet"
-/>
 <style>
-  /* La app define estas variables en app/layout.tsx vía `next/font/google`
-     (Anton + Inter). Storybook no ejecuta ese layout, así que las re-declaramos
-     aquí para que `brandedTheme` (var(--font-anton) / var(--font-inter)) resuelva
-     a las fuentes reales y no caiga al fallback serif (Times New Roman). */
-  :root {
-    --font-anton: 'Anton', sans-serif;
-    --font-inter: 'Inter', sans-serif;
+  /*
+    Fuentes CORA auto-hospedadas (subconjunto latin). El iframe de Storybook no
+    puede descargar de fonts.gstatic.com, así que servimos los .woff2 localmente
+    (staticDirs: ../public -> /). Las variables --font-anton / --font-inter las
+    define `preview.tsx` vía next/font/google (misma fuente que app/layout.tsx);
+    aquí SOLO declaramos las caras de fuente que hacen que esas variables resuelvan
+    a archivos reales.
+  */
+  @font-face {
+    font-family: 'Anton';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/anton-latin.woff2') format('woff2');
   }
-
-  /* La app fija la fuente base en <body className={inter.className}> (layout.tsx).
-     Storybook no ejecuta ese layout; aquí replicamos la fuente base para que todo
-     texto sin font-family explícito (p.ej. labels de las stories) use Inter y no
-     caiga al fallback serif (Times New Roman). */
-  html,
-  body {
-    font-family: var(--font-inter);
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/inter-latin-400.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/inter-latin-600.woff2') format('woff2');
   }
 </style>
