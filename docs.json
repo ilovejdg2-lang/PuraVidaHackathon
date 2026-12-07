@@ -98,7 +98,7 @@
           {
             "group": "Evidencias",
             "expanded": true,
-            "pages": ["docs/journal/findings/2026-12-07-hackathon-bitacora-gaddress"]
+            "pages": ["docs/journal/findings/2026-12-07/hackathon-bitacora-gaddress"]
           }
         ]
       },
@@ -113,7 +113,13 @@
               "engineering/architecture/key-concepts",
               "docs/adr/0001-clean-architecture-layers-cavos-minimal",
               "docs/engineering/adapters",
-              "docs/journal/findings/2026-12-05",
+              "docs/journal/findings/2026-12-05/build-cache-no-next-symlink",
+              "docs/journal/findings/2026-12-05/data-adapters-port-adapter",
+              "docs/journal/findings/2026-12-05/db-escrow-web-to-api",
+              "docs/journal/findings/2026-12-05/deployment-topology",
+              "docs/journal/findings/2026-12-05/neon-database",
+              "docs/journal/findings/2026-12-05/oauth-github-first-gcp-later",
+              "docs/journal/findings/2026-12-05/stellar-cli-local-podman-fixes",
               "docs/engineering/local-contract-testing",
               "docs/engineering/git-workflow",
               "docs/engineering/patterns"
