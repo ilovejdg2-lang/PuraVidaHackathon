@@ -33,7 +33,8 @@ Herramientas de despliegue y versiones actuales en `infra/README.md`.
 ## Estructura (nombres de producto)
 
 ```text
-apps/web                     Presentación — Humanitarian Web (UI + proxy delgado al API)
+apps/web                     Presentación — Humanitarian Web (UI pura, capa 0)
+apps/proxy                   Capa 1 — Proxy/forward delgado hacia el API (route handlers server-side /api/*)
 apps/api                     Adaptador HTTP / Application API (dueño de datos y escrow)
 packages/shared              Tipos compartidos (dominio liviano) + helpers Trustless Work
 packages/stellar             Infraestructura Stellar (SDK) — no importar desde use-cases
@@ -45,6 +46,16 @@ tokens/                      Design tokens SSOT (grayscale) → Holocron/MUI
 docs-site/                   Holocron Vite (Podman / pnpm docs:dev)
 openspec/                    Spec store local (OPSX: propose → apply)
 ```
+
+## Capa Proxy (apps/proxy)
+
+`apps/proxy` es la **capa 1** del monorepo: un paquete Next propio con route handlers server-side (`/api/escrow/{deploy,fund,submit}`) que hacen **forward** a Nest (`apps/api`). La UI (`apps/web`) llama al proxy vía `NEXT_PUBLIC_PROXY_URL`; el proxy reenvía a `<. No tiene lógica de negocio ni acceso directo a DB / Stellar / Trustless Work.
+
+- Cómo ejecutarlo en local: [docs/how-to/proxy/run](docs/how-to/proxy/run).
+- Despliegue (same-origin): [docs/how-to/proxy/deploy](docs/how-to/proxy/deploy).
+- Spec viva: `openspec/specs/architecture/spec.md`; change `openspec/changes/architecture-clean-split-gateway/`.
+
+> **Exigencia:** proxy y web **deben compartir origen** (reverse proxy `/api/*` → proxy) para que la cookie httpOnly de sesión y el guard de origen funcionen.
 
 ## Clean Architecture — capas
 
@@ -136,6 +147,7 @@ Topología objetivo: **Vercel (frontend Next.js)** + **Render (API NestJS)** + *
 | Capa | Plataforma | Config |
 | --- | --- | --- |
 | Frontend | Vercel | `infra/vercel/` (previews por PR) |
+| Proxy | Vercel | mismo origen que el frontend; ver `docs/how-to/proxy/deploy` |
 | Backend | Render | `infra/render/render.yaml` |
 | DB | Neon | `infra/neon/` |
 | Auth | Auth.js v5 | `infra/auth/` (`AUTH_SECRET` compartido) |

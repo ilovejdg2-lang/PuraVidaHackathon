@@ -62,6 +62,15 @@
             ]
           },
           {
+            "group": "Proxy",
+            "expanded": true,
+            "pages": [
+              "docs/how-to/proxy/index",
+              "docs/how-to/proxy/run",
+              "docs/how-to/proxy/deploy"
+            ]
+          },
+          {
             "group": "Analytics",
             "expanded": true,
             "pages": [
@@ -132,7 +141,7 @@
             "expanded": true,
             "pages": [
               "engineering/architecture/key-concepts",
-              "docs/engineering/adr/0001-clean-architecture-layers-cavos-minimal",
+              "openspec/specs/architecture/spec",
               "docs/engineering/adapters",
               "docs/engineering/local-contract-testing",
               "docs/engineering/git-workflow",

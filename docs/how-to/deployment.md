@@ -11,6 +11,7 @@ Topología soportada (no poner Nest como función serverless en Vercel):
 | Pieza | Plataforma | Notas |
 | --- | --- | --- |
 | `apps/web` | **Vercel** | Next.js App Router; root del monorepo o `rootDirectory` documentado |
+| `apps/proxy` | **Vercel** | Capa 1 (forward a Nest). Debe compartir origen con `apps/web` — ver [proxy/deploy](./proxy/deploy) |
 | `apps/api` | **Render** (web service) | Blueprint `infra/render/render.yaml`; health `GET /v1/health` |
 | Postgres | **Neon** | `DATABASE_URL` (+ `DATABASE_SSL_CA` si hace falta) |
 | Auth | Auth.js (GitHub y/o Google) en Vercel | `AUTH_SECRET` **idéntico** en Vercel y Render |
