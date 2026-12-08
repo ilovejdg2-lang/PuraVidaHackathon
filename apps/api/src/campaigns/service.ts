@@ -234,10 +234,10 @@ export class CampaignsService {
           beneficiary_description, beneficiary_count, beneficiary_unit, location,
           country_code, subdivision_code, subdivision_label,
           helper_countries, helper_subdivisions,
-          latitude, longitude, goal_amount, created_by, updated_by
+          latitude, longitude, goal_amount, platform_fee_bps, created_by, updated_by
         ) values (
           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::text[],$14::jsonb,
-          $15,$16,$17::numeric,$18,$18
+          $15,$16,$17::numeric,$18::int,$19,$19
         )`,
         [
           id,
@@ -257,6 +257,7 @@ export class CampaignsService {
           input.latitude,
           input.longitude,
           goal,
+          input.platformFeeBps ?? null,
           user,
         ],
       );
@@ -467,6 +468,10 @@ export class CampaignsService {
           input.goalAmount != null
             ? assertPositiveMoney(input.goalAmount)
             : String(campaign.goal_amount),
+        platform_fee_bps:
+          input.platformFeeBps !== undefined
+            ? input.platformFeeBps
+            : campaign.platform_fee_bps,
       };
 
       await db.query(
@@ -476,7 +481,8 @@ export class CampaignsService {
           location=$8, country_code=$9, subdivision_code=$10, subdivision_label=$11,
           helper_countries=$12::text[], helper_subdivisions=$13::jsonb,
           latitude=$14, longitude=$15, goal_amount=$16::numeric,
-          updated_by=$17, updated_at=now()
+          platform_fee_bps=$17::int,
+          updated_by=$18, updated_at=now()
          where id=$1`,
         [
           id,
@@ -495,6 +501,7 @@ export class CampaignsService {
           next.latitude,
           next.longitude,
           next.goal_amount,
+          next.platform_fee_bps,
           user,
         ],
       );

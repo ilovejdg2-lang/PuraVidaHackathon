@@ -1,7 +1,7 @@
 ---
 rendering: static
 title: Capa Proxy (apps/proxy)
-description: Hub How-to — la capa 1 del monorepo: route handlers server-side que forwardean a Nest. Sin negocio.
+description: "Hub How-to — la capa 1 del monorepo: route handlers server-side que forwardean a Nest. Sin negocio."
 ---
 
 # Capa Proxy (apps/proxy)

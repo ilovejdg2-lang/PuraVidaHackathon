@@ -34,6 +34,9 @@ const money = z
 const beneficiaryCount = z.number().int().positive().nullable().optional();
 const beneficiaryUnit = z.enum(beneficiaryUnits).nullable().optional();
 
+/** Fee de plataforma por campaña en puntos básicos; null = default del entorno. */
+const platformFeeBps = z.number().int().min(0).max(10000).nullable().optional();
+
 const latitude = z.number().finite().min(-90).max(90);
 const longitude = z.number().finite().min(-180).max(180);
 
@@ -157,6 +160,7 @@ export const createCampaignBody = z
     latitude,
     longitude,
     goalAmount: money,
+    platformFeeBps,
   })
   .superRefine((value, ctx) => {
     const hasCount = value.beneficiaryCount != null;
@@ -189,6 +193,7 @@ export const updateCampaignBody = z
     latitude: latitude.nullable().optional(),
     longitude: longitude.nullable().optional(),
     goalAmount: money.optional(),
+    platformFeeBps,
   })
   .superRefine((value, ctx) => {
     const hasLat = Object.prototype.hasOwnProperty.call(value, 'latitude');

@@ -52,6 +52,12 @@ y el Chapter Lead sobre qué se entregará, por qué importa y cómo se verifica
 | 2 | **API NestJS desacoplada** | Transparencia pública (recaudación, custodia, desembolsos, evidencias), identidad (Auth.js v5 GitHub/Google) y custodia. Sin secretos de desembolso en el navegador. | Separa dominio/seguridad del frontend y habilita la auditoría. |
 | 3 | **Frontend Next.js + Storybook** | Tokens SSOT (`design/tokens.json` → Holocron + MUI), atomic design, `/campanas`, transparencia y vista de custodia/desembolso. | UI consistente, testeable y lista para el público. |
 
+**Anclaje a moats sostenibles (Cummings):** el entregable 1 es la base para los
+moats **Workflow** (coordinación misión-crítico), **Regulatory** (trazabilidad
+on-chain auditable), **Data** (datos propietarios de operaciones humanitarias) y
+**Network** (efectos de red multi-lado). El escrow es el medio; la evidencia del
+desembolso es el producto y la defensa.
+
 **Out-of-Scope (explícitamente excluido):** producción en mainnet, pagos fiat
 (Supabase/Neon solo de respaldo), video/marketing, soporte multi-idioma.
 
@@ -90,9 +96,16 @@ SCF Build Award. Este SOW no declara esa migración como entregada.
 
 | Deliverable | Evidencia presente | Parcial | Ausente | Comentarios |
 | --- | :---: | :---: | :---: | --- |
-| 1 | ☐ | ☐ | ☐ | |
-| 2 | ☐ | ☐ | ☐ | |
-| 3 | ☐ | ☐ | ☐ | |
+| 1 | ☐ | ☒ | ☐ | Código + tests BDD del flujo (deploy/approve/release) entregados; demo en vivo + tx hashes bloqueados por credencial Trustless Work inválida (`AUTH_INVALID_CREDENTIAL`). Ver nota abajo. |
+| 2 | ☒ | ☐ | ☐ | API + Vitest 247/247 verdes. |
+| 3 | ☒ | ☐ | ☐ | `apps/web` + Storybook + preview Vercel. |
+
+**Nota (204able-12-07):** el entregable 1 está **Parcial**. La implementación del
+flujo de desembolso (escrow multi-firmante, earmark, liberación) existe y tiene
+pruebas, pero la demo en vivo y la captura de tx hashes requieren una API key de
+Trustless Work que hoy devuelve `AUTH_INVALID_CREDENTIAL` (regenerada, rol
+`ESCROW_MANAGER`). Se escaló a soporte. Hasta que se resuelva, la verificación
+de extremo a extremo en testnet no puede completarse.
 
 ## 7. Next-Step Alignment
 

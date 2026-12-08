@@ -37,7 +37,9 @@ Coordinar necesidad → aporte → evidencia → liberación con **trazabilidad 
 
 ## Fuentes de ingreso (hipótesis)
 
-- Fees de plataforma sobre raises / desembolsos (por definir)
+- Fee de plataforma sobre **desembolsos**, parametrizable por campaña
+  (`platform_fee_bps`); default global 0, objetivo 150 bps (detalle en
+  `03-ejecucion-aceleracion/01-modelo-de-ingresos.md`)
 - Servicios B2B a redes / gobiernos locales (post-hackathon)
 
 ## Recursos clave

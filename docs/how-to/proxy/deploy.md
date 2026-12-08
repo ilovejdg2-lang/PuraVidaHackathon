@@ -1,7 +1,7 @@
 ---
 rendering: static
 title: Despliegue del proxy
-description: Cómo desplegar apps/proxy (capa 1) manteniendo el mismo origen que apps/web: reverse proxy /api/*, env y CI.
+description: "Cómo desplegar apps/proxy (capa 1) manteniendo el mismo origen que apps/web: reverse proxy /api/*, env y CI."
 ---
 
 # Despliegue del proxy

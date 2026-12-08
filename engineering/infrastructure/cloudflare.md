@@ -159,7 +159,7 @@ Enlaces oficiales: [Límites Workers](https://developers.cloudflare.com/workers/
 
 - [Conceptos clave](../architecture/key-concepts)
 - [Empezar en local](../../docs/how-to/getting-started/index)
-- [Tokens de diseño](../../tokens/README) — CSS generado para Holocron
+- [Tokens de diseño](../../design/README) — CSS generado para Holocron
 
 ## Referencias externas
 
