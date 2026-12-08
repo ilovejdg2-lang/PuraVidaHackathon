@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
-import { Alert, Box, Button, Container, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Checkbox, Container, FormControlLabel, Paper, Stack, TextField, Typography } from "@mui/material";
 import Link from "next/link";
 import { getMyCampaign } from "../../campaigns/api";
 import { useSessionProfile } from "../../auth/useSessionProfile";
@@ -38,6 +38,8 @@ export function EscrowProduction() {
   const [releaseSigner, setReleaseSigner] = useState("");
   const [disputeResolver, setDisputeResolver] = useState("");
   const [platform, setPlatform] = useState("");
+  const [rolesLoaded, setRolesLoaded] = useState(false);
+  const [autoRelease, setAutoRelease] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Receipt | null>(null);
@@ -48,6 +50,15 @@ export function EscrowProduction() {
 
   useEffect(() => {
     if (!token || !campaignId) return;
+    void fetch(`${apiBase()}/campaigns/${campaignId}/custody/deploy/roles`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
+    }).then(async (response) => {
+      if (!response.ok) throw new Error("No se pudieron cargar los roles Testnet");
+      return response.json() as Promise<{ approver: string; releaseSigner: string; disputeResolver: string; platform: string }>;
+    }).then((roles) => {
+      setApprover(roles.approver); setReleaseSigner(roles.releaseSigner);
+      setDisputeResolver(roles.disputeResolver); setPlatform(roles.platform); setRolesLoaded(true);
+    }).catch((cause) => setError(cause instanceof Error ? cause.message : "Roles no disponibles"));
     void getMyCampaign(token, campaignId).then((campaign) => {
       setName(campaign.name);
       setExistingContract(campaign.escrowContractId);
@@ -72,6 +83,7 @@ export function EscrowProduction() {
       if (wallet.status === "undeployed") await wallet.create();
       const built = await action<Build>(token, campaignId, "prepare", {
         signer: wallet.address, admin, approver, releaseSigner, disputeResolver, platform,
+        autoReleaseTestnet: autoRelease,
       });
       const signedXdr = await wallet.signXdr(built.unsignedXdr);
       const receipt = await action<Receipt>(token, campaignId, "submit", { signedXdr });
@@ -114,9 +126,12 @@ export function EscrowProduction() {
           <Stack spacing={2}>
             <Typography variant="h6">{name || "Seleccioná tu campaña"}</Typography>
             <Typography variant="body2">Cada rol debe tener una billetera Stellar Testnet diferente.</Typography>
-            {fields.map((field) => <TextField key={field.label} required fullWidth label={field.label} value={field.value}
-              onChange={(event) => field.set(event.target.value)} />)}
-            <Button type="submit" variant="contained" disabled={busy || !token || !campaignId || !wallet || !name || !!existingContract}>
+            {fields.map((field, index) => <TextField key={field.label} required fullWidth label={field.label} value={field.value}
+              slotProps={index ? { input: { readOnly: true } } : undefined}
+              onChange={index ? undefined : (event) => field.set(event.target.value)} />)}
+            <FormControlLabel control={<Checkbox checked={autoRelease} onChange={(event) => setAutoRelease(event.target.checked)} />}
+              label="Testnet: liberar al alcanzar la meta, sin revisión humana de Acc2/Acc3 ni evidencia" />
+            <Button type="submit" variant="contained" disabled={busy || !rolesLoaded || !token || !campaignId || !wallet || !name || !!existingContract}>
               {busy ? "Preparando y confirmando…" : "Crear y firmar escrow"}
             </Button>
           </Stack>

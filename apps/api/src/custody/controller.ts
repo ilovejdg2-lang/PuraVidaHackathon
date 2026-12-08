@@ -3,6 +3,7 @@ import type { Request } from 'express';
 import { z } from 'zod';
 import { SessionSubject } from '../identity/session.port.js';
 import { CustodyService } from './service.js';
+import { AutoReleaseService } from './auto-release.service.js';
 
 const uuid = z.uuid();
 const requestBody = z.strictObject({
@@ -17,10 +18,11 @@ const signedBody = z.strictObject({ signedXdr: z.base64().min(100).max(20000) })
 const deployBody = z.strictObject({
   signer: walletBody.shape.address,
   admin: walletBody.shape.address,
-  approver: walletBody.shape.address,
-  releaseSigner: walletBody.shape.address,
-  disputeResolver: walletBody.shape.address,
-  platform: walletBody.shape.address,
+  approver: walletBody.shape.address.optional(),
+  releaseSigner: walletBody.shape.address.optional(),
+  disputeResolver: walletBody.shape.address.optional(),
+  platform: walletBody.shape.address.optional(),
+  autoReleaseTestnet: z.boolean().optional(),
 });
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
@@ -33,7 +35,21 @@ export class CustodyController {
   constructor(
     @Inject(CustodyService) private readonly custody: CustodyService,
     @Inject(SessionSubject) private readonly session: SessionSubject,
+    @Inject(AutoReleaseService) private readonly autoRelease: AutoReleaseService,
   ) {}
+
+  @Get('auto-release') async autoReleaseStatus(
+    @Headers('authorization') header: string | undefined,
+    @Param('campaignId') id: string,
+  ) {
+    const user = await this.session.subject(header);
+    return this.autoRelease.status(user, parse(uuid, id));
+  }
+
+  @Get('deploy/roles') async deployRoles(@Headers('authorization') header: string | undefined) {
+    await this.session.subject(header);
+    return this.custody.demoEscrowRoles();
+  }
 
   @Post('deploy/prepare') async prepareDeploy(
     @Headers('authorization') header: string | undefined,

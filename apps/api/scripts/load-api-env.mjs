@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // scripts -> api -> apps -> root
@@ -14,45 +15,10 @@ const CONCERN_FILES = [
   ".env.app", // App / Web
 ];
 
-/** Parse a single .env text and apply into process.env (multiline PEM aware). */
+/** dotenv handles quoted PEM blocks and trailing comments on their closing line. */
 function applyFile(text) {
-  let pendingKey = null;
-  let pending = [];
-  for (const raw of text.split(/\r?\n/)) {
-    if (pendingKey) {
-      pending.push(raw);
-      if (raw.includes("-----END CERTIFICATE-----")) {
-        let value = pending.join("\n").trim();
-        if (value.startsWith('"') && value.endsWith('"')) {
-          value = value.slice(1, -1);
-        }
-        process.env[pendingKey] = value;
-        pendingKey = null;
-        pending = [];
-      }
-      continue;
-    }
-    if (/^\s*#/.test(raw) || !raw.trim()) continue;
-    const m = raw.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (!m) continue;
-    const key = m[1];
-    let val = m[2];
-    if (
-      val.includes("-----BEGIN CERTIFICATE-----") &&
-      !val.includes("-----END CERTIFICATE-----")
-    ) {
-      pendingKey = key;
-      pending = [val];
-      continue;
-    }
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
-      val = val.slice(1, -1);
-    }
-    process.env[key] = val.replace(/\\n/g, "\n");
-  }
+  for (const [key, value] of Object.entries(dotenv.parse(text)))
+    process.env[key] = value.replace(/\\n/g, "\n");
 }
 
 /**

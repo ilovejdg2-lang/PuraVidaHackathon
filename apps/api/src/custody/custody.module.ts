@@ -6,6 +6,7 @@ import { CustodyController } from './controller.js';
 import { PLATFORM_FEE_CONFIG, loadPlatformFeeConfig } from './platform-fee.config.js';
 import { CustodyService } from './service.js';
 import { TrustlessWork } from './trustless-work.js';
+import { AutoReleaseService } from './auto-release.service.js';
 
 @Module({
   imports: [IdentityModule, CampaignsModule, StorageModule],
@@ -18,8 +19,9 @@ import { TrustlessWork } from './trustless-work.js';
       useFactory: () => loadPlatformFeeConfig(),
     },
     CustodyService,
+    AutoReleaseService,
     TrustlessWork,
   ],
-  exports: [TrustlessWork],
+  exports: [TrustlessWork, AutoReleaseService],
 })
 export class CustodyModule {}

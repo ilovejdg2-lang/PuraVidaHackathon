@@ -18,7 +18,7 @@
     "predev": "pnpm tokens:build && pnpm tokens:check && node scripts/fonts/mirror.mjs",
     "prebuild": "pnpm tokens:build && pnpm tokens:check && node scripts/fonts/mirror.mjs",
     "docs:dev": "pnpm tokens:build && pnpm --dir docs-site install --ignore-workspace && pnpm --dir docs-site exec vite --config vite.config.ts --host 0.0.0.0 --port 5173",
-    "dev": "pnpm --filter \"./packages/*\" build && pnpm --parallel --filter @humanitarian-platform/web --filter @humanitarian-platform/api dev",
+    "dev": "pnpm --filter \"./packages/*\" build && pnpm --parallel --filter @humanitarian-platform/web --filter @humanitarian-platform/api --filter @humanitarian-platform/proxy dev",
     "dev:web": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/web dev",
     "dev:api": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/api dev",
     "dev:proxy": "pnpm --filter @humanitarian-platform/shared build && pnpm --filter @humanitarian-platform/proxy dev",
