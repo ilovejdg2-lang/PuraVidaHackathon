@@ -95,7 +95,8 @@
               "docs/how-to/stellar/contract-testing",
               "docs/how-to/stellar/unit-tests",
               "docs/how-to/stellar/economic-donations",
-              "docs/how-to/stellar/trustless-work-escrow"
+              "docs/how-to/stellar/trustless-work-escrow",
+              "docs/how-to/testnet-auto-escrow"
             ]
           },
           {

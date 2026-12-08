@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PoolClient } from 'pg';
 import type { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
@@ -19,6 +19,12 @@ vi.mock('@humanitarian-platform/stellar', async () => {
 
 const org = 'org-1', campaignId = 'campaign-1', contractId = 'contract-1';
 const receiver = 'receiver-wallet', approver = 'approver-wallet', signer = 'release-wallet';
+const demoRoleEnvironment = {
+  ESCROW_DEMO_APPROVER_ADDRESS: 'GAXBOG32VYW4BIEHGLEOXBYA32A4LZOIJCPWYVFU2I52OPBK6VBQQHSW',
+  ESCROW_DEMO_RELEASE_SIGNER_ADDRESS: 'GDRB52ZC2ZA3Z4J74VWK7LV5LCVN4KO3W3MMGKNW4U4VQOJIGLIXSR7Q',
+  ESCROW_DEMO_DISPUTE_RESOLVER_ADDRESS: 'GAIGKHET5O26O4RY6YQOEE2KO67YL5HPPDT2HZ52FI6C3FT6THK35DP4',
+  ESCROW_DEMO_PLATFORM_ADDRESS: 'GC4Q24YYLT6UF5X4AA2G43ZDCMDDUJB5QBRFA57OKCL5KJCPYNEPR2TD',
+};
 const chain = {
   contractId, engagementId: campaignId, amount: 100, released: false,
   dispute: { isDisputed: false }, trustline: { symbol: 'USDC', address: USDC_ISSUER },
@@ -105,9 +111,41 @@ function setup(overrides: Record<string, unknown> = {}, platformFee: PlatformFee
 
 beforeEach(() => {
   stellarMocks.verifyPreparedTestnetTransaction.mockReset();
+  Object.entries(demoRoleEnvironment).forEach(([key, value]) => vi.stubEnv(key, value));
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe('Custody', () => {
+  it('Given auto-release Testnet roles, when preparing deployment, then configured wallets override manually supplied roles', async () => {
+    vi.stubEnv('ESCROW_AUTO_RELEASE_TESTNET', 'true');
+    const { service, db, tw } = setup();
+    const built = { unsignedXdr: 'prepared', txHash: 'a'.repeat(64), contractId };
+    vi.mocked(tw.buildDeploy).mockResolvedValue(built);
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
+      return { rows: [] };
+    });
+
+    await expect(service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver: 'manual-approver',
+      releaseSigner: 'manual-release', disputeResolver: 'manual-resolver', platform: 'manual-platform',
+      autoReleaseTestnet: true,
+    })).resolves.toEqual(built);
+
+    expect(tw.buildDeploy).toHaveBeenCalledWith(expect.objectContaining({
+      roles: {
+        admin: 'admin', serviceProviders: [receiver], receiver,
+        approvers: [demoRoleEnvironment.ESCROW_DEMO_APPROVER_ADDRESS],
+        releaseSigners: [demoRoleEnvironment.ESCROW_DEMO_RELEASE_SIGNER_ADDRESS],
+        disputeResolvers: [demoRoleEnvironment.ESCROW_DEMO_DISPUTE_RESOLVER_ADDRESS],
+        platform: demoRoleEnvironment.ESCROW_DEMO_PLATFORM_ADDRESS,
+      },
+    }));
+  });
+
   it('Given a user without the designated wallet, when preparing a deployment, then no TW transaction is built', async () => {
     const { service, db, tw } = setup();
     db.query.mockImplementation(async (sql: string) => {

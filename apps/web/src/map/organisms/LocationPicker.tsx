@@ -82,8 +82,8 @@ export function LocationPicker({
   return (
     <Box>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        Confirmá el punto en el mapa (hacé clic). Sin coordenadas no se publica
-        en el mapa de emergencias.
+        Confirmá el punto en el mapa (hacé clic). Sin coordenadas no se puede
+        guardar la campaña.
       </Typography>
       <Box
         id={`picker-${mapId}`}
