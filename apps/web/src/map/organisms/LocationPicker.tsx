@@ -25,7 +25,6 @@ export function LocationPicker({
     let cancelled = false;
     void (async () => {
       const L = await import("leaflet");
-      await import("leaflet/dist/leaflet.css");
       if (cancelled) return;
       const container = document.getElementById(`picker-${mapId}`);
       if (!container || mapRef.current) return;
@@ -54,11 +53,12 @@ export function LocationPicker({
       }
 
       map.on("click", (event) => {
-        const { lat, lng } = event.latlng;
+        const { lat, lng } = map.wrapLatLng(event.latlng);
+        if (lat < -90 || lat > 90) return;
         if (markerRef.current) {
-          markerRef.current.setLatLng([lat, lng]);
+          markerRef.current.setLatLng(event.latlng);
         } else {
-          markerRef.current = L.marker([lat, lng], { icon }).addTo(map);
+          markerRef.current = L.marker(event.latlng, { icon }).addTo(map);
         }
         onChange({
           latitude: Number(lat.toFixed(6)),
@@ -90,18 +90,24 @@ export function LocationPicker({
         sx={{
           height: 280,
           width: "100%",
+          minWidth: 0,
+          position: "relative",
+          overflow: "hidden",
+          isolation: "isolate",
           border: "1px solid",
           borderColor: error ? "error.main" : "divider",
           borderRadius: 1,
         }}
       />
-      {latitude != null && longitude != null ? (
+      {error ? (
+        <Typography variant="caption" color="error" role="alert">{error}</Typography>
+      ) : latitude != null && longitude != null ? (
         <Typography variant="caption" color="text.secondary">
           Seleccionado: {latitude}, {longitude}
         </Typography>
       ) : (
-        <Typography variant="caption" color={error ? "error" : "text.secondary"}>
-          {error || "Todavía no hay punto seleccionado."}
+        <Typography variant="caption" color="text.secondary">
+          Todavía no hay punto seleccionado.
         </Typography>
       )}
     </Box>

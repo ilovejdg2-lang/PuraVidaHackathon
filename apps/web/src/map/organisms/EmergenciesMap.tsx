@@ -38,7 +38,6 @@ export function EmergenciesMap({
     let cancelled = false;
     void (async () => {
       const L = await import("leaflet");
-      await import("leaflet/dist/leaflet.css");
       if (cancelled) return;
       const container = document.getElementById(`emergencies-${mapId}`);
       if (!container) return;

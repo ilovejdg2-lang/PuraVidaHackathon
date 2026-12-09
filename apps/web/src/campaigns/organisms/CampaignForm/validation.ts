@@ -1,6 +1,14 @@
 import { findCrCanton } from "@humanitarian-platform/shared";
 import type { CampaignFormErrors, CampaignFormValues } from "./types";
 
+const textLimits = {
+  name: 150,
+  emergencyDescription: 4000,
+  fundPurpose: 2000,
+  beneficiaryDescription: 2000,
+  location: 200,
+} as const;
+
 export function validate(
   values: CampaignFormValues,
   requireOrg: boolean,
@@ -20,6 +28,12 @@ export function validate(
     errors.beneficiaryDescription = "Describí la población beneficiaria.";
   }
   if (!values.location.trim()) errors.location = "Indicá la ubicación.";
+  for (const field of Object.keys(textLimits) as (keyof typeof textLimits)[]) {
+    const max = textLimits[field];
+    if (values[field].trim().length > max) {
+      errors[field] = `Reducí este texto a ${max} caracteres o menos.`;
+    }
+  }
   if (!values.countryCode) errors.countryCode = "Indicá el país de la emergencia.";
   if (values.countryCode === "CR" && values.subdivisionCode) {
     if (!findCrCanton(values.subdivisionCode)) {
@@ -29,7 +43,12 @@ export function validate(
     errors.subdivisionCode = "Solo Costa Rica admite cantón en el MVP.";
   }
   if (values.latitude == null || values.longitude == null) {
-    errors.latitude = "Confirmá el punto en el mapa.";
+    errors.latitude = "Hacé clic en el mapa para marcar dónde ocurrió la emergencia.";
+  } else if (
+    !Number.isFinite(values.latitude) || Math.abs(values.latitude) > 90 ||
+    !Number.isFinite(values.longitude) || Math.abs(values.longitude) > 180
+  ) {
+    errors.latitude = "El punto seleccionado está fuera del rango del mapa. Elegí otro punto.";
   }
   if (!values.goalAmount.trim()) errors.goalAmount = "Indicá la meta.";
   else if (!/^\d+(\.\d{1,7})?$/.test(values.goalAmount.trim())) {
