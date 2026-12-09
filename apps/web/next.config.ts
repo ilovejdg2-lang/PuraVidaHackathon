@@ -19,11 +19,23 @@ const stub = () => path.join(import.meta.dirname, "compat-router-stub.mjs");
 // Keep the Cavos provider and its consumers on the same pnpm instance. During
 // a live reinstall, Next dev chunks can otherwise retain different snapshots.
 const cavosReact = () => fs.realpathSync(path.join(import.meta.dirname, "node_modules/@cavos/kit/dist/react/index.mjs"));
+// Leaflet 1.9.4 sets `main` to the UMD source build (`dist/leaflet-src.js`).
+// Next emits that file as its own async chunk and the browser times out
+// waiting for it (ChunkLoadError). The ESM build is the same library without
+// the UMD wrapper that stalls the dev compiler. `$` keeps
+// `leaflet/dist/leaflet.css` on the real package.
+const leafletBundle = path.join(import.meta.dirname, "node_modules/leaflet/dist/leaflet-src.esm.js");
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    const proxy = (process.env.NEXT_PUBLIC_PROXY_URL ?? "http://localhost:3010").replace(/\/$/, "");
-    return [{ source: "/api/auth/:path*", destination: `${proxy}/api/auth/:path*` }];
+    // Destino interno del proceso proxy. NEXT_PUBLIC_PROXY_URL es la URL
+    // que ve el navegador (mismo origen que la web); no sirve como destino
+    // del rewrite o /api/escrow se reenvía a sí mismo.
+    const proxy = (process.env.PROXY_INTERNAL_URL ?? "http://localhost:3010").replace(/\/$/, "");
+    return [
+      { source: "/api/auth/:path*", destination: `${proxy}/api/auth/:path*` },
+      { source: "/api/escrow/:path*", destination: `${proxy}/api/escrow/:path*` },
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,
@@ -33,11 +45,13 @@ const nextConfig: NextConfig = {
   webpack(config) {
     config.resolve.alias["next/compat/router"] = stub();
     config.resolve.alias["@cavos/kit/react$"] = cavosReact();
+    config.resolve.alias["leaflet$"] = leafletBundle;
     return config;
   },
   turbopack: {
     resolveAlias: {
       "next/compat/router": stub(),
+      "leaflet$": leafletBundle,
     },
   },
 };

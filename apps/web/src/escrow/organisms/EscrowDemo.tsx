@@ -20,7 +20,10 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.detail || data.error || data.title || `Error HTTP ${response.status}`);
+  if (!response.ok) {
+    const text = data.message || data.detail || data.error || data.title;
+    throw new Error(typeof text === "string" && text.trim() ? text : `Error HTTP ${response.status}`);
+  }
   return data as T;
 }
 

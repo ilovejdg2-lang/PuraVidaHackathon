@@ -9,9 +9,25 @@
  * origin. This is the proxy's CSRF-style defense: browser cross-origin calls
  * (e.g. from a different site) cannot forge same-origin POSTs.
  */
+function allowedOrigins(request: Request): Set<string> {
+  const allowed = new Set([new URL(request.url).origin]);
+  const web = process.env.WEB_ORIGIN?.trim();
+  if (web) {
+    try {
+      allowed.add(new URL(web).origin);
+    } catch {
+      /* WEB_ORIGIN mal formado: se ignora y solo vale el origen propio. */
+    }
+  }
+  return allowed;
+}
+
 export function assertOrigin(request: Request): Response | undefined {
   const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) {
+  // El navegador habla con la web (mismo origen). Next reescribe /api/escrow
+  // hacia este proxy, así que el URL interno no coincide con Origin.
+  // WEB_ORIGIN es ese origen público; un sitio ajeno sigue rechazado.
+  if (!origin || !allowedOrigins(request).has(origin)) {
     return Response.json({ error: "Origen no autorizado." }, { status: 403 });
   }
 }

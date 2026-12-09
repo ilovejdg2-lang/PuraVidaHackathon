@@ -90,6 +90,19 @@ describe('guardMutation (composed middleware)', () => {
     expect(guardMutation(b, { flow: 'campaign-donation' })).toBeUndefined();
   });
 
+  it('Given the public web origin rewritten onto the proxy, when guarded, then WEB_ORIGIN is accepted', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('TRUSTLESS_WORK_API_KEY', 'test-key');
+    vi.stubEnv('WEB_ORIGIN', 'http://localhost:3000');
+    vi.stubEnv('PROXY_RATE_LIMIT', '10');
+
+    const request = new Request('http://localhost:3010/api/escrow/fund', {
+      method: 'POST',
+      headers: { origin: 'http://localhost:3000', 'content-type': 'application/json' },
+    });
+    expect(guardMutation(request, { flow: 'campaign-donation' })).toBeUndefined();
+  });
+
   it('Given a missing API key, when guarded, then it rejects with 503 (guard behavior preserved)', () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('TRUSTLESS_WORK_API_KEY', '');

@@ -8,6 +8,7 @@ import {
   type CampaignSummary,
 } from "@humanitarian-platform/shared";
 import type { Map as LeafletMap } from "leaflet";
+import { loadLeaflet } from "../loadLeaflet";
 
 export function EmergenciesMap({
   items,
@@ -37,7 +38,7 @@ export function EmergenciesMap({
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const L = await import("leaflet");
+      const L = await loadLeaflet();
       if (cancelled) return;
       const container = document.getElementById(`emergencies-${mapId}`);
       if (!container) return;
