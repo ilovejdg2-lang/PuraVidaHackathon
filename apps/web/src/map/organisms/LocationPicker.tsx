@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { Box, Typography } from "@mui/material";
 import type { Map as LeafletMap, Marker as LeafletMarker } from "leaflet";
+import { loadLeaflet } from "../loadLeaflet";
 
 const CR_CENTER = { lat: 9.7489, lng: -83.7534 };
 
@@ -24,7 +25,7 @@ export function LocationPicker({
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const L = await import("leaflet");
+      const L = await loadLeaflet();
       if (cancelled) return;
       const container = document.getElementById(`picker-${mapId}`);
       if (!container || mapRef.current) return;

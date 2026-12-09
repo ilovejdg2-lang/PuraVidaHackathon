@@ -101,7 +101,7 @@ async function escrow<T>(
   });
   const data = await response.json();
   if (!response.ok)
-    throw new Error(data.error ?? "No se pudo continuar con el donativo");
+    throw new Error(data.message ?? data.error ?? "No se pudo continuar con el donativo");
   return data;
 }
 
