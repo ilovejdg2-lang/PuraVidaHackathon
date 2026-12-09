@@ -12,7 +12,7 @@ Helpers compartidos: `@humanitarian-platform/shared` (`materials`, códigos púb
 
 ## Migraciones
 
-Ver [how-to/materials/apply-migrations](../how-to/materials/apply-migrations).
+Ver [docs/how-to/materials/apply-migrations](../docs/how-to/materials/apply-migrations).
 
 ## Endpoints públicos
 
@@ -67,6 +67,6 @@ Al publicar una campaña (`status → active`), Nest puede encolar filas en `mai
 
 ## How-to
 
-- [Hub materiales](../how-to/materials/index)
-- [Dogfood seguimiento](../how-to/materials/material-tracking)
-- [Etiquetas](../how-to/materials/etiquetas-qr)
+- [Hub materiales](../docs/how-to/materials/index)
+- [Dogfood seguimiento](../docs/how-to/materials/material-tracking)
+- [Etiquetas](../docs/how-to/materials/etiquetas-qr)

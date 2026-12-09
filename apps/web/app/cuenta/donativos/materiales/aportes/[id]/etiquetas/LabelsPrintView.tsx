@@ -11,10 +11,11 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MaterialContributionDetail } from "@humanitarian-platform/shared";
-import { SiteHeader } from "../../../../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../../../../src/auth/useSessionProfile";
 import { getMyMaterialContribution } from "../../../../../../../src/materials/api";
-import { QrLabel } from "../../../../../../../src/materials/QrLabel";
+import { QrLabel } from "../../../../../../../src/materials/atoms/QrLabel";
 import { unitLabel } from "../../../../../../../src/materials/labels";
 
 export default function LabelsPrintView({
@@ -84,7 +85,7 @@ export default function LabelsPrintView({
             Imprimí esta hoja y pegá el QR, o escribí el código con marcador.
             En el punto de acopio leen una de las dos opciones. El QR no es GPS.
           </Alert>
-          {!ready && <Typography role="status">Consultando sesión…</Typography>}
+          {!ready && <CoraLoading message={CORA_LOADING.info} />}
           {ready && !session && (
             <Button
               component={Link}
@@ -137,7 +138,7 @@ export default function LabelsPrintView({
             }}
           >
             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-              <Box component="img" src="/brand/hummingbird-black.png" alt="" sx={{ width: 28, height: 28 }} />
+              <Box component="img" src="/brand/hummingbird-black.svg" alt="" sx={{ width: 28, height: 28 }} />
               <Typography sx={{ fontFamily: "var(--font-anton), Impact, sans-serif", fontSize: 28 }}>
                 CORA
               </Typography>

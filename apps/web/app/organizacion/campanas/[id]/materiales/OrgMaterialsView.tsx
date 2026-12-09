@@ -21,7 +21,8 @@ import type {
   MaterialPledgeSummary,
 } from "@humanitarian-platform/shared";
 import { getCampaign } from "../../../../../src/campaigns/api";
-import { SiteHeader } from "../../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
 import {
   createMaterialDistribution,
@@ -375,7 +376,7 @@ export default function OrgMaterialsView({
             </Box>
             </Box>
           )}
-          {!ready && <Typography role="status">Consultando sesión…</Typography>}
+          {!ready && <CoraLoading message={CORA_LOADING.info} />}
           {ready && !session && (
             <Button component={Link} href={"/cuenta?next=" + encodeURIComponent(pathname)} variant="contained" sx={{ minHeight: 49, alignSelf: "flex-start" }}>
               Entrar en Mi cuenta

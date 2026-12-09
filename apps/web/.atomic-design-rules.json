@@ -1,0 +1,52 @@
+{
+  "$schema": "https://atomic-design-toolkit.dev/schema/rules.schema.json",
+  "description": "Atomic design taxonomía pillar-first para apps/web. Los títulos de story DEBEN ser <Pillar>/<AtomicLevel>/<Component>. Pillars y niveles se listan abajo; el hook scripts/stories/check-titles.mjs enforcea la regla.",
+  "pillars": [
+    "Platform",
+    "Auth",
+    "Campaigns",
+    "Materials",
+    "Escrow",
+    "Map",
+    "Transparency",
+    "Home"
+  ],
+  "atomicLevels": [
+    "Foundations",
+    "Atoms",
+    "Molecules",
+    "Organisms",
+    "Templates"
+  ],
+  "componentsRoot": "src",
+  "atomicTaxonomy": {
+    "Platform": {
+      "Atoms": { "path": "platform/atoms" },
+      "Molecules": { "path": "platform/molecules" },
+      "Organisms": { "path": "platform/organisms" }
+    },
+    "Auth": {
+      "Atoms": { "path": "auth/atoms" },
+      "Molecules": { "path": "auth/molecules" },
+      "Organisms": { "path": "auth/organisms" }
+    },
+    "Campaigns": {
+      "Molecules": { "path": "campaigns/molecules" },
+      "Organisms": { "path": "campaigns/organisms" }
+    },
+    "Materials": {
+      "Atoms": { "path": "materials/atoms" }
+    },
+    "Escrow": {
+      "Organisms": { "path": "escrow/organisms" }
+    },
+    "Map": {
+      "Organisms": { "path": "map/organisms" }
+    },
+    "Transparency": {},
+    "Home": {
+      "Molecules": { "path": "home/molecules" },
+      "Organisms": { "path": "home/organisms" }
+    }
+  }
+}

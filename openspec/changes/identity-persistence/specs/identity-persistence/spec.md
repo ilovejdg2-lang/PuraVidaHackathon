@@ -45,3 +45,19 @@ Backend 1 MUST verificar control de la G-address y separar la prueba de la dispo
 #### Scenario: Cuenta sin fondos o red inaccesible
 - **WHEN** Horizon reporta cuenta inexistente o no puede responder
 - **THEN** la consulta MUST distinguir unfunded de unknown y conservar la prueba de clave.
+
+### Requirement: Pantalla de cuenta sin internals ni formularios no soportados
+El frontend (`apps/web/app/cuenta/AuthScreen.tsx`) MUST presentar únicamente el flujo de autenticación soportado (OAuth Google) y NO exponer detalles internos de implementación/configuración al usuario final.
+
+#### Scenario: Sesión ausente
+- **WHEN** se renderiza la pantalla de cuenta sin sesión
+- **THEN** SHALL mostrarse solo "Continuar con Google" y una nota no-técnica
+- **AND** SHALL NO mostrarse campos de correo/contraseña/registro/recuperación.
+
+#### Scenario: Google sin configurar
+- **WHEN** `googleAuthReady === false`
+- **THEN** el botón SHALL estar deshabilitado y SHALL mostrarse un mensaje breve sin nombres de variables de entorno ni detalles de Auth.js.
+
+#### Scenario: Fallo real al continuar con Google
+- **WHEN** `signIn("google")` falla por un error de red
+- **THEN** SHALL mostrarse el error en un `Alert` de error.

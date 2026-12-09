@@ -24,7 +24,7 @@ Pendientes / fallidos / rechazados **no** suman a recaudado ni desembolsado.
 
 La transparencia de campaña también muestra cobertura material (solicitado / comprometido / recibido / **distribuido** / restante) desde necesidades y distribuciones Nest. **No es un claim on-chain** y no usa Stellar.
 
-Ver [api/materials](./materials) y [how-to seguimiento](../how-to/materials/material-tracking).
+Ver [api/materials](./materials) y [how-to seguimiento](../docs/how-to/materials/material-tracking).
 
 ## Migración
 

@@ -12,8 +12,7 @@
 #   https://dev.to/riojos/setup-your-own-standalonelocal-stellar-blockchain-to-test-different-smart-contracts-dapps-3dhh
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-LOG_DIR="$ROOT/.cache/logs"
+LOG_DIR="${HOME}/.seacrets/logs"
 mkdir -p "$LOG_DIR"
 
 PODMAN="${PODMAN:-podman}"
@@ -33,7 +32,7 @@ case "$ACTION" in
     cid="$("$PODMAN" run -d --name "$STELLAR_NAME" \
       -p "127.0.0.1:${STELLAR_PORT}:8000" \
       "$STELLAR_IMAGE" \
-      --local --enable-stellar-rpc)"
+      --local --enable core,horizon,rpc)"
     echo "$cid" | tee "$LOG_DIR/stellar-quickstart.cid"
     echo "stellar-up: waiting for Horizon…"
     ok=0

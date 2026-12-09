@@ -29,7 +29,7 @@ import type {
   CampaignStatus,
   EscrowPrepStatus,
 } from "@humanitarian-platform/shared";
-import { SiteHeader } from "../../src/components/SiteHeader";
+import { SiteHeader } from "../../src/platform/organisms/SiteHeader";
 import { CampaignApiError } from "../../src/campaigns/api";
 import { statusLabel, escrowLabel } from "../../src/campaigns/labels";
 import {
@@ -318,6 +318,32 @@ export default function TransparencyView() {
                   </Paper>
                 ))}
               </Box>
+
+              {overview.metrics.impact && (
+                <Paper variant="outlined" sx={{ p: 3 }}>
+                  <Typography variant="h6" gutterBottom>
+                    Impacto humanitario
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    Métricas de impacto derivadas de los registros del módulo de
+                    transparencia, más allá de lo financiero.
+                  </Typography>
+                  <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
+                    <Typography variant="body1">
+                      <strong>Desembolsos confirmados:</strong>{" "}
+                      {overview.metrics.impact.disbursementsConfirmed}
+                    </Typography>
+                    <Typography variant="body1">
+                      <strong>Proveedores pagados:</strong>{" "}
+                      {overview.metrics.impact.suppliersPaid}
+                    </Typography>
+                    <Typography variant="body1">
+                      <strong>Evidencias aprobadas:</strong>{" "}
+                      {overview.metrics.impact.evidencesApproved}
+                    </Typography>
+                  </Stack>
+                </Paper>
+              )}
 
               <Paper variant="outlined" sx={{ p: 3 }}>
                 <Typography variant="h6" gutterBottom>

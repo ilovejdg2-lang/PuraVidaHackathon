@@ -5,9 +5,10 @@ import { Alert, Box, Button, Typography } from "@mui/material";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import type { CampaignDetail } from "@humanitarian-platform/shared";
-import { SiteHeader } from "../../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
-import { CampaignForm } from "../../../../../src/campaigns/CampaignForm";
+import { CampaignForm } from "../../../../../src/campaigns/organisms/CampaignForm";
 import {
   CampaignApiError,
   getMyCampaign,
@@ -82,7 +83,7 @@ export default function EditCampaignView() {
           </Alert>
         )}
         {session && token && !campaign && !error && (
-          <Typography role="status" sx={{ mt: 2 }}>Cargando campaña…</Typography>
+          <CoraLoading message={CORA_LOADING.info} sx={{ mt: 2 }} />
         )}
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
         {session && profile && token && campaign && (

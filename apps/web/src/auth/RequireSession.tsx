@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, Button, Stack, Typography } from "@mui/material";
+import { Alert, Button, Stack } from "@mui/material";
+import { CORA_LOADING, CoraLoading } from "../platform/molecules/CoraLoading";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSessionProfile } from "./useSessionProfile";
@@ -24,7 +25,7 @@ export function RequireSession({
   const next = safeNext(pathname + (query ? `?${query}` : ""));
 
   if (!ready) {
-    return <Typography role="status">Restaurando sesión…</Typography>;
+    return <CoraLoading message={CORA_LOADING.info} />;
   }
   if (!session) {
     return (

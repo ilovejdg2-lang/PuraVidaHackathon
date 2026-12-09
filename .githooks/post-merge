@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# post-merge — remind the developer to delete merged feature branches.
+# Only prints a reminder; never blocks.
+
+set -u
+
+REMINDER_LOG="${TMPDIR:-/tmp}/opencode/git-workflow-enforcement/postmerge.log"
+mkdir -p "$(dirname "${REMINDER_LOG}")"
+
+if [[ -t 2 ]]; then
+  MERGED=$(git branch --merged 2> "${REMINDER_LOG}" | grep -v '^\*' | grep -vE '(^| )(main|dev)( |$)' || true)
+  if [[ -n "${MERGED}" ]]; then
+    echo "post-merge: these branches are fully merged — consider deleting them:" >&2
+    echo "${MERGED}" >&2
+    echo "  git branch -d <branch>  # local; then git push origin --delete <branch> for the remote." >&2
+  fi
+fi
+
+exit 0

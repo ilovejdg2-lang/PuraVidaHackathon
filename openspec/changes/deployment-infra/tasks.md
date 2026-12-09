@@ -5,7 +5,7 @@
 
 ## 2. Despliegue / docs
 
-- [x] 2.1 Documentar topología y env cross-service en `how-to/deployment.md`.
+- [x] 2.1 Documentar topología y env cross-service en `docs/how-to/deployment.md`.
 - [x] 2.2 Documentar Auth.js (GitHub primero; GCP/Google como siguiente paso).
 
 ## 3. Neon

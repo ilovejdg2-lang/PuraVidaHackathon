@@ -1,43 +1,48 @@
 ---
 rendering: static
 title: Ventaja injusta
-description: On-chain + Cavos + orquestación SDP en servidor — pre-llenado desde Propuesta Inicial (docx).
-status: draft
-skill: business-brain
-phase: 2
-focus: bmc
+description: Entregable del espacio 02 — Solución y validación — ventaja injusta (hipótesis a validar).
 ---
 
 # Ventaja injusta
 
-> Pre-llenado. Pendiente de validación.
+> Estado: hipótesis de equipo (a validar con datos/entrevistas en v2). No se
+> afirma un moat maduro.
 
-## Qué tenemos que otros no copian fácilmente
-- **Trazabilidad on-chain (Stellar):** cada movimiento registrado en ledger; verificación con RPC.
-- **Escrow por hitos (Trustless Work):** los fondos se liberan solo al confirmarse la entrega (evidencia + aprobación de la organización responsable).
-- **Billetera Cavos embebida:** firmas en el cliente con inicio de sesión sencillo.
-- **Orquestación en servidor:** los secretos de desembolso (SDP) nunca viven en el navegador.
-- **Acceso a ecosistema:** hackathon Stellar/PuraVida, partners LATAM y red humanitaria.
+## La ventaja que postulamos
 
-## Qué lo hace "injusta" (moat)
-La combinación de un vínculo verificable aporte→necesidad→entrega junto con la custodia por hitos y la firma en cliente es difícil de replicar con un simple "donar a una cuenta".
+1. **Evidencia del desembolso como diferenciador**: la mayoría de plataformas de
+   crowdfunding prueban la *recaudación*; CORA demuestra el *desembolso*
+   (fondo → evidencia → aprobación → liberación on-chain con hash). Es la pieza
+   que genera confianza y compliance.
+2. **Integración de 4 capas en un monorepo** (cliente / proxy / backend / on-chain)
+   con puertos y adapters: permite aislar y auditar el flujo de custodia, y migrar
+   de rail (hoy Trustless Work; mañana SDP o contrato propio) sin reescribir el
+   dominio.
+3. **Acceso temprano a rails Stellar**: escrow en testnet, billetera Cavos y el
+   flujo de firmas embebido — stack poco común en el sector humanitario.
+4. **Equipo multidisciplinario a la vez en producto e ingeniería** (negocio +
+   contratos + API + frontend).
 
-## Explicación extendida: "orquestación en servidor, secretos nunca en el navegador"
+## Anclaje a Moats sostenibles (Cummings, "8 Moats")
 
-**Qué significa:** las credenciales que permiten mover/desembolsar fondos —las claves del
-Stellar Disbursement Platform (SDP) / Financial Controller, y otras como
-`TRUSTLESS_WORK_API_KEY` o `SUPABASE_SERVICE_ROLE_KEY`— se usan **exclusivamente en el
-servidor** (NestJS). El navegador nunca las posee ni las recibe.
+| Moat | Cómo aplica a CORA | Estado |
+| --- | --- | --- |
+| **Workflow** | Coordinar necesidad→entrega verificada es misión-crítico para ONGs; cuánto más embebido quede en la operación diaria, más difícil de reemplazar. | Por construir (depende de adopción). |
+| **Regulatory** | La trazabilidad on-chain auditable (evidencia con hash + aprobación multi-firmante + transparencia pública) genera confianza y apoyo a compliance — diferenciador en el sector humanitario. | Parcial (el flujo de evidencia ya existe). |
+| **Data** | Datos propietarios de operaciones humanitarias reales (necesidades, entregas, proveedores verificados). | Por acumular. |
+| **Network** | Efectos de red multi-lado: donantes ↔ ONGs ↔ proveedores; entre más actores, más valor. | Semilla (diseño multi-sided). |
 
-**Cómo se implementa hoy:** las llaves de SDP/Financial Controller y demás credenciales de
-desembolso viven únicamente en las variables de entorno del servidor (Nest). El frontend solo
-expone las operaciones vía el API; el navegador nunca recibe esas llaves. La única firma que
-ocurre en el cliente es la de la billetera **Cavos** del usuario.
+> No se anclan (fuera de fase hackathón): Distribution, Ecosystem, Physical Infrastructure,
+> Scale. El objetivo en v2 es avanzar a 2–3 de estos moats con adopción y datos reales.
 
-**Matices honestos:**
-- La integración **SDP real es fase 2** (aún no cableada); el principio describe el diseño y
-  el patrón ya aplicado (claves en servidor).
-- Algunos templates de entorno del frontend listan `TRUSTLESS_WORK_API_KEY`, pero se usan
-  solo para el guard/proxy del servidor de Next, no para el cliente del navegador.
-- Razón de seguridad: si el cliente se ve comprometido, no puede exfiltrar las llaves de SDP
-  ni emitir desembolsos no autorizados.
+## Lo que NO es aún una ventaja sostenible
+
+- Sin entrevistas ni validación de mercado (v2).
+- Mainnet en producción todavía no probado.
+- La "ventaja" hay que probarla con adopción real y datos.
+
+## Fuentes
+BMC ([01-lienzo-bmc](./01-lienzo-bmc)), propuesta de valor
+([05-propuesta-unica-de-valor](./05-propuesta-unica-de-valor)) y living spec de
+arquitectura.

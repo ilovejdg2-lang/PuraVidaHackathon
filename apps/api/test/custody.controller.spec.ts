@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { CustodyController } from '../src/custody/controller.js';
 import { CustodyService } from '../src/custody/service.js';
+import { AutoReleaseService } from '../src/custody/auto-release.service.js';
 import {
   BASE64_XDR,
   G_ADDRESS,
@@ -51,7 +52,8 @@ describe('CustodyController (HTTP, mocked services/session)', () => {
     }
     const moduleRef = await Test.createTestingModule({
       controllers: [CustodyController],
-      providers: [sessionProvider(), { provide: CustodyService, useValue: custody }],
+      providers: [sessionProvider(), { provide: CustodyService, useValue: custody },
+        { provide: AutoReleaseService, useValue: { status: vi.fn() } }],
     }).compile();
     app = moduleRef.createNestApplication();
     await app.init();

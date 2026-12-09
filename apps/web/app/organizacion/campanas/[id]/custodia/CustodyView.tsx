@@ -5,9 +5,12 @@ import { useParams } from "next/navigation";
 import { useCavos } from "@cavos/kit/react";
 import { Alert, Box, Button, Checkbox, Container, FormControl, FormControlLabel, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from "@mui/material";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
-import { SiteHeader } from "../../../../../src/components/SiteHeader";
+import { SiteHeader } from "../../../../../src/platform/organisms/SiteHeader";
 import { custodyAction, createEvidence, listDisbursements, listSuppliers, uploadCustodyEvidence,
   type CustodyBalances, type CustodyBuild, type CustodyResult, type Disbursement, type Evidence, type Supplier } from "../../../../../src/transparency/api";
+
+type AutoReleaseStatus = { enabled: boolean; status?: string; approvalHash?: string | null;
+  releaseHash?: string | null; error?: string | null };
 
 export default function CustodyView() {
   const { id } = useParams<{ id: string }>();
@@ -16,6 +19,7 @@ export default function CustodyView() {
   const [items, setItems] = useState<Disbursement[]>([]);
   const [evidences, setEvidences] = useState<Evidence[]>([]);
   const [balances, setBalances] = useState<CustodyBalances | null>(null);
+  const [autoRelease, setAutoRelease] = useState<AutoReleaseStatus | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [justification, setJustification] = useState("");
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
@@ -32,17 +36,32 @@ export default function CustodyView() {
   useEffect(() => {
     if (!id || !token) return;
     const controller = new AbortController();
-    void Promise.all([
-      listDisbursements(id, controller.signal), custodyAction<Evidence[]>(token, id, "evidences"),
-      custodyAction<CustodyBalances>(token, id, "balances"), listSuppliers(controller.signal),
-    ]).then(([releases, evidence, amounts, supplierList]) => {
+    void custodyAction<AutoReleaseStatus>(token, id, "auto-release").then(async (auto) => {
       if (controller.signal.aborted) return;
-      setItems(releases); setEvidences(evidence); setBalances(amounts); setSuppliers(supplierList);
+      setAutoRelease(auto);
+      if (auto.enabled) {
+        const amounts = await custodyAction<CustodyBalances>(token, id, "balances");
+        if (!controller.signal.aborted) setBalances(amounts);
+        return;
+      }
+      const [releases, evidence, amounts, supplierList] = await Promise.all([
+        listDisbursements(id, controller.signal), custodyAction<Evidence[]>(token, id, "evidences"),
+        custodyAction<CustodyBalances>(token, id, "balances"), listSuppliers(controller.signal),
+      ]);
+      if (!controller.signal.aborted) {
+        setItems(releases); setEvidences(evidence); setBalances(amounts); setSuppliers(supplierList);
+      }
     }).catch((cause) => {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "No se pudieron cargar los datos");
     });
     return () => controller.abort();
   }, [id, token, reload]);
+
+  useEffect(() => {
+    if (!autoRelease?.enabled) return;
+    const timer = setInterval(() => setReload((value) => value + 1), 30_000);
+    return () => clearInterval(timer);
+  }, [autoRelease?.enabled]);
 
   async function run(task: () => Promise<void>) {
     setBusy(true); setError(""); setNotice("");
@@ -65,15 +84,21 @@ export default function CustodyView() {
       <Container maxWidth="md" sx={{ py: 4 }}>
         <Stack spacing={3}>
           <Typography variant="h4">Verificación y liberación del escrow</Typography>
-          <Typography>Solo Testnet · La organización solicita; otra billetera verifica; un firmante distinto libera.</Typography>
-          <Typography>Billetera: {address ?? "sin conectar"}</Typography>
-          <Button variant="outlined" onClick={openModal}>Conectar Cavos</Button>
+          <Typography>Solo Stellar Testnet pública.</Typography>
+          {!autoRelease?.enabled && <><Typography>Billetera: {address ?? "sin conectar"}</Typography>
+            <Button variant="outlined" onClick={openModal}>Conectar Cavos</Button></>}
           {balances && <Alert severity="info">Disponible: {balances.available} USDC · Liberado: {balances.disbursed} USDC</Alert>}
+          {autoRelease?.enabled && <Alert severity={autoRelease.status === "confirmed" ? "success" : autoRelease.error ? "warning" : "info"}>
+            Demo Testnet: aprobación y liberación automáticas, sin revisión de evidencia. Estado: {autoRelease.status}.
+            {autoRelease.approvalHash && <> Aprobación: {autoRelease.approvalHash}.</>}
+            {autoRelease.releaseHash && <> Liberación: {autoRelease.releaseHash}.</>}
+            {autoRelease.error && <> Último error: {autoRelease.error}.</>}
+          </Alert>}
           {error && <Alert severity="error">{error}</Alert>}
           {notice && <Alert severity="success">{notice}</Alert>}
           {!token && <Alert severity="warning">Iniciá sesión para ver y gestionar las solicitudes.</Alert>}
 
-          <Paper variant="outlined" sx={{ p: 3 }}>
+          {!autoRelease?.enabled && <><Paper variant="outlined" sx={{ p: 3 }}>
             <Stack spacing={2} component="form" onSubmit={(event) => {
               event.preventDefault();
               if (!token) return;
@@ -168,7 +193,7 @@ export default function CustodyView() {
                 })}>Comprobar liberación pendiente</Button>}
               </Stack>
             </Paper>
-          ))}
+          ))}</>}
         </Stack>
       </Container>
     </Box>

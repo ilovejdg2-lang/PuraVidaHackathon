@@ -1,14 +1,12 @@
 import { CampaignApiError } from "../campaigns/api";
-
-const base = () =>
-  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") + "/v1";
+import { apiBase } from "../lib/api-config";
 
 async function request<T>(
   path: string,
   init: RequestInit & { token?: string } = {},
 ): Promise<T> {
   const { token, ...rest } = init;
-  const response = await fetch(`${base()}/${path}`, {
+  const response = await fetch(`${apiBase()}/${path}`, {
     ...rest,
     headers: {
       ...(rest.body ? { "Content-Type": "application/json" } : {}),
@@ -64,6 +62,11 @@ export type TransparencyOverview = {
       raisedConfirmed: string;
       inCustody: string;
       disbursedConfirmed: string;
+    };
+    impact: {
+      disbursementsConfirmed: number;
+      suppliersPaid: number;
+      evidencesApproved: number;
     };
   };
   materials?: {
@@ -263,7 +266,7 @@ export async function uploadCustodyEvidence(token: string, campaignId: string,
   if (!(["image/jpeg", "image/png", "application/pdf"].includes(file.type)) || file.size > 5 * 1024 * 1024 || !file.size)
     throw new Error("Elegí un JPEG, PNG o PDF de hasta 5 MB");
   const params = new URLSearchParams({ title, description });
-  const response = await fetch(`${base()}/campaigns/${campaignId}/custody/evidences/upload?${params}`, {
+  const response = await fetch(`${apiBase()}/campaigns/${campaignId}/custody/evidences/upload?${params}`, {
     method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": file.type }, body: file,
   });
   if (!response.ok) {

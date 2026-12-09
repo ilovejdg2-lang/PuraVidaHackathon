@@ -6,8 +6,10 @@
         "name": "next"
       }
     ],
+    "resolveJsonModule": true,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@tokens/*": ["../../design/*"]
     }
   },
   "include": [

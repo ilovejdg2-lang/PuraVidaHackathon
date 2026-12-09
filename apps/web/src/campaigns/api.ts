@@ -1,7 +1,5 @@
 import type { CampaignDetail, CampaignSummary } from "@humanitarian-platform/shared";
-
-const base = () =>
-  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") + "/v1";
+import { apiBase } from "../lib/api-config";
 
 export class CampaignApiError extends Error {
   constructor(
@@ -17,7 +15,7 @@ async function request<T>(
   init: RequestInit & { token?: string } = {},
 ): Promise<T> {
   const { token, ...rest } = init;
-  const response = await fetch(`${base()}/${path}`, {
+  const response = await fetch(`${apiBase()}/${path}`, {
     ...rest,
     headers: {
       ...(rest.body ? { "Content-Type": "application/json" } : {}),

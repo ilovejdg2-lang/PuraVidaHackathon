@@ -1,4 +1,5 @@
 import { CampaignApiError } from "../campaigns/api";
+import { apiBase } from "../lib/api-config";
 import type {
   CampaignNeedPublic,
   MaterialChatThread,
@@ -11,15 +12,12 @@ import type {
   MaterialPointPublic,
 } from "@humanitarian-platform/shared";
 
-const base = () =>
-  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") + "/v1";
-
 async function request<T>(
   path: string,
   init: RequestInit & { token?: string } = {},
 ): Promise<T> {
   const { token, ...rest } = init;
-  const response = await fetch(`${base()}/${path}`, {
+  const response = await fetch(`${apiBase()}/${path}`, {
     ...rest,
     headers: {
       ...(rest.body ? { "Content-Type": "application/json" } : {}),

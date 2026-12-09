@@ -1,0 +1,35 @@
+{
+  "name": "@humanitarian-platform/pitch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mui/material": "^9.6.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "gsap": "^3.12.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "spectacle": "^10.2.0",
+    "@humanitarian-platform/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@humanitarian-platform/config": "workspace:*",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5",
+    "vite": "^5.4.0",
+    "vitest": "^4.1.2",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0"
+  }
+}

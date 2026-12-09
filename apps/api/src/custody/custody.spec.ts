@@ -1,8 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PoolClient } from 'pg';
 import type { IdentityDatabase } from '../identity/database.js';
-import type { IdentityService } from '../identity/service.js';
-import type { CampaignsService } from '../campaigns/service.js';
+import { IdentityService } from '../identity/service.js';
+import { CampaignsService } from '../campaigns/service.js';
+import type { StoragePort } from '../storage/storage.js';
+import type { PlatformFeeConfig } from './platform-fee.config.js';
 import { CustodyService } from './service.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
 
@@ -17,6 +19,12 @@ vi.mock('@humanitarian-platform/stellar', async () => {
 
 const org = 'org-1', campaignId = 'campaign-1', contractId = 'contract-1';
 const receiver = 'receiver-wallet', approver = 'approver-wallet', signer = 'release-wallet';
+const demoRoleEnvironment = {
+  ESCROW_DEMO_APPROVER_ADDRESS: 'GAXBOG32VYW4BIEHGLEOXBYA32A4LZOIJCPWYVFU2I52OPBK6VBQQHSW',
+  ESCROW_DEMO_RELEASE_SIGNER_ADDRESS: 'GDRB52ZC2ZA3Z4J74VWK7LV5LCVN4KO3W3MMGKNW4U4VQOJIGLIXSR7Q',
+  ESCROW_DEMO_DISPUTE_RESOLVER_ADDRESS: 'GAIGKHET5O26O4RY6YQOEE2KO67YL5HPPDT2HZ52FI6C3FT6THK35DP4',
+  ESCROW_DEMO_PLATFORM_ADDRESS: 'GC4Q24YYLT6UF5X4AA2G43ZDCMDDUJB5QBRFA57OKCL5KJCPYNEPR2TD',
+};
 const chain = {
   contractId, engagementId: campaignId, amount: 100, released: false,
   dispute: { isDisputed: false }, trustline: { symbol: 'USDC', address: USDC_ISSUER },
@@ -24,8 +32,62 @@ const chain = {
   milestones: [{ approvals: { target: 1, approvalCount: 0, approvedBy: [] as string[] } }],
 };
 
-function setup(overrides: Record<string, unknown> = {}) {
-  const db = { query: vi.fn(async (sql: string): Promise<{ rows: Record<string, unknown>[] }> => {
+type Row = Record<string, unknown>;
+type QueryRows = { rows: Row[] };
+
+/**
+ * Los servicios bajo test (`IdentityService`, `CampaignsService`,
+ * `TrustlessWork`) tienen miembros privados: el cast `as` directo desde un
+ * objeto plano no compila. Creamos la instancia del mock con
+ * `Object.create(prototype)` (el brand privado queda presente) y asignamos los
+ * métodos que el código bajo test usa con `vi.fn()` — así el mock queda
+ * fuertemente tipado sin recurrir a `as unknown`.
+ */
+function makeIdentity(): IdentityService {
+  const identity = Object.create(IdentityService.prototype) as IdentityService;
+  identity.requireAccess = vi.fn();
+  return identity;
+}
+
+function makeCampaigns(): CampaignsService {
+  const campaigns = Object.create(CampaignsService.prototype) as CampaignsService;
+  campaigns.updateEscrow = vi.fn();
+  return campaigns;
+}
+
+function makeTw(overrides: Record<string, unknown> = {}): TrustlessWork {
+  const tw = Object.create(TrustlessWork.prototype) as TrustlessWork;
+  tw.state = vi.fn().mockResolvedValue(chain);
+  tw.financial = vi.fn().mockResolvedValue({ totalDeposited: '100', totalReleased: '0' });
+  tw.balance = vi.fn().mockResolvedValue('100.0000000');
+  tw.buildRelease = vi.fn();
+  tw.buildApproval = vi.fn();
+  tw.buildDeploy = vi.fn();
+  tw.submit = vi.fn();
+  tw.transactionConfirmed = vi.fn();
+  Object.assign(tw, overrides);
+  return tw;
+}
+
+/** `StoragePort` es una clase abstracta sin miembros privados: el mock la
+ *  implementa directamente, tipado por la propia interfaz. */
+function makeStorage(): StoragePort {
+  return { signObject: vi.fn(), putObject: vi.fn(), deleteObject: vi.fn() };
+}
+
+/**
+ * La falsa conexión solo implementa `query` (lo único que usa `CustodyService`
+ * sobre `PoolClient`). El cast a `PoolClient` es deliberado e inevitable: un
+ * cliente pg completo no se puede fabricar sin conectarse a una BD real.
+ */
+function asPoolClient<T>(db: T): PoolClient {
+  return db as unknown as PoolClient;
+}
+
+const defaultPlatformFee: PlatformFeeConfig = { basisPoints: 0 };
+
+function setup(overrides: Record<string, unknown> = {}, platformFee: PlatformFeeConfig = defaultPlatformFee) {
+  const db = { query: vi.fn(async (sql: string): Promise<QueryRows> => {
     if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org, escrow_contract_id: contractId, status: 'active' }] };
     if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
     if (sql.includes('from resq.campaign_disbursements')) return { rows: [] };
@@ -33,21 +95,57 @@ function setup(overrides: Record<string, unknown> = {}) {
     if (sql.includes('from resq.campaign_evidences')) return { rows: [{ id: 'evidence-1' }] };
     return { rows: [] };
   }) };
-  const database = { transaction: (fn: (client: PoolClient) => unknown) => fn(db as unknown as PoolClient) } as IdentityDatabase;
-  const identity = { requireAccess: vi.fn() } as unknown as IdentityService;
-  const tw = { state: vi.fn().mockResolvedValue(chain), financial: vi.fn().mockResolvedValue({ totalDeposited: '100', totalReleased: '0' }),
-    balance: vi.fn().mockResolvedValue('100.0000000'), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn(),
-    submit: vi.fn(), transactionConfirmed: vi.fn() };
-  Object.assign(tw, overrides);
-  const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
-  return { service: new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns), db, tw, identity, campaigns };
+  const database: IdentityDatabase = {
+    transaction: async <T>(work: (client: PoolClient) => Promise<T>): Promise<T> => work(asPoolClient(db)),
+    onModuleDestroy: vi.fn(),
+  };
+  const identity = makeIdentity();
+  const tw = makeTw(overrides);
+  const campaigns = makeCampaigns();
+  const storage = makeStorage();
+  return {
+    service: new CustodyService(database, identity, tw, campaigns, storage, platformFee),
+    db, tw, identity, campaigns, storage,
+  };
 }
 
 beforeEach(() => {
   stellarMocks.verifyPreparedTestnetTransaction.mockReset();
+  Object.entries(demoRoleEnvironment).forEach(([key, value]) => vi.stubEnv(key, value));
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe('Custody', () => {
+  it('Given auto-release Testnet roles, when preparing deployment, then configured wallets override manually supplied roles', async () => {
+    vi.stubEnv('ESCROW_AUTO_RELEASE_TESTNET', 'true');
+    const { service, db, tw } = setup();
+    const built = { unsignedXdr: 'prepared', txHash: 'a'.repeat(64), contractId };
+    vi.mocked(tw.buildDeploy).mockResolvedValue(built);
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
+      return { rows: [] };
+    });
+
+    await expect(service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver: 'manual-approver',
+      releaseSigner: 'manual-release', disputeResolver: 'manual-resolver', platform: 'manual-platform',
+      autoReleaseTestnet: true,
+    })).resolves.toEqual(built);
+
+    expect(tw.buildDeploy).toHaveBeenCalledWith(expect.objectContaining({
+      roles: {
+        admin: 'admin', serviceProviders: [receiver], receiver,
+        approvers: [demoRoleEnvironment.ESCROW_DEMO_APPROVER_ADDRESS],
+        releaseSigners: [demoRoleEnvironment.ESCROW_DEMO_RELEASE_SIGNER_ADDRESS],
+        disputeResolvers: [demoRoleEnvironment.ESCROW_DEMO_DISPUTE_RESOLVER_ADDRESS],
+        platform: demoRoleEnvironment.ESCROW_DEMO_PLATFORM_ADDRESS,
+      },
+    }));
+  });
+
   it('Given a user without the designated wallet, when preparing a deployment, then no TW transaction is built', async () => {
     const { service, db, tw } = setup();
     db.query.mockImplementation(async (sql: string) => {
@@ -209,6 +307,71 @@ describe('Custody', () => {
     expect(db.query.mock.calls.some(([sql]) => sql.includes('insert into resq.campaign_escrow_deployments'))).toBe(true);
   });
 
+  it('Given a platform fee of 150 bps, when preparing a deployment, then it passes the computed fee to Trustless Work', async () => {
+    const buildDeploy = vi.fn().mockResolvedValue({
+      unsignedXdr: 'x'.repeat(120), txHash: 'a'.repeat(64), contractId,
+    });
+    const { service, db, tw } = setup({ buildDeploy }, { basisPoints: 150 });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      if (sql.includes('from resq.designations d')) return { rows: [{ '?column?': 1 }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [] };
+      return { rows: [] };
+    });
+    const deployed = await service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    });
+    const payload = buildDeploy.mock.calls[0][0] as { platformFee?: number };
+    // 100 USDC at 150 bps = 1.5 USDC.
+    expect(payload.platformFee).toBe(1.5);
+    expect(deployed.contractId).toBe(contractId);
+    expect(tw.buildDeploy).toHaveBeenCalledOnce();
+  });
+
+  it('Given a platform fee of 0 bps by default, when preparing a deployment, then it passes a zero fee', async () => {
+    const buildDeploy = vi.fn().mockResolvedValue({
+      unsignedXdr: 'x'.repeat(120), txHash: 'a'.repeat(64), contractId,
+    });
+    const { service, db, tw } = setup({ buildDeploy });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft' }] };
+      if (sql.includes('from resq.designations d')) return { rows: [{ '?column?': 1 }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [] };
+      return { rows: [] };
+    });
+    await service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    });
+    const payload = buildDeploy.mock.calls[0][0] as { platformFee?: number };
+    expect(payload.platformFee).toBe(0);
+    expect(tw.buildDeploy).toHaveBeenCalledOnce();
+  });
+
+  it('Given a campaign-level fee override, when preparing a deployment, then it overrides the global default', async () => {
+    const buildDeploy = vi.fn().mockResolvedValue({
+      unsignedXdr: 'x'.repeat(120), txHash: 'a'.repeat(64), contractId,
+    });
+    // Global default is 0; the campaign overrides with 150 bps.
+    const { service, db, tw } = setup({ buildDeploy });
+    db.query.mockImplementation(async (sql: string) => {
+      if (sql.includes('from resq.campaigns')) return { rows: [{ id: campaignId, organization_id: org,
+        goal_amount: '100.0000000', name: 'Supplies', emergency_description: 'Delivery', status: 'draft',
+        platform_fee_bps: 150 }] };
+      if (sql.includes('from resq.designations d')) return { rows: [{ '?column?': 1 }] };
+      if (sql.includes('from resq.campaign_escrow_deployments')) return { rows: [] };
+      return { rows: [] };
+    });
+    await service.prepareDeploy('operator', campaignId, {
+      signer: receiver, admin: 'admin', approver, releaseSigner: signer, disputeResolver: 'resolver', platform: 'platform',
+    });
+    const payload = buildDeploy.mock.calls[0][0] as { platformFee?: number };
+    // 100 USDC at 150 bps = 1.5 USDC, despite a 0 global default.
+    expect(payload.platformFee).toBe(1.5);
+    expect(tw.buildDeploy).toHaveBeenCalledOnce();
+  });
+
   it('Given a signer wallet for a valid prepared deployment, when submitting, then it reconciles to ready', async () => {
     stellarMocks.verifyPreparedTestnetTransaction.mockReturnValue(true);
     const hash = 'a'.repeat(64);
@@ -290,12 +453,15 @@ describe('Custody', () => {
       if (sql.includes('from resq.designations')) return { rows: [{ address: receiver }] };
       return { rows: [] };
     }) };
-    const database = { transaction: (fn: (client: PoolClient) => unknown) => fn(db as unknown as PoolClient) } as IdentityDatabase;
-    const identity = { requireAccess: vi.fn() } as unknown as IdentityService;
-    const tw = { state: vi.fn().mockResolvedValue(chain), balance: vi.fn().mockResolvedValue('100.0000000'),
-      financial: vi.fn(), buildRelease: vi.fn(), buildApproval: vi.fn(), buildDeploy: vi.fn(), submit: vi.fn(), transactionConfirmed: vi.fn() };
-    const campaigns = { updateEscrow: vi.fn() } as unknown as CampaignsService;
-    const svc = new CustodyService(database, identity, tw as unknown as TrustlessWork, campaigns);
+    const database: IdentityDatabase = {
+      transaction: async <T>(work: (client: PoolClient) => Promise<T>): Promise<T> => work(asPoolClient(db)),
+      onModuleDestroy: vi.fn(),
+    };
+    const identity = makeIdentity();
+    const tw = makeTw({ state: vi.fn().mockResolvedValue(chain), balance: vi.fn().mockResolvedValue('100.0000000') });
+    const campaigns = makeCampaigns();
+    const storage = makeStorage();
+    const svc = new CustodyService(database, identity, tw, campaigns, storage, defaultPlatformFee);
     await expect(svc.request('operator', campaignId, 'Documented delivery by verified supplier', ['evidence-1'], 'supplier-org'))
       .rejects.toThrow('billetera designada');
   });

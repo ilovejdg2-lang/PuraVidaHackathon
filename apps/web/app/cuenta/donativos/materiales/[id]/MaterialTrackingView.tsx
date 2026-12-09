@@ -11,7 +11,8 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { MaterialPledgeDetail } from "@humanitarian-platform/shared";
-import { SiteHeader } from "../../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../../src/auth/useSessionProfile";
 import {
   cancelMaterialPledge,
@@ -78,7 +79,7 @@ export default function MaterialTrackingView({
           </Typography>
         )}
         <Box sx={{ mt: 3 }}>
-          {!ready && <Typography role="status">Consultando sesión…</Typography>}
+          {!ready && <CoraLoading message={CORA_LOADING.info} />}
           {ready && !session && (
             <Button
               component={Link}

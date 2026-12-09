@@ -1,31 +1,41 @@
 ---
 rendering: static
 title: Solución ideal
-description: Funcionalidades core del raise y la evidencia — pre-llenado desde Propuesta Inicial (docx).
-status: draft
-skill: business-brain
-phase: 2
-focus: bmc
+description: Entregable del espacio 02 — Solución y validación — solución ideal de CORA.
 ---
 
 # Solución ideal
 
-> Pre-llenado desde `business/Propuesta Inicial.docx`. Pendiente de validación (entrevista de solución / MVP).
+## La solución ideal en una frase
 
-## Centro digital de coordinación de ayuda
-- Ante una emergencia **validada** por una institución/entidad autorizada, se habilita una **página del evento**.
-- **Comunidades** reportan daños y necesidades.
-- **Organizaciones verificadas** administran albergues, registran inventarios y publican solicitudes.
-- **Donantes** consultan un mapa y deciden dónde aportar.
-- Estado por necesidad: pendiente → parcialmente cubierta → cubierta → en compra → en tránsito → entregada.
+Una red que convierte **cada aporte en una entrega verificada**: el dinero recaudado
+llega a un destinatario (beneficiario o proveedor) solo contra **evidencia** y
+aprobación independiente, con toda la cadena trazable on-chain.
 
-## Característica distintiva: aporte vinculado y cumplimiento verificable
-- Cada **aporte económico se vincula a una necesidad específica** (p.ej. financiar 200 filtros de agua para un albergue), no a una cuenta general.
-- El **pago se hace al proveedor aprobado**, no a una persona desconocida.
-- La entrega se documenta con **evidencia + aprobación** de una organización responsable.
-- **Trazabilidad on-chain** (Stellar) de los movimientos y **escrow por hitos** (Trustless Work) que libera fondos cuando se confirma la entrega.
+## Qué hace posible (lo que "ideal" significa acá)
 
-## Stack habilitador
-- Web/mapa Humanitaria (`apps/web`).
-- Billetera integrada Cavos (inicio de sesión sencillo, firmas en cliente).
-- Stellar (registro de movimientos) + Trustless Work (fondos en escrow por hitos).
+- **Necesidades reales**: operadores publican qué falta (agua, kits, medicinas) sin
+  duplicar pedidos.
+- **Aportes trazables**: donantes financian una necesidad concreta y ven su estado
+  hasta la entrega.
+- **Custodia verificable**: los fondos viven en un escrow on-chain; nadie los mueve
+  sin evidencia y aprobación multi-firmante.
+- **Desembolso con evidencia**: la liberación ocurre solo contra entrega documentada
+  (imágenes/PDF con hash) y aprobación independiente — el diferenciador del producto.
+- **Transparencia pública**: recaudación, custodia, desembolsos y evidencias
+  consultables.
+- **No sustituye autoridades**: complementa sistemas humanitarios existentes sin
+  reemplazarlos.
+
+## Cómo se ve "listo"
+
+- Flujo end-to-end demostrado en Stellar testnet: campaña → escrow → evidencia →
+  aprobación → liberación on-chain con hashes verificables.
+- El navegador solo contiene la UI; el proxy y el backend custodian secretos y lógica.
+- Métricas de impacto (fondos entregados, proveedores pagados, evidencias aprobadas)
+  visibles.
+
+## Fuentes / estado
+Borrador derivado de [Propuesta Inicial](../../Propuesta%20Inicial.docx), JTBD
+([04-jtbd-desembolsos-stellar](../01-problema-hipotesis/04-jtbd-desembolsos-stellar)),
+BMC y la living spec de arquitectura. Pendiente de validar con entrevistas reales (v2).

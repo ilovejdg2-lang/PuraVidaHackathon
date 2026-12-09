@@ -3,6 +3,29 @@ export type StellarSdkTypes = typeof import("@stellar/stellar-sdk");
 export const isClassicAddress = (address: string) =>
   StrKey.isValidEd25519PublicKey(address);
 
+export function testnetSignerAddress(secret: string): string {
+  return Keypair.fromSecret(secret).publicKey();
+}
+
+/** Sign only an XDR prepared for this Testnet role, never an arbitrary client payload. */
+export function signPreparedTestnetTransaction(
+  unsignedXdr: string,
+  preparedHash: string,
+  roleAddress: string,
+  roleSecret: string,
+): string {
+  const signer = Keypair.fromSecret(roleSecret);
+  if (signer.publicKey() !== roleAddress) throw new Error('Signer does not match configured Testnet role');
+  const transaction = TransactionBuilder.fromXDR(unsignedXdr, Networks.TESTNET);
+  if (Buffer.from(transaction.hash()).toString('hex').toLowerCase() !== preparedHash.toLowerCase())
+    throw new Error('Prepared Testnet transaction hash mismatch');
+  transaction.sign(signer);
+  const signedXdr = transaction.toXDR();
+  if (!verifyPreparedTestnetTransaction(unsignedXdr, signedXdr, roleAddress, preparedHash))
+    throw new Error('Role signature could not be verified');
+  return signedXdr;
+}
+
 // Refuse arbitrary XDR on the API-key submit endpoint: it must be the exact
 // transaction prepared for this disbursement, signed by the designated wallet.
 export function verifyPreparedTestnetTransaction(

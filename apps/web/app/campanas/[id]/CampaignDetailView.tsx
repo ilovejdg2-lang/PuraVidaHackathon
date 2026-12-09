@@ -8,7 +8,8 @@ import type {
   CampaignDetail,
   MaterialPointPublic,
 } from "@humanitarian-platform/shared";
-import { SiteHeader } from "../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../src/platform/organisms/SiteHeader";
 import { CampaignApiError, getCampaign } from "../../../src/campaigns/api";
 import {
   beneficiaryUnitLabel,
@@ -180,11 +181,7 @@ export default function CampaignDetailView() {
           ←&nbsp;&nbsp;Volver a campañas
         </Box>
 
-        {loading && (
-          <Typography role="status" sx={{ mt: 3 }}>
-            Cargando campaña…
-          </Typography>
-        )}
+        {loading && <CoraLoading message={CORA_LOADING.info} sx={{ mt: 3 }} />}
         {error && (
           <Alert
             severity="warning"
@@ -663,7 +660,7 @@ function RecordList({
   note: string;
   children: ReactNode;
 }) {
-  if (loading) return <Typography role="status">Cargando…</Typography>;
+  if (loading) return <CoraLoading message={CORA_LOADING.info} />;
   if (Children.count(children) === 0) {
     return <Typography sx={{ color: "text.secondary" }}>{note || empty}</Typography>;
   }

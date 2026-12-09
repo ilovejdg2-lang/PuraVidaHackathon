@@ -1,0 +1,40 @@
+/* Fuentes CORA del design system, servidas desde `design/fonts` (mismo origen).
+ * El deck no duplica binarios: reutiliza los `.woff2` del SSOT. */
+@font-face {
+  font-family: "Anton";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../design/fonts/anton-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../design/fonts/inter-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../../design/fonts/inter-latin-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Momo Signature";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../design/fonts/momo-signature-latin.woff2") format("woff2");
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}

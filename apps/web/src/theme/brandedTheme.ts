@@ -7,7 +7,7 @@
  * pre-CORA theme for reference and backward compatibility.
  */
 import { createTheme, type PaletteOptions } from "@mui/material/styles";
-import muiPalette from "./generated/mui-palette.json";
+import { muiPalette } from "./fromTokens";
 
 const heading = "var(--font-anton), Anton, sans-serif";
 const body = "var(--font-inter), Inter, sans-serif";

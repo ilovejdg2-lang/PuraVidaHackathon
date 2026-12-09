@@ -20,8 +20,9 @@ import {
 } from "@humanitarian-platform/shared";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ContactProfileForm } from "../../src/auth/ContactProfileForm";
-import { SiteHeader } from "../../src/components/SiteHeader";
+import { ContactProfileForm } from "../../src/auth/organisms/ContactProfileForm";
+import { CORA_LOADING, CoraLoading } from "../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../src/platform/organisms/SiteHeader";
 import { grayscaleTheme } from "../../src/theme/grayscaleTheme";
 import { AuthScreen } from "./AuthScreen";
 import { GeoPrefsForm } from "./GeoPrefsForm";
@@ -215,7 +216,7 @@ export default function Account({ googleAuthReady }: { googleAuthReady: boolean 
   if (!mounted || !ready) {
     return (
       <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.paper", px: 2, py: 6 }}>
-        <Typography role="status">Consultando sesión…</Typography>
+        <CoraLoading message={CORA_LOADING.account} size="page" />
       </Box>
     );
   }
@@ -245,7 +246,7 @@ export default function Account({ googleAuthReady }: { googleAuthReady: boolean 
           }}
         >
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-            <Box component="img" src="/brand/hummingbird-black.png" alt="" sx={{ width: 42, height: 42 }} />
+            <Box component="img" src="/brand/hummingbird-black.svg" alt="" sx={{ width: 42, height: 42 }} />
             <Typography sx={{ fontFamily: "var(--font-anton), Impact, sans-serif", fontSize: 28, letterSpacing: 0.4 }}>
               CORA
             </Typography>
@@ -264,7 +265,7 @@ export default function Account({ googleAuthReady }: { googleAuthReady: boolean 
           </Typography>
           <Box
             component="img"
-            src="/brand/hummingbird-orange.png"
+            src="/brand/hummingbird-black.svg"
             alt=""
             sx={{
               width: { xs: 120, md: 180 },

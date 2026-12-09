@@ -1,7 +1,7 @@
 {
   "$schema": "https://holocron.so/docs.json",
-  "name": "Humanitarian Platform",
-  "description": "Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens SSOT — paleta CORA.",
+  "name": "CORA",
+  "description": "CORA — plataforma humanitaria sobre Stellar. Business Brain + Diátaxis (How-to, Desarrollo, API Reference, Modelo de Negocio). Tokens SSOT — paleta CORA.",
   "colors": {
     "primary": "#FF6743",
     "light": "#EFEFE7",
@@ -39,54 +39,97 @@
           {
             "group": "Empezar",
             "expanded": true,
-            "pages": ["how-to/getting-started/index"]
+            "pages": [
+              "docs/how-to/getting-started/index"
+            ]
           },
           {
             "group": "Materiales",
             "expanded": true,
             "pages": [
-              "how-to/materials/index",
-              "how-to/materials/material-tracking",
-              "how-to/materials/etiquetas-qr",
-              "how-to/materials/apply-migrations"
+              "docs/how-to/materials/index",
+              "docs/how-to/materials/material-tracking",
+              "docs/how-to/materials/etiquetas-qr",
+              "docs/how-to/materials/apply-migrations"
             ]
           },
           {
             "group": "Despliegue",
             "expanded": true,
             "pages": [
-              "how-to/deployment",
-              "how-to/database/neon-postgres"
+              "docs/how-to/deployment",
+              "docs/how-to/database/neon-postgres"
+            ]
+          },
+          {
+            "group": "Proxy",
+            "expanded": true,
+            "pages": [
+              "docs/how-to/proxy/index",
+              "docs/how-to/proxy/run",
+              "docs/how-to/proxy/deploy"
             ]
           },
           {
             "group": "Analytics",
             "expanded": true,
             "pages": [
-              "how-to/analytics/index",
-              "how-to/analytics/posthog"
+              "docs/how-to/analytics/index",
+              "docs/how-to/analytics/posthog"
             ]
           },
           {
             "group": "Base de datos / Neon",
             "expanded": true,
-            "pages": ["how-to/database/neon-postgres"]
+            "pages": [
+              "docs/how-to/database/neon-postgres"
+            ]
           },
           {
             "group": "Stellar / Soroban",
             "expanded": true,
             "pages": [
-              "how-to/stellar/clone-checklist",
-              "how-to/stellar/local-network",
-              "how-to/stellar/contract-testing",
-              "how-to/stellar/unit-tests",
-              "how-to/stellar/economic-donations",
-              "how-to/stellar/trustless-work-escrow"
+              "docs/how-to/stellar/clone-checklist",
+              "docs/how-to/stellar/testnet-gaddress-cli",
+              "docs/how-to/stellar/local-network",
+              "docs/how-to/stellar/contract-testing",
+              "docs/how-to/stellar/unit-tests",
+              "docs/how-to/stellar/economic-donations",
+              "docs/how-to/stellar/trustless-work-escrow",
+              "docs/how-to/testnet-auto-escrow"
             ]
           },
           {
             "group": "Playbooks",
-            "pages": ["playbooks/index"]
+            "pages": [
+              "playbooks/index"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Bitácora de la Hackathón",
+        "icon": "clipboard",
+        "groups": [
+          {
+            "group": "2026-12-05",
+            "expanded": true,
+            "pages": [
+              "docs/journal/findings/2026-12-05/01-db-escrow-web-to-api",
+              "docs/journal/findings/2026-12-05/02-build-cache-no-next-symlink",
+              "docs/journal/findings/2026-12-05/03-neon-database",
+              "docs/journal/findings/2026-12-05/04-data-adapters-port-adapter",
+              "docs/journal/findings/2026-12-05/05-deployment-topology",
+              "docs/journal/findings/2026-12-05/06-oauth-github-first-gcp-later",
+              "docs/journal/findings/2026-12-05/07-stellar-cli-local-podman-fixes"
+            ]
+          },
+          {
+            "group": "2026-12-07",
+            "expanded": true,
+            "pages": [
+              "docs/journal/findings/2026-12-07/01-hackathon-bitacora-gaddress"
+            ]
           }
         ]
       },
@@ -99,9 +142,8 @@
             "expanded": true,
             "pages": [
               "engineering/architecture/key-concepts",
-              "docs/adr/0001-clean-architecture-layers-cavos-minimal",
+              "openspec/specs/architecture/spec",
               "docs/engineering/adapters",
-              "docs/engineering/findings/2026-12-05",
               "docs/engineering/local-contract-testing",
               "docs/engineering/git-workflow",
               "docs/engineering/patterns"
@@ -109,11 +151,16 @@
           },
           {
             "group": "Infraestructura",
-            "pages": ["engineering/infrastructure/cloudflare"]
+            "pages": [
+              "engineering/infrastructure/cloudflare",
+              "engineering/infrastructure/vercel-deployment"
+            ]
           },
           {
-            "group": "Tokens",
-            "pages": ["tokens/README"]
+            "group": "Diseño",
+            "pages": [
+              "design/README"
+            ]
           }
         ]
       },
@@ -145,7 +192,9 @@
         "groups": [
           {
             "group": "Business Brain",
-            "pages": ["business/index"]
+            "pages": [
+              "business/index"
+            ]
           },
           {
             "group": "01 — Problema e hipótesis",
@@ -231,7 +280,7 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "/how-to/getting-started"
+      "destination": "/docs/how-to/getting-started"
     }
   ]
 }

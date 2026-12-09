@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { EscrowDemo } from "../../src/escrow/EscrowDemo";
-import { EscrowProduction } from "../../src/escrow/EscrowProduction";
+import { CORA_LOADING, CoraLoadingFallback } from "../../src/platform/molecules/CoraLoading";
+import { EscrowProduction } from "../../src/escrow/organisms/EscrowProduction";
 
 export default function EscrowPage() {
   if (
@@ -13,8 +13,8 @@ export default function EscrowPage() {
     );
   }
   return (
-    <Suspense fallback={<main style={{ padding: 32 }}>Cargando escrow…</main>}>
-      {process.env.NODE_ENV === "development" ? <EscrowDemo /> : <EscrowProduction />}
+    <Suspense fallback={<CoraLoadingFallback message={CORA_LOADING.info} />}>
+      <EscrowProduction />
     </Suspense>
   );
 }

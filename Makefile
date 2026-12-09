@@ -15,28 +15,32 @@ PNPM_VER ?= 11.1.2
 NODE_BASE ?= docker.io/library/node:24-alpine
 NODE_IMAGE ?= localhost/puravida-node:24-alpine
 NODE_CONTAINERFILE ?= $(ROOT)/.agents/containers/node.Containerfile
-RUST_IMAGE ?= docker.io/library/rust:1.85-bookworm
+# Imagen oficial de Stellar Foundation (SEP-58): Rust + wasm32v1-none + CLI
+# stellar + runtime libs (libdbus-1-3, libssl3, libudev1). Ver
+# docs/journal/findings/2026-12-07/02-stellar-cli-official-image-libdbus.md.
+RUST_IMAGE ?= docker.io/stellar/stellar-cli:30.0.1
 HOLOCRON_NAME ?= puravida-holocron
 HOLOCRON_PORT ?= 5173
 WEB_NAME ?= puravida-web
 WEB_PORT ?= 3000
 API_NAME ?= puravida-api
 API_PORT ?= 3001
+PROXY_NAME ?= puravida-proxy
+PROXY_PORT ?= 3010
 STELLAR_NAME ?= puravida-stellar
 STELLAR_PORT ?= 8000
 STELLAR_IMAGE ?= docker.io/stellar/quickstart:latest
-LOG_DIR ?= $(ROOT)/.cache/logs
+LOG_DIR ?= $(HOME)/.seacrets/logs
 
 PODMAN_NODE := bash "$(ROOT)/.agents/scripts/podman-node.sh"
 PODMAN_RUST := bash "$(ROOT)/.agents/scripts/podman-rust.sh"
 PODMAN_STELLAR := bash "$(ROOT)/.agents/scripts/podman-stellar-quickstart.sh"
 
-.PHONY: help doctor bootstrap bootstrap-host docs-bootstrap verify \
+.PHONY: help doctor bootstrap docs-bootstrap verify \
 	tokens domain presentation application infra-ts infra-onchain docs \
-	install build lint typecheck lint-shell test test-integration \
-	db-migrate db-seed stop \
+	install build lint typecheck lint-shell \
 	sync-agents symlink-build image-node \
-	dev dev-web dev-api down \
+	dev dev-web dev-api dev-proxy-up dev-proxy-down down \
 	docs-up docs-down docs-logs docs-status \
 	stellar-up stellar-down stellar-status \
 	contracts-check contracts-build contracts-test
@@ -48,11 +52,6 @@ help:
 	@echo "  make sync-agents         # .agents SSOT → .cursor/.claude symlinks"
 	@echo "  make symlink-build       # host cache symlinks (mounted into Podman)"
 	@echo "  make bootstrap           # web+api+contracts + Stellar local :$(STELLAR_PORT)"
-	@echo "  make bootstrap-host      # Windows/host path (no Podman): pnpm + migrate + tests"
-	@echo "  make db-migrate          # apply supabase/migrations to DATABASE_URL (Neon)"
-	@echo "  make db-seed             # idempotent Testnet emergencies seed"
-	@echo "  make test                # shared + api vitest"
-	@echo "  make stop | down         # stop containers / note host pids"
 	@echo "  make docs-bootstrap      # Holocron via Podman → :$(HOLOCRON_PORT)"
 	@echo "  make verify              # build all app layers in Podman (no long-run)"
 	@echo "  make down                # stop web/api/holocron/stellar containers"
@@ -69,7 +68,7 @@ help:
 	@echo "  make docs-bootstrap | docs | docs-up | docs-down | docs-logs | docs-status"
 	@echo ""
 	@echo "Dev (contenedores)"
-	@echo "  make dev | dev-web | dev-api | down"
+	@echo "  make dev | dev-web | dev-api | dev-proxy-up | dev-proxy-down | down"
 	@echo "  make contracts-check | contracts-build"
 
 # ============================ LOCAL — doctor / bootstrap ============================
@@ -82,7 +81,7 @@ sync-agents:
 	@echo "sync-agents OK"
 
 symlink-build:
-	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" "$(ROOT)"
+	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" link "$(ROOT)"
 
 lint-shell:
 	@bash "$(ROOT)/scripts/lint/check-no-devnull-redirects.sh" \
@@ -107,7 +106,15 @@ image-node:
 		| tee "$(LOG_DIR)/make-image-node-verify.out"
 	@echo "image-node OK → $(NODE_IMAGE) (alpine + bash)"
 
-doctor: sync-agents image-node
+image-rust:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) pull $(RUST_IMAGE) \
+		> "$(LOG_DIR)/make-image-rust.out" 2> "$(LOG_DIR)/make-image-rust.err"
+	@$(PODMAN) run --rm --entrypoint stellar $(RUST_IMAGE) --version \
+		| tee "$(LOG_DIR)/make-image-rust-verify.out"
+	@echo "image-rust OK → $(RUST_IMAGE) (oficial, SEP-58)"
+
+doctor: sync-agents image-node image-rust
 	@mkdir -p "$(LOG_DIR)"
 	@echo "== doctor (Podman rootless dogfood) =="
 	@command -v $(PODMAN)
@@ -115,7 +122,7 @@ doctor: sync-agents image-node
 	@rg -q 'rootless=true' "$(LOG_DIR)/doctor-podman.out"
 	@$(PODMAN) image exists $(NODE_IMAGE)
 	@$(PODMAN) image exists $(RUST_IMAGE) || $(PODMAN) pull $(RUST_IMAGE)
-	@test -f "$(ROOT)/tokens/tokens.json"
+	@test -f "$(ROOT)/design/tokens.json"
 	@test -d "$(ROOT)/apps/web"
 	@test -d "$(ROOT)/apps/api"
 	@test -d "$(ROOT)/contracts"
@@ -126,11 +133,12 @@ doctor: sync-agents image-node
 
 install: symlink-build
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm install --frozen-lockfile
+	@bash "$(ROOT)/.agents/scripts/worktree-symlink-pnpm-build.sh" verify "$(ROOT)"
+	@echo "install OK (cache verified)"
 
 tokens:
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm tokens:build
-	@test -f "$(ROOT)/tokens/generated/holocron-tokens.css"
-	@test -f "$(ROOT)/apps/web/src/theme/generated/mui-palette.json"
+	@test -f "$(ROOT)/design/README.md"
 	@echo "tokens OK (Podman)"
 
 domain: install
@@ -152,11 +160,11 @@ application: domain
 infra-onchain: contracts-check contracts-build
 	@echo "infra-onchain (contracts) OK (Podman)"
 
-contracts-check:
+contracts-check: image-rust
 	@RUST_IMAGE=$(RUST_IMAGE) $(PODMAN_RUST) cargo check --workspace --all-targets
 	@echo "contracts-check OK (Podman)"
 
-contracts-build:
+contracts-build: image-rust
 	@RUST_IMAGE=$(RUST_IMAGE) $(PODMAN_RUST) stellar contract build
 	@echo "contracts-build OK (Podman)"
 
@@ -227,26 +235,52 @@ lint: install
 typecheck: install tokens
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm typecheck
 
-dev-web: tokens domain
+dev-web-up: tokens domain
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) \
 		--detach $(WEB_NAME) --publish $(WEB_PORT):$(WEB_PORT) \
 		pnpm --filter @humanitarian-platform/web exec next dev --hostname 0.0.0.0 --port $(WEB_PORT)
 	@echo "web Podman → http://127.0.0.1:$(WEB_PORT)  (name=$(WEB_NAME))"
 
-dev-api: domain
+dev-web-down:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) rm -f $(WEB_NAME) >"$(LOG_DIR)/make-devweb-down.out" 2>"$(LOG_DIR)/make-devweb-down.err" || true
+	@echo "web down ($(WEB_NAME))"
+
+dev-web: dev-web-up
+
+dev-api-up: domain infra-ts
 	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) \
 		--detach $(API_NAME) --publish $(API_PORT):$(API_PORT) \
 		pnpm --filter @humanitarian-platform/api exec nest start --watch
 	@echo "api Podman → http://127.0.0.1:$(API_PORT)  (name=$(API_NAME))"
 
+dev-api-down:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) rm -f $(API_NAME) >"$(LOG_DIR)/make-devapi-down.out" 2>"$(LOG_DIR)/make-devapi-down.err" || true
+	@echo "api down ($(API_NAME))"
+
+dev-api: dev-api-up
+
+dev-proxy-up: tokens domain
+	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) \
+		--detach $(PROXY_NAME) --publish $(PROXY_PORT):$(PROXY_PORT) \
+		pnpm --filter @humanitarian-platform/proxy dev --hostname 0.0.0.0
+	@echo "proxy Podman → http://127.0.0.1:$(PROXY_PORT)  (name=$(PROXY_NAME))"
+
+dev-proxy-down:
+	@mkdir -p "$(LOG_DIR)"
+	@$(PODMAN) rm -f $(PROXY_NAME) >"$(LOG_DIR)/make-devproxy-down.out" 2>"$(LOG_DIR)/make-devproxy-down.err" || true
+	@echo "proxy down ($(PROXY_NAME))"
+
 dev: tokens domain infra-ts
-	@$(MAKE) dev-api
-	@$(MAKE) dev-web
-	@echo "dev OK — web :$(WEB_PORT) api :$(API_PORT) (Podman rootless)"
+	@$(MAKE) dev-api-up
+	@$(MAKE) dev-web-up
+	@$(MAKE) dev-proxy-up
+	@echo "dev OK — web :$(WEB_PORT) api :$(API_PORT) proxy :$(PROXY_PORT) (Podman rootless)"
 
 down:
 	@mkdir -p "$(LOG_DIR)"
-	@$(PODMAN) rm -f $(WEB_NAME) $(API_NAME) $(HOLOCRON_NAME) $(STELLAR_NAME) \
+	@$(PODMAN) rm -f $(WEB_NAME) $(API_NAME) $(PROXY_NAME) $(HOLOCRON_NAME) $(STELLAR_NAME) \
 		>"$(LOG_DIR)/make-down.out" 2>"$(LOG_DIR)/make-down.err" || true
 	@echo "down OK"
 
@@ -254,35 +288,12 @@ down:
 verify: doctor tokens domain infra-ts presentation application infra-onchain contracts-test
 	@echo "verify OK (apps/web + apps/api + contracts + unit tests) via Podman rootless"
 
-# Host bootstrap (no Podman) — preferred on Windows / CI agents without Podman
-bootstrap-host:
-	@node "$(ROOT)/scripts/bootstrap/host-bootstrap.mjs"
-	@echo "bootstrap-host OK — see .cache/logs/host-bootstrap.log"
-	@echo "  With servers: pnpm bootstrap:start"
-	@echo "  Windows without Make: pnpm bootstrap"
-
-db-migrate:
-	@node "$(ROOT)/apps/api/scripts/apply-neon-migrations.mjs"
-
-db-seed:
-	@BOOTSTRAP_SEED=1 node "$(ROOT)/apps/api/scripts/seed-testnet-emergencies.mjs"
-
-test:
-	@NODE_IMAGE=$(NODE_IMAGE) PNPM_VER=$(PNPM_VER) $(PODMAN_NODE) pnpm test
-
-test-integration: bootstrap-host
-	@echo "test-integration: host bootstrap (typecheck + vitest gates) OK"
-
-stop: down
-	@echo "stop OK (Podman containers). Host bootstrap pids: .cache/logs/host-bootstrap.pids"
-
 # App bootstrap: layers + unit tests + Quickstart local + web/api
 # Docs Holocron stays on make docs-bootstrap
-# Env: copy .env.*.example first; set DATABASE_URL for migrate inside containers via --env-file (manual until wired).
 bootstrap: doctor install tokens domain infra-ts presentation application infra-onchain contracts-test
-	@$(MAKE) down
 	@$(MAKE) stellar-up
-	@$(MAKE) dev
+	@$(MAKE) dev-api-up
+	@$(MAKE) dev-web-up
 	@echo "bootstrap LOCAL OK — Podman rootless dogfood"
 	@echo "  apps/web:     http://127.0.0.1:$(WEB_PORT)  ($(WEB_NAME))"
 	@echo "  apps/api:     http://127.0.0.1:$(API_PORT)  ($(API_NAME))"
@@ -290,7 +301,6 @@ bootstrap: doctor install tokens domain infra-ts presentation application infra-
 	@echo "  contracts:    WASM + cargo test OK"
 	@echo "  how-to:       how-to/stellar/local-network.md + unit-tests.md"
 	@echo "  Holocron:     make docs-bootstrap  (target separado)"
-	@echo "  Host/Windows: make bootstrap-host  or  pnpm bootstrap"
 
 # Holocron-only (still Podman rootless) — separate from app/testnet bootstrap
 docs-bootstrap: doctor tokens

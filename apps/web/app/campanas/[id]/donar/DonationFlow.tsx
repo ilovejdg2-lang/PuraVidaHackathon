@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { proxyBase } from "../../../../src/lib/api-config";
 import { useCavos } from "@cavos/kit/react";
 import {
   Alert,
@@ -19,9 +20,10 @@ import {
 } from "@humanitarian-platform/shared";
 import { AccountWalletProvider } from "../../../cuenta/wallet";
 import { api } from "../../../cuenta/api";
-import { ContactProfileForm } from "../../../../src/auth/ContactProfileForm";
+import { ContactProfileForm } from "../../../../src/auth/organisms/ContactProfileForm";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
-import { SiteHeader } from "../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../src/platform/organisms/SiteHeader";
 import { getCampaign } from "../../../../src/campaigns/api";
 import { USDC_ISSUER } from "@humanitarian-platform/shared";
 import { analytics } from "../../../../src/lib/analytics";
@@ -88,7 +90,7 @@ async function escrow<T>(
   body: object,
   key?: string,
 ): Promise<T> {
-  const response = await fetch("/api/escrow/" + path, {
+  const response = await fetch(`${proxyBase()}/api/escrow/${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -559,7 +561,7 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
           <Typography sx={{ mt: 1, fontSize: 18 }}>{campaignName}</Typography>
         )}
         <Box sx={{ mt: 4 }}>
-          {(!mounted || !ready) && <Typography role="status">Consultando sesión…</Typography>}
+          {(!mounted || !ready) && <CoraLoading message={CORA_LOADING.info} />}
           {mounted && ready && !session && (
             <Button
               component={Link}
@@ -603,7 +605,7 @@ export default function DonationFlow({ campaignId }: { campaignId: string }) {
             </AccountWalletProvider>
           )}
           {mounted && session && token && !profile && (
-            <Typography role="status">Cargando perfil…</Typography>
+            <CoraLoading message={CORA_LOADING.info} />
           )}
         </Box>
       </Box>

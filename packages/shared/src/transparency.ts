@@ -73,6 +73,15 @@ export interface TransparencyMaterialItem {
   distributed: string;
 }
 
+export interface TransparencyImpact {
+  /** Desembolsos confirmados (pagados on-chain) registrados para la campaña. */
+  disbursementsConfirmed: number;
+  /** De esos pagos, los destinados a un proveedor/org verificada. */
+  suppliersPaid: number;
+  /** Evidencias con revisión aprobada para la campaña. */
+  evidencesApproved: number;
+}
+
 export interface TransparencyMetrics {
   raisedConfirmed: MoneyString;
   inCustody: MoneyString;
@@ -88,6 +97,8 @@ export interface TransparencyMetrics {
     inCustody: string;
     disbursedConfirmed: string;
   };
+  /** Métricas de impacto humanitario, no financieras. */
+  impact: TransparencyImpact;
 }
 
 export function buildTransparencyMetrics(input: {
@@ -95,6 +106,7 @@ export function buildTransparencyMetrics(input: {
   disbursedConfirmed: MoneyString;
   refundedConfirmed: MoneyString;
   goalAmount: MoneyString;
+  impact?: Partial<TransparencyImpact>;
 }): TransparencyMetrics {
   const raised = formatMoney(parseMoney(input.raisedConfirmed));
   const disbursed = formatMoney(parseMoney(input.disbursedConfirmed));
@@ -118,6 +130,11 @@ export function buildTransparencyMetrics(input: {
         "Recaudación confirmada menos desembolsos y devoluciones confirmadas, según el registro local.",
       disbursedConfirmed:
         "Suma de desembolsos con transacción confirmada. No se ejecuta desde esta pantalla.",
+    },
+    impact: {
+      disbursementsConfirmed: input.impact?.disbursementsConfirmed ?? 0,
+      suppliersPaid: input.impact?.suppliersPaid ?? 0,
+      evidencesApproved: input.impact?.evidencesApproved ?? 0,
     },
   };
 }

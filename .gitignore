@@ -20,6 +20,27 @@ out/
 .env.*
 !.env.example
 !.env.*.example
+*.env
+*.env.*
+!*.env.example
+!*.env.*.example
+.envrc
+.envrc.*
+
+# Local signing material and service credentials (never commit private keys)
+.secrets/
+secrets/
+*.secret
+*.secrets
+*.secret.json
+*.secrets.json
+*.credentials.json
+*.seed
+*.mnemonic
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Logs
 *.log
@@ -27,6 +48,10 @@ npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Subagent artifacts (subordinate handoff docs)
+subordinate-*.md
+**/subordinate-*.md
 
 # Tests
 coverage/
@@ -73,3 +98,9 @@ infra/neon/opentofu/.terraform/
 
 # Vercel CLI link metadata (project id / org)
 .vercel
+
+# Agent/agent artifacts (cursor) — not tracked
+.cursor/agents/
+# Espejo de design/fonts (se genera en predev/prebuild)
+apps/web/public/fonts/
+

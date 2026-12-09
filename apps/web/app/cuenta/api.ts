@@ -1,3 +1,5 @@
+import { apiBase } from "../../src/lib/api-config";
+
 export async function api<T>(
   path: string,
   token: string,
@@ -7,9 +9,7 @@ export async function api<T>(
 ): Promise<T> {
   const verb = method ?? (body !== undefined ? "POST" : "GET");
   const response = await fetch(
-    (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001") +
-      "/v1/" +
-      path,
+    `${apiBase()}/${path}`,
     {
       method: verb,
       headers: {

@@ -20,7 +20,8 @@ import type {
   CampaignNeedPublic,
   MaterialPointPublic,
 } from "@humanitarian-platform/shared";
-import { SiteHeader } from "../../../../src/components/SiteHeader";
+import { CORA_LOADING, CoraLoading } from "../../../../src/platform/molecules/CoraLoading";
+import { SiteHeader } from "../../../../src/platform/organisms/SiteHeader";
 import { useSessionProfile } from "../../../../src/auth/useSessionProfile";
 import { CampaignApiError, getCampaign } from "../../../../src/campaigns/api";
 import {
@@ -211,7 +212,7 @@ export default function MaterialPledgeView({
           </Box>
         ) : (
           <>
-            {(!mounted || !ready) && <Typography role="status" sx={{ mt: 3 }}>Consultando sesión…</Typography>}
+            {(!mounted || !ready) && <CoraLoading message={CORA_LOADING.info} sx={{ mt: 3 }} />}
             {mounted && ready && !session && (
               <Button component={Link} href="/cuenta" variant="contained" color="primary" sx={{ ...motionSx, mt: 3, minHeight: 49 }}>
                 Entrar en Mi cuenta

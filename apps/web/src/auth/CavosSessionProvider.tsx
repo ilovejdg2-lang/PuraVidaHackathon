@@ -1,58 +1,61 @@
 "use client";
 
-import { type ReactNode } from "react";
-import { CavosProvider } from "@cavos/kit/react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { CavosProvider, useCavos } from "@cavos/kit/react";
 import { useSession } from "next-auth/react";
 import { cavosBrowserConfig } from "./cavosConfig";
 
-/**
- * Single app-wide CavosProvider.
- *
- * Cavos vault only accepts hosted Google/Apple ID tokens, or a JWT whose
- * issuer is registered as `identity.external` in the Cavos dashboard.
- * This project's policy currently has google/apple audiences and no
- * `external` issuer, so an Auth.js app token (GitHub or Google OAuth for
- * the app) cannot open the vault (`kit/vault: sign in to open this wallet`).
- *
- * Signing in to the app with Google ≠ Cavos Google/Apple vault login:
- * audiences and issuers differ. Default: Cavos modal stays independent.
- * Set NEXT_PUBLIC_CAVOS_USE_AUTHJS_JWT=true only after registering the
- * Auth.js JWT issuer in the Cavos dashboard.
- */
+async function googleProof(signal?: AbortSignal) {
+  const response = await fetch("/api/auth/cavos-token", { cache: "no-store", signal });
+  if (!response.ok) throw new Error("Volvé a entrar con Google para abrir tu billetera.");
+  return await response.json() as { idToken: string; recoveryEligible: boolean };
+}
+
+function RestoreGoogleWallet() {
+  const { walletStatus, wallet, isLoading, submitSocialRecoveryToken } = useCavos();
+  const attempted = useRef(false);
+  const needsProof = wallet && (wallet.status === "needs-device-approval" || walletStatus.isNewAccount);
+
+  useEffect(() => {
+    if (!needsProof || isLoading || attempted.current) return;
+    const controller = new AbortController();
+    void googleProof(controller.signal).then(proof => {
+      if (controller.signal.aborted || attempted.current) return;
+      attempted.current = true;
+      if (proof.recoveryEligible) submitSocialRecoveryToken(proof.idToken);
+    }).catch(() => {
+      // Wallet UI offers re-authentication if the Google proof isn't available.
+    });
+    return () => controller.abort();
+  }, [isLoading, needsProof, submitSocialRecoveryToken]);
+
+  return null;
+}
+
+const googleConfig = { ...cavosBrowserConfig, socialRecovery: true } as const;
+const modal = { appName: "CORA", theme: "light" } as const;
+
 export function CavosSessionProvider({ children }: { children: ReactNode }) {
-  const { data: session } = useSession();
-  const useAuthJsJwt =
-    process.env.NEXT_PUBLIC_CAVOS_USE_AUTHJS_JWT === "true";
+  const { data: session, status } = useSession();
+  const userId = session?.cavosGoogleSubject;
+  const identityToken = useCallback(async () => (await googleProof()).idToken, []);
 
   if (!cavosBrowserConfig.appId) return children;
 
-  if (useAuthJsJwt) {
+  if (userId || status === "loading") {
     return (
       <CavosProvider
-        config={cavosBrowserConfig}
-        modal={{ appName: "Pura Vida", theme: "light" }}
-        identity={
-          session
-            ? { userId: session.user.id ?? "", email: session.user.email ?? undefined }
-            : null
-        }
-        identityToken={async () => {
-          if (!session?.authToken)
-            throw new Error("Sesión de aplicación vencida");
-          return session.authToken;
-        }}
+        key={userId ?? "loading"}
+        config={userId ? googleConfig : cavosBrowserConfig}
+        modal={modal}
+        identity={userId ? { userId, email: session?.user.email ?? undefined } : null}
+        identityToken={identityToken}
       >
+        {userId && <RestoreGoogleWallet />}
         {children}
       </CavosProvider>
     );
   }
 
-  return (
-    <CavosProvider
-      config={cavosBrowserConfig}
-      modal={{ appName: "Pura Vida", theme: "light" }}
-    >
-      {children}
-    </CavosProvider>
-  );
+  return <CavosProvider config={cavosBrowserConfig} modal={modal}>{children}</CavosProvider>;
 }

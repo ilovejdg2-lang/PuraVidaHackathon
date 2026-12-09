@@ -1,0 +1,31 @@
+<style>
+  /*
+    Fuentes CORA auto-hospedadas (subconjunto latin). El iframe de Storybook no
+    puede descargar de fonts.gstatic.com, así que servimos los .woff2 localmente
+    (staticDirs: ../public -> /). Las variables --font-anton / --font-inter las
+    define `preview.tsx` vía next/font/google (misma fuente que app/layout.tsx);
+    aquí SOLO declaramos las caras de fuente que hacen que esas variables resuelvan
+    a archivos reales.
+  */
+  @font-face {
+    font-family: 'Anton';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/design/fonts/anton-latin.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/design/fonts/inter-latin-400.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/design/fonts/inter-latin-600.woff2') format('woff2');
+  }
+</style>

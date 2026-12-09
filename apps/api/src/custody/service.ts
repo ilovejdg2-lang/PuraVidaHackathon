@@ -2,16 +2,19 @@ import {
   BadRequestException, ConflictException, ForbiddenException, Inject, Injectable,
   NotFoundException, ServiceUnavailableException,
 } from '@nestjs/common';
-import { formatMoney, parseMoney } from '@humanitarian-platform/shared';
+import { feeFromBasisPoints, formatMoney, parseMoney } from '@humanitarian-platform/shared';
 import { verifyPreparedTestnetTransaction } from '@humanitarian-platform/stellar';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { IdentityDatabase } from '../identity/database.js';
 import { IdentityService } from '../identity/service.js';
 import { CampaignsService } from '../campaigns/service.js';
+import { StoragePort, STORAGE_PORT } from '../storage/storage.js';
+import { PLATFORM_FEE_CONFIG, type PlatformFeeConfig } from './platform-fee.config.js';
 import { TrustlessWork, USDC_ISSUER } from './trustless-work.js';
+import { demoEscrowRoles, type DemoEscrowRoles } from './demo-roles.js';
 
-type Campaign = { id: string; organization_id: string; escrow_contract_id: string | null; status: string };
+type Campaign = { id: string; organization_id: string; escrow_contract_id: string | null; status: string; demo_auto_release: boolean };
 
 @Injectable()
 export class CustodyService {
@@ -20,15 +23,26 @@ export class CustodyService {
     @Inject(IdentityService) private readonly identity: IdentityService,
     @Inject(TrustlessWork) private readonly tw: TrustlessWork,
     @Inject(CampaignsService) private readonly campaigns: CampaignsService,
+    @Inject(STORAGE_PORT) private readonly storage: StoragePort,
+    @Inject(PLATFORM_FEE_CONFIG) private readonly platformFee: PlatformFeeConfig,
   ) {}
 
   async prepareDeploy(user: string, id: string, roles: {
-    signer: string; admin: string; approver: string; releaseSigner: string;
-    disputeResolver: string; platform: string;
+    signer: string; admin: string; approver?: string; releaseSigner?: string;
+    disputeResolver?: string; platform?: string; autoReleaseTestnet?: boolean;
   }) {
+    const { autoReleaseTestnet, ...addresses } = roles;
+    if (autoReleaseTestnet && process.env.ESCROW_AUTO_RELEASE_TESTNET !== 'true')
+      throw new ConflictException('La liberación automática Testnet no está habilitada');
+    const defaults = autoReleaseTestnet || !addresses.approver || !addresses.releaseSigner ||
+      !addresses.disputeResolver || !addresses.platform ? demoEscrowRoles() : null;
+    const resolvedRoles: { signer: string; admin: string } & DemoEscrowRoles = {
+      ...addresses,
+      ...(defaults ? { ...defaults } : {}),
+    } as { signer: string; admin: string } & DemoEscrowRoles;
     return this.database.transaction(async (db) => {
       const { rows: [campaign] } = await db.query(`select id,organization_id,name,emergency_description,goal_amount,
-        escrow_contract_id,status from resq.campaigns where id=$1 for update`, [id]);
+        escrow_contract_id,status,platform_fee_bps from resq.campaigns where id=$1 for update`, [id]);
       if (!campaign) throw new NotFoundException('Campaña no encontrada');
       await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
         { responsibleOrg: campaign.organization_id });
@@ -38,13 +52,13 @@ export class CustodyService {
         join resq.wallets w on w.id=d.wallet_id
         join resq.memberships m on m.user_id=d.user_id and m.organization_id=d.organization_id
         where d.organization_id=$1 and d.user_id=$2 and d.active and m.active and m.role='operator'
-          and w.network='testnet' and w.address=$3`, [campaign.organization_id, user, roles.signer]);
+          and w.network='testnet' and w.address=$3`, [campaign.organization_id, user, resolvedRoles.signer]);
       if (!designated.rows[0]) throw new ForbiddenException('Firmá con la billetera designada de la organización');
-      if (new Set(Object.values(roles)).size !== Object.values(roles).length)
+      if (new Set(Object.values(resolvedRoles)).size !== Object.values(resolvedRoles).length)
         throw new BadRequestException('Los roles del escrow deben usar billeteras distintas');
       const existing = await db.query('select * from resq.campaign_escrow_deployments where campaign_id=$1', [id]);
       if (existing.rows[0]) {
-        if (existing.rows[0].signer_address !== roles.signer || existing.rows[0].tx_hash)
+        if (existing.rows[0].signer_address !== resolvedRoles.signer || existing.rows[0].tx_hash)
           throw new ConflictException('La creación ya fue enviada; comprobá su estado antes de reintentar');
         return { unsignedXdr: existing.rows[0].unsigned_xdr as string,
           txHash: existing.rows[0].prepared_hash as string, contractId: existing.rows[0].contract_id as string };
@@ -52,21 +66,30 @@ export class CustodyService {
       const value = parseMoney(String(campaign.goal_amount));
       if (value <= 0n || value > BigInt(Number.MAX_SAFE_INTEGER))
         throw new BadRequestException('Meta fuera del rango seguro para USDC');
+      // El fee por campaña (platform_fee_bps) tiene prioridad sobre el default global.
+      const feeBps = campaign.platform_fee_bps ?? this.platformFee.basisPoints;
       const built = await this.tw.buildDeploy({
-        signer: roles.signer, engagementId: id, title: campaign.name,
-        description: campaign.emergency_description, amount: Number(campaign.goal_amount), platformFee: 0,
-        roles: { admin: roles.admin, serviceProviders: [roles.signer], receiver: roles.signer,
-          approvers: [roles.approver], releaseSigners: [roles.releaseSigner],
-          disputeResolvers: [roles.disputeResolver], platform: roles.platform },
+        signer: resolvedRoles.signer, engagementId: id, title: campaign.name,
+        description: campaign.emergency_description, amount: Number(campaign.goal_amount),
+        platformFee: feeFromBasisPoints(Number(campaign.goal_amount), feeBps),
+        roles: { admin: resolvedRoles.admin, serviceProviders: [resolvedRoles.signer], receiver: resolvedRoles.signer,
+          approvers: [resolvedRoles.approver], releaseSigners: [resolvedRoles.releaseSigner],
+          disputeResolvers: [resolvedRoles.disputeResolver], platform: resolvedRoles.platform },
         milestones: [{ description: 'Entrega documentada y verificada', status: 'pending', approvalsTarget: 1 }],
         trustline: { symbol: 'USDC', address: USDC_ISSUER },
       });
       await db.query(`insert into resq.campaign_escrow_deployments
         (campaign_id,signer_address,approver_address,release_signer_address,contract_id,unsigned_xdr,prepared_hash)
         values ($1,$2,$3,$4,$5,$6,$7)`,
-        [id, roles.signer, roles.approver, roles.releaseSigner, built.contractId, built.unsignedXdr, built.txHash]);
+        [id, resolvedRoles.signer, resolvedRoles.approver, resolvedRoles.releaseSigner, built.contractId, built.unsignedXdr, built.txHash]);
+      if (autoReleaseTestnet)
+        await db.query('update resq.campaigns set demo_auto_release=true where id=$1', [id]);
       return built;
     });
+  }
+
+  demoEscrowRoles() {
+    return demoEscrowRoles();
   }
 
   async submitDeploy(user: string, id: string, signedXdr: string) {
@@ -125,7 +148,7 @@ export class CustodyService {
   }
 
   private async campaign(db: PoolClient, id: string, lock = false): Promise<Campaign> {
-    const { rows } = await db.query(`select id,organization_id,escrow_contract_id,status
+    const { rows } = await db.query(`select id,organization_id,escrow_contract_id,status,demo_auto_release
       from resq.campaigns where id=$1 ${lock ? 'for update' : ''}`, [id]);
     if (!rows[0]) throw new NotFoundException('Campaña no encontrada');
     if (!rows[0].escrow_contract_id) throw new ConflictException('La campaña no tiene escrow confirmado');
@@ -220,25 +243,8 @@ export class CustodyService {
     });
   }
 
-  private storage() {
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !key) throw new ServiceUnavailableException('Falta configurar almacenamiento privado de evidencias');
-    return { url: `${url.replace(/\/$/, '')}/storage/v1/object/custody-evidence`, key };
-  }
-
   private async evidenceLink(path: string) {
-    const { url, key } = this.storage();
-    const response = await fetch(`${url}/sign/${path}`, {
-      method: 'POST', headers: { Authorization: `Bearer ${key}`, apikey: key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expiresIn: 600 }), signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new ServiceUnavailableException('No se pudo abrir la evidencia');
-    const data = await response.json() as { signedURL?: string };
-    if (!data.signedURL) throw new ServiceUnavailableException('Enlace de evidencia inválido');
-    if (!data.signedURL.startsWith('/object/sign/custody-evidence/'))
-      throw new ServiceUnavailableException('Enlace de evidencia inválido');
-    return `${url.replace('/object/custody-evidence', '')}${data.signedURL}`;
+    return this.storage.signObject(path);
   }
 
   async uploadEvidence(user: string, campaignId: string, title: string, description: string,
@@ -254,13 +260,8 @@ export class CustodyService {
       await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign',
         { responsibleOrg: campaign.organization_id });
     });
-    const { url, key } = this.storage();
     const path = `${campaignId}/${randomUUID()}`;
-    const uploaded = await fetch(`${url}/${path}`, {
-      method: 'POST', headers: { Authorization: `Bearer ${key}`, apikey: key, 'Content-Type': mimeType, 'x-upsert': 'false' },
-      body: new Uint8Array(bytes), signal: AbortSignal.timeout(30000),
-    });
-    if (!uploaded.ok) throw new ServiceUnavailableException('No se pudo guardar el archivo privado');
+    await this.storage.putObject(path, mimeType, bytes);
     try {
       return await this.database.transaction(async (db) => {
         const campaign = await this.campaign(db, campaignId, true);
@@ -276,9 +277,7 @@ export class CustodyService {
       });
     } catch (error) {
       // A failed database write must not leave an untracked private upload.
-      const removed = await fetch(`${url}/${path}`, { method: 'DELETE',
-        headers: { Authorization: `Bearer ${key}`, apikey: key }, signal: AbortSignal.timeout(10000) });
-      if (!removed.ok) throw new ServiceUnavailableException('No se pudo registrar la evidencia; limpieza pendiente');
+      await this.storage.deleteObject(path);
       throw error;
     }
   }
@@ -288,6 +287,7 @@ export class CustodyService {
     // Lock the campaign so concurrent requests cannot create two pending releases.
     return this.database.transaction(async (db) => {
       const campaign = await this.campaign(db, campaignId, true);
+      if (campaign.demo_auto_release) throw new ConflictException('Esta campaña libera automáticamente en Testnet');
       if (campaign.status !== 'active' && campaign.status !== 'closed') throw new ConflictException('Campaña no habilitada');
       await this.identity.requireAccess(db, user, campaign.organization_id, 'manageCampaign', { responsibleOrg: campaign.organization_id });
       const { rows: pending } = await db.query(`select 1 from resq.campaign_disbursements
