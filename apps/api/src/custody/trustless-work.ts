@@ -7,6 +7,19 @@ import {
 import { z } from 'zod';
 
 const base = 'https://beta.api.trustlesswork.com';
+
+/** Mensaje para la UI. No incluye la clave ni el cuerpo crudo del proveedor. */
+export function trustlessErrorMessage(data: unknown): string {
+  if (!data || typeof data !== 'object') return 'Trustless Work rechazó la operación';
+  const record = data as { code?: unknown; detail?: unknown };
+  if (record.code === 'AUTH_INVALID_CREDENTIAL') {
+    return 'Trustless Work rechazó la clave de API (AUTH_INVALID_CREDENTIAL).';
+  }
+  if (typeof record.detail === 'string' && record.detail.trim() && record.detail.length <= 240) {
+    return record.detail.trim();
+  }
+  return 'Trustless Work rechazó la operación';
+}
 const decimal = z.union([z.string(), z.number().finite()]).transform(String);
 const chainEscrow = z.object({
   contractId: z.string(),
@@ -42,8 +55,10 @@ export class TrustlessWork {
     try { data = await response.json(); }
     catch { throw new BadGatewayException('Respuesta inválida de Trustless Work'); }
     if (!response.ok) {
-      throw new HttpException({ message: 'Trustless Work rechazó la operación', upstreamStatus: response.status },
-        response.status === 401 || response.status === 403 ? 502 : response.status >= 500 ? 502 : 422);
+      throw new HttpException(
+        { message: trustlessErrorMessage(data), upstreamStatus: response.status },
+        response.status === 401 || response.status === 403 ? 502 : response.status >= 500 ? 502 : 422,
+      );
     }
     return data;
   }
