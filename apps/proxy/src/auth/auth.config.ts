@@ -34,6 +34,9 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
  * set. The Google proof for Cavos stays sealed inside the session cookie.
  */
 export const authConfig: NextAuthConfig = {
+  // The browser talks to the web origin. Vercel rewrites /api/auth to this
+  // process, so the Host Auth.js sees is not a fixed deployment URL.
+  trustHost: true,
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE },
   cookies: {
     sessionToken: {
