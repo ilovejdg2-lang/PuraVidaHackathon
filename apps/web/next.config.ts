@@ -16,6 +16,9 @@ if (fs.existsSync(secretsPath)) {
 }
 
 const stub = () => path.join(import.meta.dirname, "compat-router-stub.mjs");
+// Keep the Cavos provider and its consumers on the same pnpm instance. During
+// a live reinstall, Next dev chunks can otherwise retain different snapshots.
+const cavosReact = () => fs.realpathSync(path.join(import.meta.dirname, "node_modules/@cavos/kit/dist/react/index.mjs"));
 
 const nextConfig: NextConfig = {
   async rewrites() {
@@ -29,6 +32,7 @@ const nextConfig: NextConfig = {
   // que devuelve `undefined` (detección App Router de MUI sin error).
   webpack(config) {
     config.resolve.alias["next/compat/router"] = stub();
+    config.resolve.alias["@cavos/kit/react$"] = cavosReact();
     return config;
   },
   turbopack: {
